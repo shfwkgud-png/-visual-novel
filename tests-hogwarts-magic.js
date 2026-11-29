@@ -14,6 +14,8 @@ assert(SUBJECTS.some(x=>x.id==='flying'&&x.year===1));
 assert.equal(SUBJECTS.filter(x=>x.group==='선택').length,5);
 assert.deepEqual(SPELLS.filter(x=>x.law==='unforgivable').map(x=>x.incantation).sort(),
   ['Avada Kedavra','Crucio','Imperio']);
+assert.equal(M.schoolDay('1991-09-25').weekday,3);
+assert.equal(M.schoolDay('1991-09-29'),null);
 assert.equal(M.schoolYear('1991-09-01'),1);
 assert.equal(M.schoolYear('1992-06-30'),1);
 assert.equal(M.schoolYear('1992-09-01'),2);
@@ -188,7 +190,7 @@ assert.equal(M.cast(licence,'apparition',{date:'1996-09-07',inHogwarts:false}).o
 assert(M.certify(licence,'apparition',{date:'1996-09-07',location:'마법약 교실'}).ok===false);
 const html=fs.readFileSync(path.join(__dirname,'novel.html'),'utf8');
 assert(html.includes('storypacks/hogwarts-au/profile.js?v=1'));
-assert(html.includes('storypacks/hogwarts-au/magic.js?v=5'));
+assert.match(html, /<script src="storypacks\/hogwarts-au\/magic\.js\?v=\d+&build=[0-9a-f]{64}"><\/script>/);
 assert(html.includes('handleHogwartsFreeStudy(text)'));
 assert(html.includes('PandoraHogwartsProfile.configure('));
 assert(html.includes('PandoraHogwartsMagic.createState'));
