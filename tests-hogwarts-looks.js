@@ -130,6 +130,31 @@ for(const [key,entry] of bathEntries){
 }
 assert(adultPrompt.includes('visuals.action="bathing"'));
 assert(!adultPrompt.includes('luna/bath_manga'));
+const dormEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='dorm');
+assert.equal(dormEntries.length,18);
+const evening={date:'1991-09-05',slot:2};
+for(const [key,entry] of dormEntries){
+  const room=entry.background==='dormitory'?'gryffindor_dormitory':entry.background;
+  const sample={cg:key,dialogue:[{char_id:entry.actor}],visuals:{action:'dorm_seated',cgPartner:'player'}};
+  const select=(prior=before,data=sample,bg=room,clock=evening)=>L.scene(prior,data,bg,story.characters,story.eventCGs,[entry.actor],clock);
+  assert(fs.existsSync(entry.url),key+' asset missing');
+  assert.equal(L.url(key,story.eventCGs,story.characters),entry.url,key);
+  const shown=select();
+  assert.equal(shown.cg,key);
+  assert.equal(select(before,sample,room,{...evening,slot:3}).cg,key);
+  assert.equal(select(before,sample,room,{...evening,slot:1}).cg,null);
+  assert.equal(select(before,sample,'common_room').cg,null);
+  if(entry.background!=='dormitory') assert.equal(select(before,sample,'dormitory').cg,null);
+  assert.equal(select(before,{...sample,dialogue:[]}).cg,null);
+  assert.equal(select(before,{...sample,dialogue:[{char_id:null,onstage:[entry.actor]}]}).cg,key);
+  assert.equal(select(before,{...sample,dialogue:[...sample.dialogue,{char_id:'harry'}]}).cg,null);
+  assert.equal(select(before,{...sample,visuals:{action:'dorm_seated'}}).cg,null);
+  assert.equal(select(shown).cg,key,'keep the current display');
+  const finished=select(L.line(shown,sample.dialogue[0],story.characters,story.eventCGs),{});
+  assert.equal(select(finished).cg,null,'no replay during the same dorm visit');
+  assert.equal(select(select(finished,{},'corridor')).cg,key,'allow a new dorm visit');
+}
+assert(adultPrompt.includes('visuals.action="dorm_seated"'));
 const html=fs.readFileSync('./novel.html','utf8');
 const cgFn=html.match(/function cgUrlFor\(name\) \{[\s\S]*?\n\}/)?.[0];
 assert(cgFn);

@@ -372,3 +372,24 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
     }
   }
 }
+
+{
+  const art = window.PANDORA_HOGWARTS_ART;
+  const dorms = {
+    gryffindor_dormitory: 'alicia ginny hermione katie lavender',
+    hufflepuff_dormitory: 'hannah',
+    ravenclaw_dormitory: 'cho luna marietta',
+    slytherin_dormitory: 'crabbe daphne goyle malfoy',
+    dormitory: 'bellatrix fleur maxime myrtle narcissa',
+  };
+  for (const [background, actors] of Object.entries(dorms)) {
+    for (const actor of actors.split(' ')) {
+      art.eventCGs[actor + '/dorm_seated'] = {
+        actor, background, kind: 'dorm', outfit: 'default',
+        setting: '저녁이나 밤의 기숙사 침실에서 침대 가장자리에 앉아 플레이어를 내려다보며 대화하는 순간',
+        portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + art.sprites[actor].normal + '.webp',
+        url: 'sd_samples/cg/hogwarts/' + actor + '/dorm_seated_v1.webp',
+      };
+    }
+  }
+}
