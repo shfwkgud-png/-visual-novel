@@ -155,6 +155,29 @@ for(const [key,entry] of dormEntries){
   assert.equal(select(select(finished,{},'corridor')).cg,key,'allow a new dorm visit');
 }
 assert(adultPrompt.includes('visuals.action="dorm_seated"'));
+const storyArt=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='story');
+assert.equal(storyArt.length,19);
+assert.deepEqual([...new Set(storyArt.flatMap(([,entry])=>entry.years))].sort(),[1,2,3,4,5,6,7]);
+for(const [key,entry] of storyArt){
+  const room=entry.backgrounds[0]==='*'?'library':entry.backgrounds[0];
+  const year=entry.years[0], sorting=key==='story/sorting_hat';
+  const shown=L.scene(before,{cg:key,visuals:{action:'story_reveal'}},room,story.characters,story.eventCGs,[],{year,sorting});
+  assert.equal(shown.cg,key);
+  assert.equal(L.line(shown,{char_id:'harry'},story.characters,story.eventCGs).cg,key);
+  assert.equal(L.scene(shown,{cg:key},room,story.characters,story.eventCGs,[],{year}).cg,null);
+  if(!sorting){
+    const reveal={cg:key,visuals:{action:'story_reveal'}};
+    assert.equal(L.scene(before,reveal,room,story.characters,story.eventCGs,[],{year:0}).cg,null);
+    if(!entry.backgrounds.includes('*')) assert.equal(L.scene(before,reveal,'quidditch',story.characters,story.eventCGs,[],{year}).cg,null);
+  }
+}
+const firstYearArt=L.prompt(story.characters,story.eventCGs,before,1);
+assert(firstYearArt.includes('story/philosophers_stone'));
+assert(!firstYearArt.includes('story/basilisk'));
+assert(!firstYearArt.includes('story/elder_wand'));
+const seventhYearArt=L.prompt(story.characters,story.eventCGs,before,7);
+assert(seventhYearArt.includes('story/elder_wand'));
+assert(!seventhYearArt.includes('story/philosophers_stone'));
 const html=fs.readFileSync('./novel.html','utf8');
 const cgFn=html.match(/function cgUrlFor\(name\) \{[\s\S]*?\n\}/)?.[0];
 assert(cgFn);

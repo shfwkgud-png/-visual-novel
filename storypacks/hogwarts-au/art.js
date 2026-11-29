@@ -211,6 +211,14 @@ window.PANDORA_HOGWARTS_ART = {
   }
 };
 
+Object.assign(window.PANDORA_HOGWARTS_ART.sprites, {
+  aragog: {normal: '1_neutral'},
+  buckbeak: {normal: '1_neutral'},
+  dementors: {normal: '1_neutral'},
+  fawkes: {normal: '1_neutral'},
+  nagini: {normal: '1_neutral'},
+});
+
 // Portrait occasion assets (reviewed outputs only).
 Object.assign(window.PANDORA_HOGWARTS_ART.sprites, {
   "alecto": {"normal":"1_neutral_v1","smile":"2_joy_v1"},
@@ -407,4 +415,31 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
       };
     }
   }
+}
+
+for (const [id, years, rooms, setting] of [
+  ["sorting_hat", [1], "great_hall", "기숙사 배정식"],
+  ["philosophers_stone", [1], "mirror_vault", "거울이 돌을 건네 실제로 붉은 돌이 보일 때"],
+  ["invisibility_cloak", [1,2,3,4,5,6,7], "*", "투명망토를 처음 받거나 누군가 펼쳐 보여 줄 때"],
+  ["riddle_diary", [2,6,7], "myrtle_bathroom chamber_of_secrets gryffindor_dormitory common_room gryffindor_common_room library headmaster corridor", "리들의 검은 일기장을 실제로 발견하거나 펼칠 때"],
+  ["gryffindor_sword", [2,7], "chamber_of_secrets forest_of_dean_frozen_pool forest_campsite occupied_hogwarts great_hall hogwarts_battle_courtyard", "그리핀도르의 검이 모자에서 나오거나 얼음 연못에서 건져지고, 전투에서 다시 모습을 드러낼 때"],
+  ["basilisk", [2], "chamber_of_secrets", "비밀의 방에서 바실리스크 본체가 모습을 드러낼 때"],
+  ["time_turner", [3], "infirmary hogwarts_grounds forbidden_forest hagrid_hut", "헤르미온느가 타임터너를 꺼내 시간을 되돌리려 할 때"],
+  ["marauders_map", [3,4,5,6,7], "*", "약탈자의 지도를 건네거나 펼쳐 실제로 살펴볼 때"],
+  ["goblet_of_fire", [4], "great_hall", "대연회장에서 불의 잔이 이름을 받아들이거나 대표를 뽑을 때"],
+  ["golden_egg", [4], "tri_dragon_arena prefects_bathroom gryffindor_dormitory gryffindor_common_room", "첫 과제에서 황금 알을 얻거나 알의 비밀을 확인할 때"],
+  ["tri_horntail", [4], "tri_dragon_arena", "첫 번째 과제 경기장에서 헝가리 혼테일이 실제로 나타날 때"],
+  ["prophecy_orb", [5], "hall_of_prophecy", "예언의 전당 선반에서 해리의 예언 구슬을 찾아 눈앞에 들 때"],
+  ["slytherin_locket", [5,7], "grimmauld_place ministry_atrium ministry_courtroom forest_campsite forest_of_dean_frozen_pool", "진짜 슬리데린 로켓을 물건으로 직접 확인하거나 회수·파괴하려 할 때"],
+  ["gaunt_ring", [6], "headmaster gaunt_shack", "덤블도어의 기억이나 교장실에서 검은 돌이 박힌 가운트 반지를 직접 볼 때"],
+  ["cave_decoy_locket", [6,7], "horcrux_sea_cave astronomy headmaster forest_campsite grimmauld_place", "동굴에서 가져온 가짜 로켓을 얻거나 열어 쪽지를 확인할 때"],
+  ["elder_wand", [7], "white_tomb forest_final_clearing great_hall occupied_hogwarts great_hall_aftermath hogwarts_battle_courtyard", "덤블도어의 무덤에서 지팡이를 꺼내거나 결전에서 딱총나무 지팡이가 쓰일 때"],
+  ["hufflepuff_cup", [7], "gringotts_vault chamber_of_secrets", "그린고트에서 후플푸프의 잔을 꺼내거나 비밀의 방에서 독니로 파괴하려 할 때"],
+  ["ravenclaw_diadem", [7], "room_of_hidden_things occupied_hogwarts", "필요의 방에 숨겨진 래번클로의 보관을 직접 발견할 때"],
+  ["resurrection_stone", [7], "forbidden_forest forest_final_clearing", "금지된 숲에서 스니치가 열려 부활의 돌이 눈앞에 드러날 때"],
+]) {
+  window.PANDORA_HOGWARTS_ART.eventCGs['story/' + id] = {
+    kind: 'story', years, backgrounds: rooms.split(' '), setting,
+    url: 'sd_samples/cg/hogwarts/story/' + id + '_v1.webp',
+  };
 }

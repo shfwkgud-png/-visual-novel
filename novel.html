@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449">
+<meta name="pandora-build" content="973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -562,6 +562,11 @@
     width: 100%; height: 100vh; height: 100lvh;
     object-fit: contain; object-position: center;   /* cover=잘려 확대됨 → contain=인물 전체가 잘림없이(2026-07-21 유저 지적) */
     z-index: 2; display: none; pointer-events: none; background: #000;
+  }
+  #eventCG.story-reveal {
+    inset: 12lvh 0 auto;
+    height: 54lvh; padding: 3lvh min(6vw, 48px);
+    box-sizing: border-box; background: transparent;
   }
   #eventCG.cg-show { animation: cgIn 350ms ease-out; }
   @keyframes cgIn { from { opacity: 0; } to { opacity: 1; } }
@@ -2092,19 +2097,19 @@
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=5&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=2f84e1350304739cd58e25a20b1c4f71d70cca17fccdfdbf902633414f553449"></script>
+<script src="pandora-consistency.js?v=369&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=5&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {
@@ -13421,7 +13426,8 @@ async function callGemini(activeCharIds = [], retryCount = 0) {
   const cgm = CG_MANIFEST[STORY.id];
   let cgBlock = '';
   if(STORY.id==='hogwarts'&&window.PandoraHogwartsLooks)
-    cgBlock=PandoraHogwartsLooks.prompt(CHARACTERS,STORY.eventCGs,gameState?.hogwarts?.visuals);
+    cgBlock=PandoraHogwartsLooks.prompt(CHARACTERS,STORY.eventCGs,gameState?.hogwarts?.visuals,
+      window.PandoraHogwartsTime?.studyYear(gameState?.hogwarts?.date));
   else if (cgm && STORY.id === 'lovediary') {
     // ★lovediary 전용: 성인 교사 2인만, R2에 실제 올린 씬키만(임의 씬키=404). 학생 cg 절대 금지.
     const ldScenes = ['s_lingerie', 's_kneel', 's_onside', 'fellatio_pov', 'titfuck_cum',
@@ -14918,7 +14924,8 @@ function sceneVisualSnapshot(){
 function syncHogwartsLooks(data,activeIds){
   if(STORY.id!=='hogwarts'||!window.PandoraHogwartsLooks||!gameState?.hogwarts) return false;
   const hp=gameState.hogwarts;
-  hp.visuals=PandoraHogwartsLooks.scene(hp.visuals,data,currentBgFile,CHARACTERS,STORY.eventCGs,activeIds||shownSprites,hp);
+  const clock={date:hp.date,slot:hp.slot,year:window.PandoraHogwartsTime?.studyYear(hp.date),sorting:window._startPhase==='hogwarts_sort'};
+  hp.visuals=PandoraHogwartsLooks.scene(hp.visuals,data,currentBgFile,CHARACTERS,STORY.eventCGs,activeIds||shownSprites,clock);
   if(!historyMode){
     window._hogwartsDisplayedOutfits=PandoraHogwartsLooks.snapshot(hp.visuals.outfits,CHARACTERS);
     for(const id of shownSprites) updateSpriteEmotion(id,document.getElementById('sprite_'+id)?.dataset.emotion||'normal','upper');
@@ -16265,6 +16272,7 @@ async function dispatchPlayerInput(text, request, current, release) {
     window._startPhase = 'playing';
     gameHistory.push({role:'user',content:text+'\n\n[시스템 확정: 분류모자가 '+pick.house+' 배정을 선언했다. 이 기숙사는 7년간 유지된다. 주인공은 해리 포터가 아니며, 원작 인물과 처음 만나는 상황이다. 분류가 막 끝난 대연회장에서 같은 기숙사 학생들과 첫 대화를 시작하라.]'});
     dialogueLog.push({...sceneVisualSnapshot(),speaker:playerName,text,isPlayer:true,char_id:null,bgFile:currentBgFile,sprites:[...shownSprites]});
+    syncHogwartsLooks({},shownSprites);
     updateStatusUI();
     await syncHogwartsCanon(); // confirm train and sorting chapters without spoilers
     if (!current()) return;
@@ -16641,6 +16649,7 @@ function showEventCG(name) {
   const e = document.getElementById('eventCG');
   e.onerror = () => { currentCG = null; e.style.display = 'none'; document.body.classList.remove('cg-active'); }; // missing asset → safe fallback (currentCG 비워야 다음 키 재시도 가능)
   e.onload = () => { e.classList.remove('cg-show'); void e.offsetWidth; e.classList.add('cg-show'); };
+  e.classList.toggle('story-reveal',STORY.id==='hogwarts'&&STORY.eventCGs[resolved]?.kind==='story');
   e.src = url;
   e.style.display = 'block';
   document.body.classList.add('cg-active');

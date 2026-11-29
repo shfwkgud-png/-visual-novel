@@ -34,7 +34,7 @@
   }
   function url(key,scenes,characters){
     const entry=typeof key==='string'&&own(scenes,key)?scenes[key]:null;
-    return entry&&cgPath(entry.url,key)&&(!characters||sameFace(entry,characters))?entry.url:null;
+    return entry&&cgPath(entry.url,key)&&(!characters||entry.kind==='story'||sameFace(entry,characters))?entry.url:null;
   }
   function sameFace(entry,characters){
     return idOK(entry?.actor)&&own(characters,entry.actor)&&characters[entry.actor]?.img===entry.portrait;
@@ -43,6 +43,10 @@
     const key=typeof data?.cg==='string'?data.cg:null;
     if(!key||!url(key,scenes)) return null;
     const entry=scenes[key],visuals=object(data.visuals);
+    if(entry.kind==='story'){
+      if(key==='story/sorting_hat'||visuals.action!=='story_reveal'||!entry.years.includes(clock?.year)) return null;
+      return entry.backgrounds.includes('*')||entry.backgrounds.includes(state.background)?key:null;
+    }
     if(!sameFace(entry,characters)) return null;
     const present=new Set(entry.kind!=='dorm'&&Array.isArray(activeIds)?activeIds:[]);
     for(const line of Array.isArray(data.dialogue)?data.dialogue:[]){
@@ -78,7 +82,8 @@
     for(const [id,key] of Object.entries(snapshot(object(data?.visuals).outfits,characters))) outfits[id]=key;
     const next={version:1,background:bg,outfits,cg:null};
     if(!changed&&prior.dormDate&&prior.dormDate===clock?.date) next.dormDate=prior.dormDate;
-    next.cg=acceptCG(data||{},next,characters,scenes,activeIds,clock);
+    next.cg=clock?.sorting&&bg==='great_hall'&&url('story/sorting_hat',scenes,characters)
+      ?'story/sorting_hat':acceptCG(data||{},next,characters,scenes,activeIds,clock);
     if(next.cg&&scenes[next.cg].kind==='dorm'){
       if(next.dormDate&&next.cg!==prior.cg) next.cg=null;
       else next.dormDate=clock.date;
@@ -93,13 +98,15 @@
     if(prior.dormDate) next.dormDate=prior.dormDate;
     if(next.cg){
       const entry=scenes[next.cg];
-      if(!sameFace(entry,characters)||entry.outfit!==(outfits[entry.actor]||'default')) next.cg=null;
+      if(entry.kind!=='story'&&(!sameFace(entry,characters)||entry.outfit!==(outfits[entry.actor]||'default'))) next.cg=null;
     }
     return next;
   }
-  function prompt(characters,scenes,state){
+  function prompt(characters,scenes,state,year){
     const looks=Object.entries(characters||{}).filter(([,c])=>c?.outfits)
       .map(([id,c])=>id+'='+Object.keys(c.outfits).filter(k=>outfitOK(c,k)).join('/'));
+    const storyArt=Object.entries(scenes||{}).filter(([key,e])=>e.kind==='story'&&key!=='story/sorting_hat'&&e.years.includes(year)&&url(key,scenes,characters))
+      .map(([key,e])=>key+' ('+e.setting+(e.backgrounds.includes('*')?'':' / 배경 '+e.backgrounds.join(', '))+')');
     const available=Object.entries(scenes||{}).filter(([key,e])=>url(key,scenes)&&sameFace(e,characters));
     const pictures=available.filter(([,e])=>e.kind!=='adult'&&e.kind!=='bath'&&e.kind!=='dorm')
       .map(([key,e])=>key+'('+e.kind+','+e.outfit+(e.setting?'; '+e.setting:'')+')');
@@ -107,12 +114,13 @@
     const dorms=available.filter(([,e])=>e.kind==='dorm').map(([key])=>key);
     const adultIds=[...new Set(available.filter(([key,e])=>e.kind==='adult'&&/\/(deepthroat|facial)$/.test(key)).map(([,e])=>e.actor))];
     const localAdultIds=[...new Set(available.filter(([,e])=>e.kind==='adult'&&e.moment).map(([,e])=>e.actor))];
-    if(!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultIds.length) return '';
+    if(!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultIds.length&&!storyArt.length) return '';
     return '\n\n## 호그와트 장면 의상·유저 시점 삽화\n'
       +'현장 인물이 하는 말은 dialogue에 화자별로 쓴다. 크래브=crabbe, 고일=goyle. 플레이어가 말을 건 상대는 자기 말투로 직접 답한다. 말없이 모습을 보이는 행동은 dialogue에 {"speaker":"나레이터","char_id":null,"onstage":["인물ID"],"text":"눈앞의 행동"} 형식으로 넣는다. onstage에는 이 순간 화면에 보일 한두 인물만 적는다. 다른 장소의 일이나 대화 중 언급한 사람은 빼고, 같은 행동을 narration에 중복하지 않는다.\n'
       +'실제 현재 장면에 맞는 그림만 고른다. 의상은 dialogue 항목의 outfit에 default/yule/quidditch를 넣고, 복장이 바뀌는 응답에는 visuals.outfits에도 char_id별로 적는다. yule=무도회 예복, quidditch=참가 선수의 경기복이다. 관중을 경기복으로 갈아입히지 않는다. 없는 의상·CG 키는 만들지 않는다.\n'
       +'의상 목록: '+looks.join(' · ')+'\n'
       +'CG 목록: '+pictures.join(' · ')+'\n'
+      +(storyArt.length?'소품·크리처 그림: '+storyArt.join(' · ')+'\n플레이어가 물건이나 크리처를 직접 보는 순간에만 해당 cg 키와 visuals.action="story_reveal"을 넣는다. 소문이나 과거 이야기에서 언급한 경우, 멀리 있거나 이미 가려진 경우에는 쓰지 않는다. 그림을 쓰려고 발견이나 등장을 앞당기지 않는다. 퍽스(fawkes), 아라고그(aragog), 벅빅(buckbeak), 디멘터(dementors), 나기니(nagini)는 실제로 눈앞에 나타났을 때 onstage에 넣을 수 있다.\n':'')
       +(dorms.length?'기숙사 침실 CG: '+dorms.join(' · ')+'\n저녁이나 밤에 기숙사 침실에서 둘이 대화하던 중, 상대가 실제로 침대 가장자리에 살짝 기대어 앉아 플레이어를 내려다보는 순간에만 해당 키와 visuals.action="dorm_seated", visuals.cgPartner="player"를 넣는다. 해당 인물이 대사 또는 onstage에 있어야 한다. 공용실과 다른 인물이 함께 있는 장면에는 쓰지 않는다. 이 그림을 보여주려고 장면이나 자세를 새로 만들지는 않는다.\n':'')
       +(baths.length?'반장 욕실 CG: '+baths.join(' · ')+'\n반장 욕실(prefects_bathroom)에서 대상 인물이 실제로 욕조에 들어가 있는 때만 visuals.action="bathing"과 함께 해당 CG를 고른다. /bath_reclining은 옆으로 기대 앉은 자세, /bath_witcher는 양팔을 욕조 양쪽에 걸치고 다리를 앞으로 뻗은 자세, /bath_manga는 두 손을 머리 뒤에 받친 자세다. 현재 자세에 해당하는 컷이 없으면 cg=null이다.\n':'')
       +(adultIds.length?'성인용 CG: '+adultIds.map(id=>id+'/deepthroat, '+id+'/facial').join(' · ')+'\n':'')
