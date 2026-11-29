@@ -686,6 +686,6 @@
       +(PROFILE?PROFILE.context(s):'');
   }
   return Object.freeze({SUBJECTS,SPELLS,SPELL_BY_ID,ALIASES,createState,valid,schoolYear,rank,courseAllowed,
-    lesson,curriculum,agenda,correctSchoolDialogue,recordClasses,restoreClasses,passiveSchool,examGrade,elective,seekDarkAccess,certify,cast,page,availableTraining,practiceChoices,
+    lesson,curriculum,agenda,schoolDay,correctSchoolDialogue,recordClasses,restoreClasses,passiveSchool,examGrade,elective,seekDarkAccess,certify,cast,page,availableTraining,practiceChoices,
     findIncantation,parseCommand,parseFreeCast,context,LESSON_THRESHOLD});
 });
