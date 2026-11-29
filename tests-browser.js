@@ -1644,6 +1644,54 @@ async function hogwartsSlotBackgroundCheck(ctx) {
   });
 }
 
+async function hogwartsSchoolYearCheck(ctx) {
+  const {page}=ctx;
+  await check(ctx,'Hogwarts legacy slot keeps ties through the cup, farewell, summer and next school year',async()=>{
+    const original=await page.evaluate(()=>{
+      const save=JSON.parse(JSON.stringify(currentSavePayload()));
+      const hp=save.gameState.hogwarts;
+      Object.assign(hp,{date:'1993-06-29',slot:1,house:'그리핀도르',scene:PandoraHogwartsScenes.createState(),
+        world:PandoraHogwartsWorld.createState(),canon:null});
+      hp.world.ties.padma=4;
+      hp.scene.lastLocation='library';
+      save.gameState.time=PandoraHogwartsTime.display(hp);
+      save.gameState.location='도서관';save.gameState.event=null;
+      save.lastBg='library';
+      save.gameHistory=[{role:'assistant',content:JSON.stringify({background:'library',narration:'학년 마지막 수업을 마쳤다.',dialogue:[],choices:['주위를 살핀다']})}];
+      save.dialogueLog=[];
+      const raw=JSON.stringify(save);
+      bulkSetSilent(slotKey(1),raw);toggleSlots();loadFromSlot(1);
+      return raw;
+    });
+    await drainDialogue(page);
+    await page.locator('#moreBtn').click();
+    await page.getByRole('button',{name:'상태 보기',exact:true}).click();
+    await page.locator('#tabHouse').click();
+    const ranks=page.getByRole('list',{name:'기숙사 순위'});
+    assert.equal(await ranks.locator('li').count(),4);
+    assert.match(await ranks.innerText(),/그리핀도르.*내 기숙사/);
+    await page.locator('#statusClose').click();
+    await page.evaluate(()=>selectChoice('▶ 달력 이동 [year_return_3] 1993-09-01'));
+    for(const [id,button] of [['year_awards_2','학년 마지막 작별'],
+      ['year_farewell_2','여름 방학'],['year_summer_2','3학년 개학']]){
+      await page.waitForFunction(id=>gameState.hogwarts.world.finished[id],id);
+      await waitForStoryChoice(page,button);
+      await page.locator('#choiceBox .choice-btn').filter({hasText:button}).click();
+    }
+    await page.waitForFunction(()=>gameState.hogwarts.world.finished.year_return_3);
+    await waitForStoryChoice(page,'개학날 첫 장면을 이어간다');
+    const resumed=await page.evaluate(()=>({
+      clock:gameState.hogwarts.date,tie:gameState.hogwarts.world.ties.padma,
+      background:currentBgFile,points:PandoraHogwartsSchoolYear.scoreboard(gameState.hogwarts).standings.map(row=>row.points),
+      awards:gameState.hogwarts.world.decisions.filter(row=>row.id==='year_awards_2').length,
+      original:bulkGet(slotKey(1))
+    }));
+    assert.deepEqual(resumed,{clock:'1993-09-01',tie:4,background:'platform_nine_three_quarters',points:[0,0,0,0],awards:1,original});
+    await page.evaluate(()=>{toggleSlots();loadFromSlot(1);});
+    await drainDialogue(page);
+  });
+}
+
 async function hogwartsSocialCheck(ctx){
   const {page,net}=ctx;
   await check(ctx,'Hogwarts legacy slot keeps a library conversation, meets Padma before Halloween and restores the appointment',async()=>{
@@ -1990,7 +2038,7 @@ async function hogwartsLooksCheck(ctx){
       const hogwartsCtx = await createFixturePage(origin, mobile, {
         freeMode: true, integrated: true, reply: hogwartsArtReply, capturePrompts: true
       });
-      try { await libraryNavigationCheck(hogwartsCtx); await hogwartsArtCheck(hogwartsCtx); await hogwartsLooksCheck(hogwartsCtx); await appUpdateChecks(hogwartsCtx); await hogwartsSlotBackgroundCheck(hogwartsCtx); await hogwartsSocialCheck(hogwartsCtx); }
+      try { await libraryNavigationCheck(hogwartsCtx); await hogwartsArtCheck(hogwartsCtx); await hogwartsLooksCheck(hogwartsCtx); await appUpdateChecks(hogwartsCtx); await hogwartsSlotBackgroundCheck(hogwartsCtx); await hogwartsSchoolYearCheck(hogwartsCtx); await hogwartsSocialCheck(hogwartsCtx); }
       finally { await hogwartsCtx.context.close(); }
       const hogwartsRPCtx=await createFixturePage(origin,mobile,{freeMode:true,reply:hogwartsArtReply,capturePrompts:true});
       try{await hogwartsRPCheck(hogwartsRPCtx);}

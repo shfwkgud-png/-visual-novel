@@ -133,8 +133,8 @@ while(count++<130) {
   assert.notEqual(move.reason,'invalid-event-time');
   assert(clock.valid(c));
   const offered=world.offer(s,ev);
-  assert(offered&&offered.choices.length>=3);
-  const chosen=world.start(s,offered.choices.at(-1)); // do not participate
+  assert(offered&&(ev.schoolBoundary||offered.choices.length>=3));
+  const chosen=ev.schoolBoundary?world.startAmbient(s):world.start(s,offered.choices.at(-1));
   assert(chosen);
   assert(world.finish(s));
   if(ev.year===1)year1++;
@@ -147,11 +147,41 @@ while(count++<130) {
 }
 assert(year1>=11,'Missing year-one core events');
 assert(seen.has('battle_of_hogwarts'));
-assert.equal(c.date,'1998-05-02');
+assert(seen.has('year_awards_7'));
+assert.equal(c.date,'1998-06-30');
 assert.equal(world.nextEvent(s,c.date),null);
 assert.equal(bridge.sync(bundle,canonState,c.date,s.decisions).progress.committed,433);
 assert.equal(engine.playerKnowledge(bundle.ledger,canonState).some(x=>x.fact.includes('퀴렐이 볼드모트의 숙주')),false);
 assert.equal(world.ending(s).title,'호그와트 이후의 삶'); // skipped battle, fallback route
+
+const school=require('./storypacks/hogwarts-au/school-year.js');
+const legacy={...clock.createState(),date:'1991-09-23',house:'그리핀도르',world:world.createState()};
+const snapshot=JSON.stringify(legacy);
+const baseline=school.scoreboard(legacy);
+assert.equal(baseline.standings.length,4);
+assert(baseline.standings.every(row=>row.points!==0),'all houses earn points offscreen');
+assert.equal(JSON.stringify(legacy),snapshot,'reading scores does not alter a legacy save');
+const actual={char_id:'mcgonagall',text:'민수, 급우를 도왔으니 그리핀도르에 10점을 준다.'};
+assert.deepEqual(school.record(legacy,legacy.date,[{...actual,char_id:'harry'}],1,'민수'),[]);
+assert.deepEqual(school.record(legacy,legacy.date,[{...actual,text:'조건이 맞으면 그리핀도르에 10점을 줄 수 있다.'}],1,'민수'),[]);
+assert.equal(school.record(legacy,legacy.date,[actual],1,'민수').length,1);
+assert.deepEqual(school.record(legacy,legacy.date,[actual],1,'민수'),[]);
+assert.deepEqual(school.record(legacy,legacy.date,[actual],2,'민수'),[]);
+assert.equal(school.scoreboard(legacy).playerPoints,10);
+assert.deepEqual(school.scoreboard(JSON.parse(JSON.stringify(legacy))),school.scoreboard(legacy));
+const route=world.calendarDestination(legacy,'1992-09-02');
+assert.equal(route.id,'year_awards_1','calendar jumps present the ceremony before crossing years');
+assert.equal(route.intercepted,true);
+legacy.date='1992-07-01';
+legacy.world.finished.year_summer_1={choice:'observe'};
+assert.equal(world.calendarDestination(legacy,'1992-09-02').id,'year_return_2');
+const completed=school.scoreboard(legacy);
+assert(completed.closed);
+assert.equal(school.scoreboard({...legacy,date:'1992-09-01'}).standings.every(row=>row.points===0),true);
+assert.deepEqual(school.scoreboard({...legacy,date:'1992-09-01'},1),completed);
+const opening=school.scene(world.getEvent('year_return_2',legacy.world),legacy);
+assert.match(opening.narration,/킹스크로스/);
+assert(opening.choices.some(world.isNext));
 
 // Built-in story must remain SFW-only and include reachable endings.
 const storyScript=fs.readFileSync(path.join(dir,'story.js'),'utf8');

@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9">
+<meta name="pandora-build" content="562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1167,6 +1167,7 @@
     flex-shrink: 0;
   }
   #statusTabs { display: flex; gap: 8px; flex: 1; }
+  body[data-story="hogwarts"] #statusTabs { flex-wrap: wrap; }
   .status-tab {
     background: rgba(20,16,32,0.6); border: 1px solid rgba(255,255,255,0.12);
     color: var(--text-dim); padding: 8px 16px; border-radius: 20px;
@@ -2056,6 +2057,7 @@
         <button class="status-tab" id="tabRoster" onclick="switchStatusTab('roster')" style="display:none">기초 편성</button>
         <button class="status-tab" id="tabWar" onclick="switchStatusTab('war')" style="display:none">전황</button>
         <button class="status-tab" id="tabSituation" onclick="switchStatusTab('situation')">현재 상황</button>
+        <button class="status-tab" id="tabHouse" onclick="switchStatusTab('house')" hidden>기숙사 점수</button>
         <button class="status-tab" id="tabProfile" onclick="switchStatusTab('profile')">주인공</button>
       </div>
       <button id="statusClose" onclick="toggleStatus()">닫기</button>
@@ -2097,19 +2099,20 @@
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=5&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=973d0942679de2cec4ec582b26f9021a32c80ce089d5d1a3280b383524c81ba9"></script>
+<script src="pandora-consistency.js?v=369&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=5&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/school-year.js?build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=562c5ea94fc6f471a11ab390a12d52ab5f0f11fb25c235d88b3060d28e1ce1d1"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {
@@ -4585,6 +4588,11 @@ function buildStatePrompt(playerInput = '') {
     s += PandoraHogwartsTime.context(gameState.hogwarts);
     if (window.PandoraHogwartsMagic && PandoraHogwartsMagic.valid(gameState.hogwarts.magic))
       s += PandoraHogwartsMagic.context(gameState.hogwarts.magic,{date:gameState.hogwarts.date,slot:gameState.hogwarts.slot,location:gameState.location,input:playerInput});
+    if (gameState.hogwarts.house && window.PandoraHogwartsSchoolYear) {
+      const school=PandoraHogwartsSchoolYear,board=school.scoreboard(gameState.hogwarts);
+      s += '\n'+school.prompt+'\n현재 기숙사 점수: '+board.standings.map(row=>row.house+' '+row.points+'점').join(', ')+'.\n';
+      s += '학년 말 시상·방학 시작·개학은 달력의 확정 장면이다. 모델이 그런 날짜를 건너뛰거나 행사를 대신 확정하지 않는다.\n';
+    }
     if (window.PandoraHogwartsScenes && PandoraHogwartsScenes.valid(gameState.hogwarts.scene)) {
       s += '\n'+PandoraHogwartsScenes.describe(gameState.hogwarts.scene)+'\n';
       s += '- 교장 훈화·만찬·기숙사 인솔·초상화 출입은 이미 정해진 자동 절차다. 사용자에게 실행 허락을 받는 선택지를 주지 않는다.\n';
@@ -11632,7 +11640,8 @@ async function syncHogwartsCanon() {
 // Loaded assets let the scene receipt and its world consequences save atomically.
 function commitHogwartsCanon(hp,chapterCatalog=window.PandoraHogwartsChapters?.getLoaded()){
   let through=hp.date;
-  if(hp.world&&(hp.world.pending||hp.world.active)){
+  const arriving=hp.slot===0&&/^year_return_/.test(hp.world?.lastTransition);
+  if(hp.world&&(hp.world.pending||hp.world.active||arriving)){
     const held=hp.world.active?.at||hp.world.pending?.offeredAt||hp.date;
     const d=new Date((held<hp.date?held:hp.date)+'T00:00:00Z');
     d.setUTCDate(d.getUTCDate()-1);through=d.toISOString().slice(0,10);
@@ -14533,6 +14542,10 @@ function applyHogwartsSceneState(data,activeCharIds=[],source) {
   if(result&&HOGWARTS_CANON_BUNDLE)commitHogwartsCanon(hp);
   if(data.state_update && window.PandoraHogwartsMagic)
     PandoraHogwartsMagic.recordClasses(hp.magic,[{text:shown.narration},...(shown.dialogue||[])]);
+  if(data.state_update && window.PandoraHogwartsSchoolYear){
+    const awards=PandoraHogwartsSchoolYear.record(hp,before,shown.dialogue,turnCount,playerName,CHARACTERS);
+    if(awards.length)showStatToast(awards.map(row=>row.house+' '+(row.delta>0?'+':'')+row.delta+'점').join(' · '));
+  }
 }
 function processResponse(data, activeCharIds, streamed, stateOnly, source) {
   // ★stateOnly(2026-08-24 분리 파이프라인): 후행 상태 추출 결과만 적용하는 모드.
@@ -15737,6 +15750,9 @@ async function genFallbackChoices() {
 }
 
 function choiceDisplayText(choice) {
+  const transition=STORY.id==='hogwarts' && /^▶ 달력 이동 \[(year_[a-z]+_\d|end_of_first_year)\]/.exec(choice);
+  if(transition)return window.PandoraHogwartsWorld?.titleFor(transition[1])||choice;
+  if(STORY.id==='hogwarts'&&/^▶ 학사 장면 이어가기 — /.test(choice))return choice.replace(/^▶ 학사 장면 이어가기 — /,'');
   return STORY.id === 'hogwarts' && /^▶/.test(choice)
     ? String(choice).replace(/^▶ 달력 이동 \[[^\]]*\] /,'달력 · ').replace(/^▶\s*선택\s*\[[a-z0-9_-]+\]\s*[a-z0-9_-]+\s*—\s*/i, '')
       .replace(/\s*\[[a-z0-9_-]+\]/gi, '')
@@ -15755,6 +15771,20 @@ async function startHogwartsFreeDay(clock,upcoming,current){
   renderFixedStep(gameState.time+'\n\n'+(notes?notes+'\n\n':'')+(upcoming.afterSchool?'마지막 수업의 종이 울린 지 한참이다. 안뜰에 길어진 그림자 사이로 사람들이 삼삼오오 흩어진다.':summer?'여름 방학이다. 다이애건 앨리의 상점들이 문을 열고 있다.':'공용실 창으로 빛이 든다. 오늘 어디로 갈지는 당신이 정한다.'),
     upcoming.afterSchool?['퀴디치 경기장으로 가서 훈련을 구경한다.','공용실로 돌아가 친구들과 저녁 시간을 보낸다.']:summer?['서점에 들어가 신간을 살핀다.','부엉이 우편으로 친구에게 편지를 쓴다.']:['안뜰로 나가 바람을 쐰다.','도서관에서 관심 있던 책을 찾는다.',...(units.some(entry=>entry.unit)?['시간표를 살펴보고 오늘 수업을 준비한다.']:[])],
     {background:bg,resetSprites:true});autoSave();
+}
+async function startHogwartsSchoolBoundary(clock,upcoming,current){
+  const hw=PandoraHogwartsWorld,world=clock.world;
+  if(!hw.offer(world,upcoming)||!hw.start(world,{eventId:upcoming.id,optionId:'observe'})||!hw.finish(world))return;
+  gameState.event=null;
+  gameState.location=STORY.customBgs?.[upcoming.background]?.label||'호그와트';
+  gameState.combat=false;gameState._combatStart=null;
+  if(clock.scene)clock.scene.lastLocation=upcoming.background;
+  await syncHogwartsCanon();
+  if(!current())return;
+  const scene=PandoraHogwartsSchoolYear.scene(upcoming,clock);
+  updateStatusUI();
+  renderFixedStep(scene.narration,scene.choices,{background:upcoming.background,resetSprites:true});
+  autoSave();
 }
 function hogwartsCalendarLock(){
   const hp=gameState?.hogwarts;
@@ -15871,9 +15901,12 @@ function showChoices(choices) {
     for (const action of PandoraHogwartsWorld.activeChoices(gameState.hogwarts.world)) {
       if (!choices.includes(action)) choices.push(action);
     }
-    if(choices.some(PandoraHogwartsWorld.isNext)){
-      choices=choices.filter(c=>!PandoraHogwartsWorld.isNext(c));
-      choices.push(gameState.hogwarts.world.finished.battle_of_hogwarts?
+    const ordinaryNext=c=>!c.startsWith('▶ 학사 장면 이어가기')&&PandoraHogwartsWorld.isNext(c);
+    if(choices.some(ordinaryNext)){
+      choices=choices.filter(c=>!ordinaryNext(c));
+      const hp=gameState.hogwarts,finished=hp.world.finished;
+      const leaving=hp.date==='1992-06-26'&&finished.end_of_first_year&&!finished.year_summer_1;
+      choices.push(leaving?'▶ 달력 이동 [year_summer_1] 1992-07-01':finished.battle_of_hogwarts?
         '▶ 7년의 여정을 돌아보고 결말을 이야기한다':'▶ 호그와트 달력');
     }
   }
@@ -16032,6 +16065,10 @@ async function dispatchPlayerInput(text, request, current, release) {
       gameState.hogwarts && PandoraHogwartsTime.valid(gameState.hogwarts)) {
     const clock = gameState.hogwarts, world = clock.world, hw = PandoraHogwartsWorld;
     if (hw.valid(world)) {
+      const school=window.PandoraHogwartsSchoolYear;
+      if(school&&world.finished.battle_of_hogwarts&&!world.epilogue&&!world.finished[school.awardsId(7)]&&
+          /^▶\s*7년의 여정을 돌아보고 결말을 이야기한다/.test(text))
+        text='▶ 달력 이동 ['+school.awardsId(7)+'] '+school.closing(7);
       if (!world.active && !world.pending && window.PandoraHogwartsScenes &&
           PandoraHogwartsScenes.valid(clock.scene) &&
           (/^▶\s*기숙사로 돌아간다/.test(text) ||
@@ -16142,6 +16179,7 @@ async function dispatchPlayerInput(text, request, current, release) {
         gameState.status='호그와트 '+gameState.flags['학년도']+'학년 · '+clock.house;
         if(upcoming.passed?.length)world.calendarPassed=[...new Set([...(world.calendarPassed||[]),...upcoming.passed])];
         if(upcoming.freeDay){await startHogwartsFreeDay(clock,upcoming,current);return;}
+        if(upcoming.schoolBoundary){await startHogwartsSchoolBoundary(clock,upcoming,current);return;}
         gameState.event=upcoming.title;
         const hwPlace={great_hall:'호그와트 대연회장',corridor:'호그와트 복도',library:'호그와트 도서관',
           potions:'호그와트 마법약 교실',dormitory:'기숙사',quidditch:'퀴디치 경기장',
@@ -18126,6 +18164,7 @@ function switchStatusTab(t) {
   document.getElementById('tabRoster').classList.toggle('active', t === 'roster');
   document.getElementById('tabWar').classList.toggle('active', t === 'war');
   document.getElementById('tabSituation').classList.toggle('active', t === 'situation');
+  document.getElementById('tabHouse').classList.toggle('active', t === 'house');
   document.getElementById('tabProfile').classList.toggle('active', t === 'profile');
   renderStatusPanel();
 }
@@ -18498,6 +18537,24 @@ function renderWarBoard() {
 }
 function renderStatusPanel() {
   const body = document.getElementById('statusBody');
+  const school=STORY.id==='hogwarts'&&gameState.hogwarts?.house&&window.PandoraHogwartsSchoolYear;
+  document.getElementById('tabHouse').hidden=!school;
+  if(statusTab==='house'&&!school)statusTab='situation';
+  if(statusTab==='house'){
+    const hp=gameState.hogwarts, board=school.scoreboard(hp);
+    const points=delta=>(delta>0?'+':'')+delta+'점';
+    body.innerHTML='<section class="sit-block"><h3 class="sit-label">'+board.year+'학년 기숙사 점수</h3>'+
+      '<ol aria-label="기숙사 순위">'+board.standings.map(row=>
+        '<li class="sit-val" value="'+(board.standings.findIndex(item=>item.points===row.points)+1)+'"><strong>'+esc(row.house)+'</strong> · '+row.points+'점'+(row.house===hp.house?' <small>내 기숙사</small>':'')+'</li>').join('')+
+      '</ol><p class="char-meta">내 기여 '+points(board.playerPoints)+(board.closed?' · 기숙사 컵 '+esc(board.winners.join(', ')):'')+'</p></section>'+
+      '<section class="sit-block"><h3 class="sit-label">최근 득점과 감점</h3>'+
+      (board.recent.length?board.recent.map(row=>'<p class="sit-val"><small>'+esc(row.date.slice(5))+'</small> · '+esc(row.house)+' '+points(row.delta)+
+        '<br><small>'+esc((row.actor?row.actor+' · ':'')+row.reason)+'</small></p>').join(''):'<p class="char-meta">기록된 점수 변동이 없습니다.</p>')+'</section>'+
+      (board.year>1?'<section class="sit-block"><h3 class="sit-label">지난 기숙사 컵</h3>'+
+        Array.from({length:board.year-1},(_,i)=>{const past=school.scoreboard(hp,i+1);
+          return '<p class="sit-val">'+past.year+'학년 · '+esc(past.winners.join(', '))+' · '+past.standings[0].points+'점</p>';}).join('')+'</section>':'');
+    return;
+  }
   // 전황 탭은 개전 후(gameState.war 존재)에만 노출한다
   const _tabW = document.getElementById('tabWar');
   if (_tabW) _tabW.style.display = (gameState && gameState.war) ? '' : 'none';

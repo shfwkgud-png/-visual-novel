@@ -110,7 +110,7 @@ for(let i=0;i<200;i++){
   const next=clock.moveToScene(date,ev.date,ev.slot);
   assert(!['clock-rewind','invalid-event-time'].includes(next.reason),ev.id+' '+next.reason);
   const scene=world.offer(state,ev);
-  assert(scene && scene.choices.length>=3,'offering '+ev.id);
+  assert(scene && (ev.schoolBoundary||scene.choices.length>=3),'offering '+ev.id);
   const offered=world.shouldStartAmbient(state)?world.startAmbient(state):
     world.start(state,scene.choices.at(-1));
   assert(offered,'starting '+ev.id);
@@ -123,7 +123,8 @@ assert.equal(separate.length,catalog.summary.interactive);
 assert(observed.includes('battle_of_hogwarts'));
 assert(observed.indexOf('b07c30')<observed.indexOf('battle_of_hogwarts'),
   'teacher expulsion must precede the final battle on May 2');
-assert.equal(date.date,'1998-05-02');
+assert.equal(date.date,'1998-06-30');
+assert(observed.indexOf('year_return_2')<observed.indexOf('b02c05'),'2학년 승강장이 자동차 사건보다 먼저');
 assert.equal(bridge.sync(bundle,canState,date.date,state.decisions).progress.committed,433);
 let chaptersState=chapters.createState();
 const sync=chapters.sync(catalog,chaptersState,date.date,canState,state);

@@ -62,7 +62,12 @@ window.PandoraHogwartsCalendar = (() => {
       const selected=entries.filter(e=>e.date===picked);
       const reason=lockReason();
       function destination(ev){
-        if(reason||!world.calendarDestination(hp,picked,ev?.id))return;
+        const route=!reason&&world.calendarDestination(hp,picked,ev?.id);
+        if(!route)return;
+        if(route.intercepted){
+          const action=button(route.title+' 먼저 보기 →',()=>{if(lockReason())return render();dialog.close();go(picked,ev?.id);});
+          action.className='hwTravel';detail.append(action);return;
+        }
         const before=rows.filter(e=>e.available&&(e.date<picked||(ev&&e.date===picked&&rows.indexOf(e)<rows.indexOf(ev))));
         const meetings=before.filter(e=>e.category==='약속');
         if(before.length){

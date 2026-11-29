@@ -10,6 +10,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const KIND = { plot:'정사 사건', person:'개인 사건', life:'학교 생활', aftermath:'선택의 후폭풍', chapter:'원작 장별 생활 사건' };
+  const schoolYear=globalThis.PandoraHogwartsSchoolYear||(typeof require==='function'?require('./school-year.js'):null);
   let CHAPTER_CATALOG=null,CHAPTER_HELPER=null;
   function installChapterCatalog(catalog,helper) {
     if (!catalog||!catalog.byId||!helper||typeof helper.nextPlayable!=='function')throw Error('Hogwarts chapter catalog is not ready');
@@ -19,7 +20,7 @@
   const EVENT_CHOICE = /^▶\s*선택\s*\[([a-z0-9_-]+)\]\s*([a-z0-9_-]+)\b/i;
   // JavaScript \b only recognizes ASCII word characters: after Korean text it
   // does NOT match a space. These controls were falling through into AI chat.
-  const SCENE_NEXT = /^▶\s*다음 장면(?=\s|$)/;
+  const SCENE_NEXT = /^▶\s*(?:다음 장면|학사 장면 이어가기)(?=\s|$)/;
   const fastChoice='▶ 다음 주요 일정 — 일상을 건너뛰고 약속이나 주요 사건으로';
   const SCENE_FINISH = /^▶\s*장면 마치기(?=\s|$)/;
   // Fixed design anchors are intentionally broad except for unambiguous canon dates
@@ -183,7 +184,8 @@
       {id:'defend',label:'학교를 지키는 사람들과 함께 싸운다',intent:'능력과 관계에 맞는 역할을 맡으며 누구의 생존도 보장하지 않는다.',delta:{neville:2},flags:{finale:'defend'},offscreen:'해리의 최종 대결은 이 세계의 기존 인과를 따른다.'},
       {id:'save',label:'전쟁 속에서 소중한 사람을 구한다',intent:'지난 7년간 실제로 맺은 관계와 위험을 기준으로 특정 인물을 돕는다.',delta:{},flags:{finale:'save'},offscreen:'다른 전투 구역도 독립적으로 진행된다.'},
       {id:'separate',label:'전장 밖으로 사람들을 대피시킨다',intent:'대피와 보호를 맡으며 결과에 책임진다.',delta:{},flags:{finale:'evacuate'},offscreen:'성의 다른 구역 전투는 당신이 없이도 벌어진다.'}]}
-  ];
+  ].concat((schoolYear?.transitions||[]).map(event=>({...event,kind:'aftermath',actors:[],options:[]})))
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.slot-b.slot);
   const EVENT_BY_ID = Object.fromEntries(EVENTS.map(e => [e.id,e]));
   // Alternate outcome for a successfully sealed sixth-year cabinet.
   // The original funeral cannot replay if Dumbledore is still alive.
@@ -587,7 +589,7 @@
     }
     for(const ev of EVENTS){
       const linked=CHAPTER_CATALOG?.byMajor[ev.id]?.[0];
-      add(ev,'주요 사건',linked?CHAPTER_CATALOG.byId[linked].chapter:0);
+      add(ev,ev.schoolBoundary?'학사 일정':'주요 사건',linked?CHAPTER_CATALOG.byId[linked].chapter:0);
     }
     if(st.agency.tower==='sealed_cabinet')add(ALT_EVENTS.tower_survival_morning,'주요 사건');
     for(const c of CHAPTER_CATALOG?.upcoming||[]){
@@ -606,11 +608,14 @@
       if(date!==hp.date||hp.slot>=2||entries.some(e=>e.slot<=2))return null;
       return {date,slot:2,freeDay:true,afterSchool:true};
     }
-    if(!id)return date>hp.date&&!entries.length?{date,slot:0,freeDay:true}:null;
     const index=entries.findIndex(x=>x.id===id);
-    if(index<0)return null;
-    const event=fitSceneSlot(getEvent(id,hp.world),hp.date,hp.slot);
-    return {...event,passed:entries.slice(0,index).map(x=>x.id)};
+    if(id&&index<0)return null;
+    if(!id&&(date<=hp.date||entries.length))return null;
+    const event=id?getEvent(id,hp.world):{date,slot:0,freeDay:true};
+    const boundary=EVENTS.find(e=>(e.schoolBoundary||e.id==='end_of_first_year')&&e.date>=hp.date&&
+      !hp.world.finished[e.id]&&e.id!==event.id&&(e.date<event.date||e.date===event.date&&e.slot<event.slot));
+    if(boundary)return {...fitSceneSlot(boundary,hp.date,hp.slot),intercepted:true};
+    return {...fitSceneSlot(event,hp.date,hp.slot),passed:entries.slice(0,Math.max(index,0)).map(x=>x.id)};
   }
   function nextEvent(st, date, currentSlot, canonState, majorOnly=false, house=null) {
     ensure(st);
@@ -627,10 +632,14 @@
     if(st.agency.tower==='sealed_cabinet' && !st.calendarPassed?.includes(alt.id) && !st.finished[alt.id] &&
        st.active?.id!==alt.id && st.pending?.id!==alt.id && alt.date>=date &&
        (!upcoming||alt.date<=upcoming.date))upcoming=alt;
-    const oneChapter=!majorOnly && CHAPTER_CATALOG && CHAPTER_HELPER &&
+    let oneChapter=!majorOnly && CHAPTER_CATALOG && CHAPTER_HELPER &&
       CHAPTER_HELPER.nextPlayable(CHAPTER_CATALOG,st,date,upcoming,canonState);
+    if(!oneChapter&&!majorOnly&&upcoming?.schoolBoundary==='awards'&&CHAPTER_CATALOG){
+      const sameDay=CHAPTER_HELPER.nextPlayable(CHAPTER_CATALOG,st,date,null,canonState);
+      if(sameDay?.date===upcoming.date&&sameDay.slot<upcoming.slot)oneChapter=sameDay;
+    }
     let next=oneChapter||upcoming;
-    if(house && !majorOnly && next && dayGap(date,next.date)>=14 &&
+    if(house && !majorOnly && next && !next.schoolBoundary && !['07','08'].includes(date.slice(5,7)) && dayGap(date,next.date)>=14 &&
        !st.decisions.some(d=>d.id.startsWith('school_')&&d.id.endsWith('_'+next.id))){
       const when=dayISO(date,3), day=Math.floor(Date.parse(when+'T00:00:00Z')/86400000);
       const room=Object.keys(errands)[day%3], actor=nearby({date:when,slot:1,house},room,()=>true)[0];
@@ -812,7 +821,7 @@
     const actions=(st.active.actions||[]).slice();
     const actualChoice=actual==='observe' && actions.length ? 'freeform' : actual;
     const consequence={id:ev.id,date:ev.date,title:ev.title,choice:outcome?.summary||opt?.label||'자유 행동',
-      actions,offscreen:outcome ? '' : opt?.offscreen||'',visible:outcome?.summary||'현장을 떠났다.'};
+      actions,offscreen:outcome ? '' : opt?.offscreen||'',visible:outcome?.summary||(ev.schoolBoundary?'학사 일정을 마쳤다.':'현장을 떠났다.')};
     const record={choice:actualChoice,date:ev.date,actions,...(outcome?{outcome}:{} )};
     st.finished[ev.id]=record;
     if(ev.id.startsWith('meeting_'))st.appointments=st.appointments.filter(p=>p.id!==ev.id);
