@@ -177,7 +177,7 @@ const portraitBackgrounds=new Set(Object.values(pack.customBgs).map(entry=>entry
 const portraits=new Set(Object.values(pack.characters).flatMap(card=>Object.values(card.emoImgs||{})));
 assert.equal(backgrounds.size,92);
 assert.equal(portraitBackgrounds.size,92);
-assert.equal(portraits.size,263);
+assert.equal(portraits.size,277);
 const outfits=new Set(Object.values(pack.characters).flatMap(card=>Object.values(card.outfits||{}).flatMap(Object.values)));
 const eventCGs=new Set(Object.values(pack.eventCGs).map(entry=>entry.url));
 const localEventCGs=[...eventCGs].filter(url=>url.startsWith('sd_samples/'));
@@ -222,7 +222,12 @@ for (const url of [...backgrounds,...portraitBackgrounds,...portraits,...outfits
   assert.equal(bytes.toString('ascii',8,12),'WEBP',url);
 }
 assert(!pack.characters.fred.emoImgs.angry);
-assert.equal(Object.values(pack.characters).filter(card=>card.img).length,87);
+assert.equal(Object.values(pack.characters).filter(card=>card.img).length,103);
+for(const id of 'binns bloody_baron charlie colin dudley ernie_bus fat_lady firenze fudge lee nearly_headless_nick riddle stan vernon'.split(' ')){
+  assert.equal(pack.characters[id].img,`sd_samples/characters/hogwarts/${id}/2d/1_neutral.webp`,id);
+}
+assert.equal(pack.characters.deen.img,pack.characters.dean.img);
+assert.equal(pack.characters.moaning_myrtle.img,pack.characters.myrtle.img);
 for(const year of [1991,1992,1995,1997]){
   for(const house of ['그리핀도르','레번클로','슬리데린','후플푸프']){
     for(const room of Object.keys(world.activities)){

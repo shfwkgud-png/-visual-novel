@@ -660,12 +660,14 @@
     if (customBgs[key]) customBgs[key].portraitUrl = `sd_samples/backgrounds/hogwarts/${key}_portrait.webp`;
   }
   if (customBgs.dormitory) customBgs.common_room = { ...customBgs.dormitory, label: '배정된 기숙사의 공용실' };
+  const portraitAliases = { deen: 'dean', moaning_myrtle: 'myrtle' };
   const characters = Object.fromEntries(rows.map(([id, name, kind, house, year, auGender]) => {
     const [speech, behavior] = voices[id] || ['', '현재 역할과 실제 장면에서 확인된 성격을 따른다.'];
     const role = (house && house !== 'unassigned' ? house + ' · ' : '') + (kindName[kind] || '마법 세계 인물');
-    const files = art.sprites[id];
+    const portraitId = art.sprites[id] ? id : portraitAliases[id] || id;
+    const files = art.sprites[portraitId];
     const emoImgs = files && Object.fromEntries(Object.entries(files).map(([emotion, file]) =>
-      [emotion, `sd_samples/characters/hogwarts/${id}/2d/${file}.webp`]));
+      [emotion, `sd_samples/characters/hogwarts/${portraitId}/2d/${file}.webp`]));
     const outfits = art.outfits?.[id];
     return [id, { name, role, ...(emoImgs ? { img: emoImgs.normal, emoImgs } : {}), age: kind === 'student' || kind === 'visiting_student' ? '성인' : '',
       ...(outfits ? {outfits} : {}),
