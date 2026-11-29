@@ -119,8 +119,8 @@ window.PANDORA_HOGWARTS_ART = {
   },
   sprites: {
     "anthony": {"normal":"1_neutral_v2"},
-    "ernie": {"normal":"1_neutral_v2"},
-    "justin": {"normal":"1_neutral_v2"},
+    "ernie": {"normal":"1_neutral_v3"},
+    "justin": {"normal":"1_neutral_v3"},
     "michael": {"normal":"1_neutral_v2"},
     "terry": {"normal":"1_neutral_v2"},
     "albus": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger","sad":"4_sadness","pleasure":"5_pleasure","pain":"6_pain"},
