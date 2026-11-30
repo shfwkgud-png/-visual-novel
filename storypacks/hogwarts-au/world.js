@@ -841,20 +841,20 @@
     return {mode:'idle'};
   }
   function encounterRecall(log,cast,cards,rooms,room){
-    if(!Array.isArray(log)||!cast?.length)return '';
+    if(!Array.isArray(log))return '';
     const important=/약속|비밀|거절|사과|입맞춤|입술을\s*맞|입을\s*맞|키스|선을\s*그/;
     const groups=[];
-    let group=null;
+    let group=null,action='';
     for(const line of log){
-      if(line?.isPlayer||line?.isPlayerLine){group=null;continue;}
+      if(line?.isPlayer||line?.isPlayerLine){group=null;action=String(line.text||'');continue;}
       if(line?.pending||!line?.bgFile||typeof line.text!=='string'||!line.text.trim())continue;
       if(!group||group.bg!==line.bgFile){
-        group={bg:line.bgFile,lines:[]};groups.push(group);
+        group={bg:line.bgFile,action,lines:[]};groups.push(group);
       }
       group.lines.push(line);
     }
     const rows=[];
-    for(const id of cast.slice(0,6)){
+    for(const id of (cast||[]).slice(0,6)){
       if(!Object.hasOwn(cards,id))continue;
       const candidates=[];
       for(let i=groups.length-1;i>=0;i--){
@@ -878,12 +878,30 @@
       });
       rows.push('- '+cards[id].name+'('+id+'): '+[...new Set(excerpts)].join(' / '));
     }
-    if(!rows.length)return '';
-    return '\n## 현재 인물과 나눈 이전 장면의 기록\n'+rows.join('\n')+'\n'
+    const encounters=rows.length?'\n## 현재 인물과 나눈 이전 장면의 기록\n'+rows.join('\n')+'\n'
       +'각 기록은 해당 인물과 플레이어가 이미 대화한 장면이다. 첫 만남처럼 되돌리지 않는다. '
       +'그 장면에 직접 참여한 인물만 자기 경험을 기억하며, 발언·예정·거절을 성립한 합의로 바꾸지 않는다. '
       +'이전 친밀한 행동이나 사적인 약속이 지금의 의사나 감정을 대신하지 않는다. '
-      +'경계하거나 화를 낼 때도 그 순간의 원인과 그동안의 관계가 이어지도록 한다.\n';
+      +'경계하거나 화를 낼 때도 그 순간의 원인과 그동안의 관계가 이어지도록 한다.\n':'';
+    // shortcut: legacy logs have no witness field; surface bounded evidence from action and narration until saves track witnessed facts.
+    const privateAction=/(?:몰래|혼자서?|은닉|감춘다|숨긴다|숨겨\s*둔다|밀봉|(?:정제|제조|조제|제작)(?:를|을)?\s*(?:한다|시작|완료|마친다))/;
+    const result=/(?:은닉|숨겼|감췄|감추었|밀봉|완성|응결|목격|전해)/;
+    const unseen=[];
+    const listed=new Set();
+    for(let i=groups.length-1;i>=0&&unseen.length<4;i--){
+      const {bg,action,lines}=groups[i];
+      if(!privateAction.test(action)||listed.has(action)
+        ||!lines.every(line=>!line.char_id&&line.speaker==='나레이터'))continue;
+      listed.add(action);
+      const excerpt=lines.findLast(line=>result.test(line.text))?.text;
+      unseen.unshift('- ['+(rooms[bg]?.label||bg)+'] 플레이어 행동: '+action.replace(/\s+/g,' ').slice(0,140)
+        +(excerpt?' / 당시 서술: '+excerpt.replace(/\s+/g,' ').slice(0,175):''));
+    }
+    if(!unseen.length)return encounters;
+    return encounters+'\n## 목격·전달이 확인되지 않은 플레이어 행동 (GM 참고)\n'+unseen.join('\n')+'\n'
+      +'그 장소에 전에 있었거나 같은 물건을 건넸어도, 이후 제조·보관·이동 등은 각각 별도의 사실이다. '
+      +'이후 실제로 목격했거나 전달받았거나 단서로 알아낸 장면이 있을 때만 그 인물이 아는 범위에 포함한다. '
+      +'이전 대사의 질문·추측·근거 없는 단정과 자동 지식 메모만으로는 알아낸 근거가 되지 않는다.\n';
   }
   function context(st) {
     ensure(st);
@@ -896,6 +914,8 @@
     return '\n\n## 호그와트 개인 세계선(실제 확정된 플레이 기록; 대사에 메타 상태 표기 금지)\n'
       +'- 유저 행동으로 쌓인 인상: '+(ties||'신뢰·경계 수치 변화 기록 없음')+'\n'
       +'- 관계/분기 확정: '+JSON.stringify(st.agency)+'\n'
+      +'- 연대기·요약·나레이터 서술은 GM용 전체 상황이다. NPC의 대사·행동과 지식 갱신은 그 인물의 실제 목격·전달·발견 범위를 따른다. '
+      +'함께 있던 장면에서 나온 약속은 기억하되, 헤어진 뒤 상대가 혼자 한 일의 결과나 장소를 미리 단정하지 않는다.\n'
       +(st.appointments?.length?'합의한 약속(당사자만 알고 있음): '+st.appointments.map(p=>p.id+' '+p.date+' '+(p.anyTime?'시간 미정':['아침','오후','저녁','밤'][p.slot])+' '+places[p.place]+' '+p.name+' “'+p.quote+'”').join(' / ')+'\n':'')
       +'- 최근 사건과 독립적인 NPC 행동:\n'+(last||'- 아직 없음')+'\n'
       +(active?'- 진행 중인 장면: '+active.title+' / 플레이어의 현재 대화와 행동에서 이어간다.\n':'')

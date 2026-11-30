@@ -83,6 +83,27 @@ const oldRecall=world.encounterRecall(seenMalfoy,['malfoy'],{malfoy:{name:'드�
 assert.match(oldRecall,/드레이코 말포이.*지하 교실.*짧게 입을 맞췄다/);
 assert.match(oldRecall,/오늘도 같은 자리에서 기다릴게/);
 assert.doesNotMatch(oldRecall,/플레이어의 추측|아직 나오지 않은 약속|다른 사람에게 한 약속/);
+const privateLog=[
+  {char_id:'malfoy',bgFile:'potions',text:'양피지는 내일 여기서 돌려줘. 약속이야.'},
+  {isPlayer:true,bgFile:'potions',text:'솥을 준비해 정제를 시작한다.'},
+  {speaker:'나레이터',bgFile:'potions',sprites:['malfoy'],text:'말포이가 떠난 빈 실습실에서 은백색 응결액이 완성됐다.'},
+  {isPlayer:true,bgFile:'hidden_room',text:'약병과 양피지를 마호가니 장식장에 감춘다.'},
+  {speaker:'나레이터',bgFile:'hidden_room',text:'두 물건은 장식장 뒤편의 비밀 홈에 은닉됐다.'},
+  {isPlayer:true,bgFile:'potions',text:'말포이에게 약병을 어디에 숨겼는지 몰래 전한다.'},
+  {char_id:'malfoy',bgFile:'potions',text:'이제 어디 있는지 알겠어.'},
+  {isPlayer:true,bgFile:'potions',text:'두 번째 병도 몰래 밀봉한다.'},
+  {speaker:'나레이터',bgFile:'potions',pending:true,text:'두 번째 병의 밀봉을 마쳤다.'}
+];
+const knowledge=world.encounterRecall(privateLog,['malfoy'],{malfoy:{name:'드레이코 말포이'}},
+  {potions:{label:'지하 교실'},hidden_room:{label:'필요의 방'}},'potions');
+const [witnessed,unseen]=knowledge.split('## 목격·전달이 확인되지 않은 플레이어 행동 (GM 참고)');
+assert.match(witnessed,/양피지는 내일 여기서 돌려줘/);
+assert.doesNotMatch(witnessed,/응결액이 완성|장식장 뒤편/);
+assert.match(unseen,/정제를 시작한다.*응결액이 완성/);
+assert.match(unseen,/필요의 방.*마호가니 장식장에 감춘다.*비밀 홈에 은닉됐다/);
+assert.doesNotMatch(unseen,/두 번째 병|말포이에게 약병을 어디에 숨겼는지 몰래 전한다/);
+assert.match(unseen,/이후 실제로 목격했거나 전달받았거나 단서로 알아낸 장면/);
+assert.match(world.encounterRecall(privateLog,[],{},{},null),/응결액이 완성/);
 assert.match(world.context(freeTalk),/성공 확정 아님/);
 assert.equal(world.finish(freeTalk),null,'intent alone must wait for a scene result');
 const reported='교수는 트롤이 있는 복도의 위치를 전달받고 다른 교직원에게 대응을 요청했다.';

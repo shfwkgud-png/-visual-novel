@@ -1777,7 +1777,7 @@ async function hogwartsSchoolYearCheck(ctx) {
 
 async function hogwartsEncounterRecallCheck(ctx){
   const {page,net}=ctx;
-  await check(ctx,'Hogwarts restores the current characters past encounter from the older backlog',async()=>{
+  await check(ctx,'Hogwarts restores shared memories and marks unwitnessed actions from the older backlog',async()=>{
     await page.evaluate(()=>{
       const save=JSON.parse(JSON.stringify(currentSavePayload()));
       const hp=save.gameState.hogwarts;
@@ -1792,6 +1792,10 @@ async function hogwartsEncounterRecallCheck(ctx){
       save.gameHistory=[{role:'assistant',content:JSON.stringify({background:'potions',dialogue:[line],choices:['과제를 건넨다.']})}];
       save.dialogueLog=[{...line,text:'과제는 지난번처럼 여기 두고 가.'},
         {char_id:null,speaker:'나레이터',text:'두 사람은 작별하기 전에 짧게 입을 맞췄다.',bgFile:'potions'},
+        {isPlayer:true,bgFile:'potions',text:'혼자 응결액 정제를 시작한다.'},
+        {speaker:'나레이터',bgFile:'potions',text:'빈 실습실에서 침묵의 응결액을 완성했다.',sprites:['malfoy']},
+        {isPlayer:true,bgFile:'potions',text:'몰래 약병을 마호가니 장식장에 감춘다.'},
+        {speaker:'나레이터',bgFile:'potions',text:'약병을 장식장 비밀 홈에 은닉했다.'},
         {isPlayer:true,bgFile:'potions',text:'며칠 뒤 교실로 들어간다.'},line];
       restoreAndReplay(save,false);
     });
@@ -1801,6 +1805,11 @@ async function hogwartsEncounterRecallCheck(ctx){
     const prompt=net.prompts.findLast(item=>item.kind==='main').messages.at(-1).content;
     assert.match(prompt,/드레이코 말포이\(malfoy\).*짧게 입을 맞췄다/);
     assert.match(prompt,/신뢰·경계 수치 변화 기록 없음/);
+    const privateMemory=prompt.split('## 목격·전달이 확인되지 않은 플레이어 행동 (GM 참고)')[1];
+    assert.ok(privateMemory,'the actual model request contains the witness boundary');
+    assert.match(privateMemory,/정제를 시작한다.*침묵의 응결액을 완성했다/);
+    assert.match(privateMemory,/마호가니 장식장에 감춘다.*은닉했다/);
+    assert.match(privateMemory,/이전 대사의 질문·추측·근거 없는 단정/);
     assert.doesNotMatch(prompt,/유저 행동으로 쌓인 인상: 아직 초면/);
     await drainDialogue(page);
   });
