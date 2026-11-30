@@ -9,6 +9,23 @@ const index=read('canon-index.json');
 const bundle=B.compile(E,index,index.books.map(x=>read(x.path)),read('cast.json'));
 const offer=(st,id)=>W.offer(st,W.EVENTS.find(x=>x.id===id));
 const captureScene='루핀은 결박된 페티그루의 지팡이를 회수했다. 도주를 막은 일행은 목격 증거와 함께 그를 마법부 경비대에 인계했다.';
+const context=B.outcomeContext(bundle,E.createState(),'1991-09-25');
+const typeLines=context.trimEnd().split('[세계 상태 키와 값의 형식')[1].split('\n').slice(1);
+const types={};
+for(const line of typeLines){
+  const [type,keys]=line.split(': ');
+  for(const key of keys.split(',')){
+    assert(!Object.hasOwn(types,key),'duplicate effect key '+key);
+    types[key]=type;
+  }
+}
+assert.equal(typeLines.length,3);
+assert.deepEqual(types,bundle.worldTypes,'every advertised key must retain its original accepted JSON type');
+assert.equal(Object.keys(types).length,190);
+assert(typeLines.join('\n').length < JSON.stringify(types).length-2000);
+const example={pettigrew_captured:true,stone_location:'staff_office',school_fear:2};
+assert.deepEqual(B.readSceneChanges(bundle,[{id:'b03c20s01',outcome:'altered',summary:captureScene,
+  evidence:captureScene,effects:example}],captureScene)[0].effects,example);
 function record(st,result,scene,turn=1,date='1994-06-15'){
   const canon=B.readSceneChanges(bundle,result.canon,scene);
   return W.recordOutcome(st,{...result,canon},scene,{turn,date,actors:['lupin','harry','hermione','malfoy']});

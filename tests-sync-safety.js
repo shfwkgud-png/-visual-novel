@@ -1139,6 +1139,110 @@ test('a slot occupied in IndexedDB by another tab is skipped even if the local c
   assert.equal(h.puts().length, 0);
 });
 
+const rootMemory={id:'a1000000-0000-4000-8000-000000000001',parentId:null,turn:1,room:'도서관',
+  cast:[],input:'첫 선택',narration:'책을 받았다.',lines:[],facts:[]};
+const nextMemory={...rootMemory,id:'a1000000-0000-4000-8000-000000000002',parentId:rootMemory.id,turn:2,input:'두 번째 선택'};
+function hogwartsSave(head=nextMemory.id) {
+  const save=saveFixture();
+  if(head!==null) save.gameState._memoryHead=head;
+  return save;
+}
+
+test('two Hogwarts branches with identical recent dialogue keep their own memory',()=>{
+  const sb=harness().sb, remote=hogwartsSave(rootMemory.id), local=hogwartsSave(nextMemory.id);
+  remote.turnCount=1; local.turnCount=2;
+  remote.gameHistory=[{role:'user',content:'안녕'}, {role:'assistant',content:'반가워',_memoryId:rootMemory.id}];
+  local.gameHistory=[...clone(remote.gameHistory),{role:'user',content:'다음'},{role:'assistant',content:'응',_memoryId:nextMemory.id}];
+  assert(sb.followsCloudStory('save:hogwarts',local,remote));
+  local.gameHistory[1]._memoryId='another-branch';
+  assert(!sb.followsCloudStory('save:hogwarts',local,remote));
+});
+
+test('one-off Hogwarts backup carries the exact ancestry and an empty device commits it before exposing the save',async()=>{
+  const save=hogwartsSave();save.apiKey='fixture-device-only';save.gameState._memoryError=true;
+  const source=harness({bulk:{vn_save_hogwarts:JSON.stringify(save)}});
+  source.sb.STORY.id='hogwarts';
+  const records=[nextMemory,rootMemory];
+  source.sb.PandoraHogwartsMemoryStore={branch:async id=>{assert.equal(id,nextMemory.id);return records;}};
+  assert.equal(await source.sb.backupPlayingSave(),true);
+  const portable=JSON.parse(source.remote.get('save:hogwarts'));
+  assert.deepEqual(portable.memoryArchive,{version:1,records});
+  assert.equal(portable.gameState._memoryError,true);
+  assert(!('apiKey' in portable));
+  assert(!('memoryArchive' in JSON.parse(source.bulk.get('vn_save_hogwarts'))));
+
+  const target=harness({remote:{'save:hogwarts':portable}}), commit=deferred();
+  let restoring=false;
+  target.sb.PandoraHogwartsMemoryStore={putMany:async incoming=>{
+    assert.deepEqual(clone(incoming),records);restoring=true;await commit.promise;
+  }};
+  const pull=target.sb.pullSave('hogwarts');
+  await until(()=>restoring,'memory write');
+  assert(!target.bulk.has('vn_save_hogwarts'));
+  commit.resolve();assert.equal(await pull,true);
+  const restored=JSON.parse(target.bulk.get('vn_save_hogwarts'));
+  assert(!('memoryArchive' in restored));
+  assert.equal(restored.gameState._memoryHead,nextMemory.id);
+  assert(target.sb.sameCloudData('save:hogwarts',restored,portable));
+});
+
+test('incomplete, cyclic, or unrelated archives never reach the destination slot; old saves still restore',async()=>{
+  for(const records of [undefined,[nextMemory],[rootMemory],[nextMemory,rootMemory,rootMemory],
+    [nextMemory,{...rootMemory,parentId:nextMemory.id}]]){
+    const save=hogwartsSave();if(records)save.memoryArchive={version:1,records};
+    const h=harness({remote:{'slot2:hogwarts':save}});
+    let writes=0;h.sb.PandoraHogwartsMemoryStore={putMany:async()=>{writes++;}};
+    await h.sb.restoreAll();
+    assert.equal(writes,0);assert(!h.bulk.has('vn_slot_hogwarts_2'));
+    assert(h.statuses.some(s=>s.includes('가져오기 중단')));assert.equal(h.puts().length,0);
+  }
+  const h=harness({remote:{'slot2:hogwarts':hogwartsSave(null)}});
+  await h.sb.restoreAll();assert(h.bulk.has('vn_slot_hogwarts_2'));
+});
+
+test('Hogwarts backup preserves the cloud and local slot if memory is incomplete or the server rejects its size',async()=>{
+  const raw=JSON.stringify(hogwartsSave()), key='vn_slot_hogwarts_2';
+  for(const complete of [false,true]){
+    const h=harness({bulk:{[key]:raw},remote:{'slot2:hogwarts':JSON.parse(raw)}});
+    h.sb.PandoraHogwartsMemoryStore={branch:async()=>complete?[nextMemory,rootMemory]:[nextMemory]};
+    await enable(h);
+    h.setFetch(call=>call.method==='PUT'?h.response(413,{error:'too large'}):undefined);
+    const result=await h.sb.offloadSaves('nakin');
+    assert.equal(result.moved,0);assert.equal(h.bulk.get(key),raw);
+    assert.deepEqual(h.remote.get('slot2:hogwarts'),JSON.parse(raw));
+    assert.equal(h.puts().length,complete?1:0);
+  }
+});
+
+test('a failed memory transaction or account switch during restoration leaves the slot empty',async()=>{
+  for(const switchAccount of [false,true]){
+    const save=hogwartsSave();save.memoryArchive={version:1,records:[nextMemory,rootMemory]};
+    const h=harness({remote:{'slot3:hogwarts':save}});
+    h.sb.PandoraHogwartsMemoryStore={putMany:async()=>{
+      if(!switchAccount)throw new Error('quota');
+      h.storage.set('vn_auth_user','other fixture');
+      h.sb.pauseCloudWrites();
+    }};
+    await h.sb.restoreAll();assert(!h.bulk.has('vn_slot_hogwarts_3'));
+    assert.equal(h.puts().length,0);
+  }
+});
+
+test('a current save committed by another tab wins over a cloud pull on IndexedDB and localStorage',async()=>{
+  const remote=hogwartsSave(null),existing=JSON.stringify({...remote,turnCount:30});
+  const h=harness({remote:{'save:hogwarts':remote}}),db=attachIndexedDb(h);
+  db.physical.set('vn_save_hogwarts',existing);
+  const pull=h.sb.pullSave('hogwarts');
+  await until(()=>db.transactions.length===1,'conditional save import');
+  db.transactions[0].read();db.transactions[0].complete();
+  assert.equal(await pull,true);
+  assert.equal(h.bulk.get('vn_save_hogwarts'),existing);assert.equal(db.physical.get('vn_save_hogwarts'),existing);
+  const fallback=harness({remote:{'save:hogwarts':remote}});
+  fallback.sb._bulk=fallback.bulk;fallback.storage.set('vn_save_hogwarts',existing);
+  assert.equal(await fallback.sb.pullSave('hogwarts'),true);
+  assert.equal(fallback.bulk.get('vn_save_hogwarts'),existing);assert.equal(fallback.storage.get('vn_save_hogwarts'),existing);
+});
+
 (async () => {
   let failed = 0;
   for (const { name, run } of tests) {

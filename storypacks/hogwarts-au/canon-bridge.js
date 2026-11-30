@@ -147,9 +147,15 @@
     const nearby=bundle.ledger.events.filter(e=>
       (!state||e.index>=state.cursor||state.statuses[e.id]==='pending') &&
       (state?.statuses[e.id]==='pending'||landmarks.has(e.id)||Math.abs(Date.parse(bundle.dates[e.id])-Date.parse(date))<=14*ISODAY));
+    const keysByType=new Map();
+    for(const [key,type] of Object.entries(bundle.worldTypes)){
+      if(!keysByType.has(type))keysByType.set(type,[]);
+      keysByType.get(type).push(key);
+    }
+    const typeLines=Array.from(keysByType,([type,keys])=>type+': '+keys.join(','));
     return '\n[참조 가능한 사건 ID — 아직 일어나지 않은 사건의 예고는 결과가 아니다]\n'
       +nearby.map(e=>e.id+' '+e.fact+' / 원래 상태 '+JSON.stringify(e.effects)).join('\n')
-      +'\n[세계 상태 키와 값의 형식 — 이번 장면이 실제 바꾼 값만]\n'+JSON.stringify(bundle.worldTypes)+'\n';
+      +'\n[세계 상태 키와 값의 형식 — 자료형별 키 목록. effects에는 이번 장면이 실제 바꾼 키와 값을 JSON 객체로 기록]\n'+typeLines.join('\n')+'\n';
   }
   function stageSceneHistory(bundle,state,decisions){
     const changes=new Map();

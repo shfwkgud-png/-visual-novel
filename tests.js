@@ -588,8 +588,7 @@ T('감사: PANDORA pose 리맵 + injuries 교체 + CG규칙 게이트 + 성장 �
 T('판정: combat 턴 주사위를 앱이 직접 표시(산문 의존 금지)', () => {
   // 유저 신고(2026-08-22): "주사위 결과도 안 뜨고 다 실패했다고만 뜸" — 표기가 모델 산문에만
   // 의존하면 누락된다. handlePlayerInput이 combat 턴에 값을 즉시 굴려 토스트로 보여줘야 한다.
-  const i = SRC.indexOf('async function handlePlayerInput');
-  const seg = SRC.slice(i, i + 26000);
+  const seg = grabFn('dispatchPlayerInput');
   assert(seg.includes('window._fateRoll = null'), '주사위 재굴림 소멸');
   assert(/if \(gameState && gameState\.combat\) \{[\s\S]{0,200}_fateRoll = 1 \+ Math\.floor/.test(seg),
     'combat 턴 즉시 굴림 소멸 — 주사위 안 보임 재발');
