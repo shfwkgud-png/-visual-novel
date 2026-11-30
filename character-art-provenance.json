@@ -1,0 +1,1339 @@
+{
+  "schema": 1,
+  "expressions": [
+    "normal",
+    "smile",
+    "sad",
+    "angry",
+    "flutter",
+    "shy"
+  ],
+  "rendering": "Portrait transparent sprites, original image generation and reference edits; WebP quality 85.",
+  "images": [
+    {
+      "sid": "hunter",
+      "cid": "h302",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Kang Baekho, powerful male Korean hunter guildmaster in his late 40s. Broad square face, thick eyebrows, short slicked-back black hair with a touch of gray, solid imposing build. Modern dark olive coat over tailored black clothing, restrained brushed metal guild pin with no letters, confident welcoming smile with appraising eyes.",
+      "target": "sd_samples/characters/hunter/h302/2d/1_calm.webp",
+      "bytes": 103248,
+      "sha256": "b672cb866b5e394231d9770e8dae516ad9743729d4b98596d71b407b76695a5e",
+      "original_sha256": "51bdd2cc32e790ea3e097bf1bc790b0326021f9ba169f65c597430242137854a"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h303",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Yu Jina, female Korean hunter association administrator in her mid-30s. Precise straight black bob tucked behind one ear, intelligent narrow eyes, thin rectangular glasses, slate tailored pantsuit and high-neck white blouse. Holds a closed dark document folder at her side, level principled expression.",
+      "target": "sd_samples/characters/hunter/h303/2d/1_calm.webp",
+      "bytes": 99028,
+      "sha256": "c52c2f5f6842d0d4ef00c8e236c88e92c45354e30933c24402fa8bd0b244ee6f",
+      "original_sha256": "6569b01f90339b614da19d0ba2cbde635c7c4978b5888cb1ba19b5c3ad1ebc36"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h304",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Han Somi, young adult Korean female D-rank healer, mid-20s. Warm approachable face, dark brown hair tied in a loose low ponytail, pale sage practical field-medical jacket over a plain shirt and cargo trousers, small clean medical pouch at belt. Kind alert smile, capable modest bearing.",
+      "target": "sd_samples/characters/hunter/h304/2d/1_calm.webp",
+      "bytes": 135926,
+      "sha256": "762a0b04db48cce7d5c414a0db1b87e5379c2678ce6a58b5b05128c5654eccee",
+      "original_sha256": "060d08111de1c78d84bae4b7a2f0d0846c9a7421aabef75c8c4ea1eca7117d03"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h309",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. The Sword Saint, elderly Korean male retired first-generation S-rank swordsman around 65. 'First-generation' means an old veteran, not a child. Lean weathered face, rough silver hair tied loosely back, short salt-and-pepper beard, deeply attentive eyes. Faded indigo long coat over plain martial training clothes, plain sheathed sword at hip, composed weary dignity.",
+      "target": "sd_samples/characters/hunter/h309/2d/1_calm.webp",
+      "bytes": 215582,
+      "sha256": "c1c27d367ef92a221d2031cf643faa9e5cdb3c19121c33c6ffee05255b091b77",
+      "original_sha256": "326972d5fd22cb5352ede575a58632f7b245710f06d1fd70de6a0cf699b7bde3"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h307",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Dalsu, male Korean information broker in his late 30s. Lean build, slightly crooked charming smile, wavy black hair, alert eyes. Dark moss casual blazer over a faded patterned shirt, cross-body messenger bag, worn wristwatch. Hands natural at his sides, streetwise approachable expression.",
+      "target": "sd_samples/characters/hunter/h307/2d/1_calm.webp",
+      "bytes": 156184,
+      "sha256": "4706e931bdcf94949c960f878d73751de4332cce67cd796d998cdb307e7c4c76",
+      "original_sha256": "f67eab076eb9d5d6d83c5debeee2835c6def860ee2c14a1afb14d4a54cee3de5"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h306",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Foreman Oh, middle-aged Korean male gate porter in his 50s. Weathered sun-darkened skin, square sturdy face, stubble, short graying hair, heavy practical canvas vest over a worn long-sleeve work shirt, utility belt, one gloved hand holding a shoulder strap. Gruff but caring eyes.",
+      "target": "sd_samples/characters/hunter/h306/2d/1_calm.webp",
+      "bytes": 190656,
+      "sha256": "4a10dc0873278205222acd6f8a7eb0fbe34784ff280f96dae1c552e642990ce7",
+      "original_sha256": "71cacafba388b8f4d1f2d99ed6215c0eb23b1c59d54b9e1826541b84c7673ed6"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h308",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Cha Eunseo, adult Korean female investigative journalist in her early 30s. Lively focused eyes, chin-length textured dark-brown bob, practical sand-colored trench jacket over charcoal top and trousers, camera hanging safely at waist, a small notebook with blank cover in one hand. Curious determined expression.",
+      "target": "sd_samples/characters/hunter/h308/2d/1_calm.webp",
+      "bytes": 140868,
+      "sha256": "e0c0af05e839b1dfd19a4e62c2e98072cafbf1dccc7f3a2957aacbadda7a8520",
+      "original_sha256": "45fb7cc17b5ed0f0ccf62b1d58195efb4a1153bdc6cc3086c78e308c6dabbb1b"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h305",
+      "expression": "normal",
+      "prompt": "Use case: illustration-story. Asset type: one production character sprite for a Korean visual novel. Create a separate original portrait of the character described below. Restrained low-saturation semi-realistic digital painting, naturally proportioned face, natural skin texture, finely rendered clothing, soft cinematic key light, crisp silhouette, subdued colors. Centered relaxed three-quarter pose facing the viewer, head to mid-thigh framing, vertical 2:3 canvas, generous transparent margin above hair and beside arms. Real transparent alpha background, absolutely no scenery or floor or shadow rectangle; NOT a checkerboard. Fully clothed in opaque practical clothing. Neutral dialogue expression, readable eyes. Anatomically correct limbs and hands. No text, labels, logos, border, UI, contact sheet or additional characters. Baek Dohyeon, Korean male elite A-rank hunter in his late 20s. Tall refined build, sharp clean jaw, glossy neatly parted black hair, cool proud expression. Immaculate navy lightweight hunter armor jacket with muted silver trim, black gloves tucked at belt, arms comfortably folded.",
+      "target": "sd_samples/characters/hunter/h305/2d/1_calm.webp",
+      "bytes": 118460,
+      "sha256": "79d13d4fba58cea11415dc6ec8d8a13eb8215cb0b6be224056281cd25c25d50c",
+      "original_sha256": "e9c4b8efb16e8fda758985670c7b03571ab58e3790f8e064840ed8cbfb911914"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h302",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly sad expression: inner eyebrows gently raised, sorrowful eyes, lowered and downturned mouth corners. Restrained natural sadness, no exaggerated crying.",
+      "target": "sd_samples/characters/hunter/h302/2d/3_sad.webp",
+      "bytes": 94596,
+      "sha256": "9e34340297c3a81f21e65b3e4f241545286cf8d33c99c51d10b842bf33fbf21e",
+      "original_sha256": "253c8f7e08862a0875fe6dec16c1ae484f2e84b6d7c67218efcfcbca55d47d35"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h303",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly angry expression: drawn-together tense eyebrows, focused stern eyes, a firm tightened jaw and tense closed mouth. Controlled anger; not a shout.",
+      "target": "sd_samples/characters/hunter/h303/2d/4_anger.webp",
+      "bytes": 91640,
+      "sha256": "4eb72de325b15001529152d7b3a429b2de5f3b47a1608c9a06b420176f68ff57",
+      "original_sha256": "1ed84bc6efc2e1cfe191bb38c904f1d7c5f3bbeeb9d7a714853e78b443420e0d"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h302",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable warm smile in both the eyes and mouth: lifted mouth corners, naturally narrowed smiling eyes and a relaxed happy brow.",
+      "target": "sd_samples/characters/hunter/h302/2d/2_joy.webp",
+      "bytes": 93546,
+      "sha256": "02cf5a26515d0a1d42c743311d81cbfb84961c481608bca34db354508e191ae5",
+      "original_sha256": "d9d3acc68ad3e0e418664763dcde766a95e44241dd283fe71b467868d276b9fb"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h302",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable expression of warm anticipation and a flutter of hope: bright expectant eyes and a small warm smile, slight warmth in the cheeks. Entirely nonsexual, an ordinary happy emotion.",
+      "target": "sd_samples/characters/hunter/h302/2d/9_flutter.webp",
+      "bytes": 91734,
+      "sha256": "e464552620bae22e8482d9489d8ab54cf9da84589799af51bb0623791ff4d0ee",
+      "original_sha256": "936576d012c76d681b984cb5246fbe243ed4521c52b937c2106943a47d6427b7"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h302",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly angry expression: drawn-together tense eyebrows, focused stern eyes, a firm tightened jaw and tense closed mouth. Controlled anger; not a shout.",
+      "target": "sd_samples/characters/hunter/h302/2d/4_anger.webp",
+      "bytes": 89610,
+      "sha256": "9b51ae3a3668201a6c06a92c73552b3327be9e1b1b2aa9249429a71b12c09b22",
+      "original_sha256": "8e7b58a2abef909fde8a563b141e55aa1884e65057d23cb8b86f1170756c7e9e"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h302",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable bashful expression: a soft shy smile, visible natural blush in the cheeks, and gaze lowered slightly while keeping the same head position. Entirely nonsexual, ordinary shyness.",
+      "target": "sd_samples/characters/hunter/h302/2d/10_shy.webp",
+      "bytes": 99144,
+      "sha256": "e181b9095d00015979020fd2253715c65d7139d11c260c15758d8d54c234ff5d",
+      "original_sha256": "d6d182a196cc66c55c44283bc040a48bc4f0840fb9d69454e478430813936141"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h303",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly sad expression: inner eyebrows gently raised, sorrowful eyes, lowered and downturned mouth corners. Restrained natural sadness, no exaggerated crying.",
+      "target": "sd_samples/characters/hunter/h303/2d/3_sad.webp",
+      "bytes": 93766,
+      "sha256": "aea74cd6ae49944ff4951ebf5ebe909b9a071d894d3f16820385f354d54c1b2c",
+      "original_sha256": "85896d3a74c5b43e54ec35a08cde3c78be713146786a15085f2324f4d76625a0"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h303",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable warm smile in both the eyes and mouth: lifted mouth corners, naturally narrowed smiling eyes and a relaxed happy brow.",
+      "target": "sd_samples/characters/hunter/h303/2d/2_joy.webp",
+      "bytes": 93886,
+      "sha256": "cf305693391e6adb7d6a2ec33af6be7b0985899741b17712e0b748db3ae00666",
+      "original_sha256": "ae0e7f19e9597bd331319ffd44468d046c22f33f4d4ea15942f96a890a6b32c3"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h303",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable bashful expression: a soft shy smile, visible natural blush in the cheeks, and gaze lowered slightly while keeping the same head position. Entirely nonsexual, ordinary shyness.",
+      "target": "sd_samples/characters/hunter/h303/2d/10_shy.webp",
+      "bytes": 105088,
+      "sha256": "a4b49769f4e7e420c210023b0e1e809f45a36751f82decf852d0aaa3eaa9130d",
+      "original_sha256": "b29bb5ce26e52253e09f2509eb0f175172b5309944302182d8c1feadb7803365"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h303",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable expression of warm anticipation and a flutter of hope: bright expectant eyes and a small warm smile, slight warmth in the cheeks. Entirely nonsexual, an ordinary happy emotion.",
+      "target": "sd_samples/characters/hunter/h303/2d/9_flutter.webp",
+      "bytes": 91770,
+      "sha256": "a2b551958cea34c3538f3c97a38193b8a89c3b18760570b21b31d158f6b762c4",
+      "original_sha256": "038844187e4332fc69c620fa2465d0aa6ab1689c590192837c25fbdea97ea8e6"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h305",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable warm smile in both the eyes and mouth: lifted mouth corners, naturally narrowed smiling eyes and a relaxed happy brow.",
+      "target": "sd_samples/characters/hunter/h305/2d/2_joy.webp",
+      "bytes": 114786,
+      "sha256": "ca7312776b91cd517241d86f8cc29d985e6a2cd4911f821d41019170fa43b67f",
+      "original_sha256": "a3b510de5cb91816eb2c5599ffc2d9516a1cdfc6132470c00f6e012900b6bb43"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h304",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly angry expression: drawn-together tense eyebrows, focused stern eyes, a firm tightened jaw and tense closed mouth. Controlled anger; not a shout.",
+      "target": "sd_samples/characters/hunter/h304/2d/4_anger.webp",
+      "bytes": 124226,
+      "sha256": "80bdd1e522fadb6d5ae6df5b0ca5a15c7e36123728562a0aba872b99d4c2f03e",
+      "original_sha256": "9a98e433c1494514cfff8f8fadad45379414537d93c739cbc0e593250fda93cc"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h304",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable warm smile in both the eyes and mouth: lifted mouth corners, naturally narrowed smiling eyes and a relaxed happy brow.",
+      "target": "sd_samples/characters/hunter/h304/2d/2_joy.webp",
+      "bytes": 120830,
+      "sha256": "da82ffeb0c0ecc87c83f22c611a2646dbe33f9732ef763023586391377d7f114",
+      "original_sha256": "4d9712a8e644ed07e303c632705088e5efa18e28f0cadf40d599aa753838fbf7"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h304",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly sad expression: inner eyebrows gently raised, sorrowful eyes, lowered and downturned mouth corners. Restrained natural sadness, no exaggerated crying.",
+      "target": "sd_samples/characters/hunter/h304/2d/3_sad.webp",
+      "bytes": 121014,
+      "sha256": "47d52fd6567f37366d4889b1bf48591ae54f78c8a3b82b224c14758b7988f35d",
+      "original_sha256": "5ea710a2f7ebacd44b814ee044856da55223f7d1f08a4bc53854224ecaa6c12d"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h304",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable expression of warm anticipation and a flutter of hope: bright expectant eyes and a small warm smile, slight warmth in the cheeks. Entirely nonsexual, an ordinary happy emotion.",
+      "target": "sd_samples/characters/hunter/h304/2d/9_flutter.webp",
+      "bytes": 121762,
+      "sha256": "03b7baf271cf8560638391556c6e2fc3f1b2a35f391798ec1e6173f34b458f92",
+      "original_sha256": "88f1112d64ce6eb8264774f01b8edfabead774d052c44c1817a1737a92b23e47"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h304",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable bashful expression: a soft shy smile, visible natural blush in the cheeks, and gaze lowered slightly while keeping the same head position. Entirely nonsexual, ordinary shyness.",
+      "target": "sd_samples/characters/hunter/h304/2d/10_shy.webp",
+      "bytes": 124474,
+      "sha256": "6d1b38b81b78bf5d649232cf01e47df48ffa9f316eaa423d9934836d768a8d94",
+      "original_sha256": "a66a937a3959dafb91d00e93d36ca3df89a3d0fdedce3ea4e8d575b7d1ba19d9"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h305",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly sad expression: inner eyebrows gently raised, sorrowful eyes, lowered and downturned mouth corners. Restrained natural sadness, no exaggerated crying.",
+      "target": "sd_samples/characters/hunter/h305/2d/3_sad.webp",
+      "bytes": 111126,
+      "sha256": "62754b125e493d17105a2e890fe00d8f5208f40b4f285a93052a066a9b2784ea",
+      "original_sha256": "a3be226956e6cd2a5849f84641c15f3840ea3e8b62ad97ca3fa7f5806fc37f60"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h305",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly angry expression: drawn-together tense eyebrows, focused stern eyes, a firm tightened jaw and tense closed mouth. Controlled anger; not a shout.",
+      "target": "sd_samples/characters/hunter/h305/2d/4_anger.webp",
+      "bytes": 116830,
+      "sha256": "10587b8dc52ca841fbd0e120486f1249077f8afb8aab49fbdafbefe93c74c231",
+      "original_sha256": "9042d59f86510b8dd1617c8af07cc544762d9f31228c63bd26bd8169bed17354"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h305",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable bashful expression: a soft shy smile, visible natural blush in the cheeks, and gaze lowered slightly while keeping the same head position. Entirely nonsexual, ordinary shyness.",
+      "target": "sd_samples/characters/hunter/h305/2d/10_shy.webp",
+      "bytes": 117216,
+      "sha256": "f5176d43a1d0ff57f5eaf07ec9ebc4c241484fb771d85f759dc91378c06bce3e",
+      "original_sha256": "b0fcf993df91eb062571ecd0cf0be5aed99ffaad6e5eb3350e8e631aaac6a210"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h305",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable expression of warm anticipation and a flutter of hope: bright expectant eyes and a small warm smile, slight warmth in the cheeks. Entirely nonsexual, an ordinary happy emotion.",
+      "target": "sd_samples/characters/hunter/h305/2d/9_flutter.webp",
+      "bytes": 114944,
+      "sha256": "2a7bcc6a067fcdae92135b596acb17b18296f3f9c3cf6530713e7328c3d5913c",
+      "original_sha256": "e6036387fea6e316870ec1edf28253814899003763134df687d36ad60100b533"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h306",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly sad expression: inner eyebrows gently raised, sorrowful eyes, lowered and downturned mouth corners. Restrained natural sadness, no exaggerated crying.",
+      "target": "sd_samples/characters/hunter/h306/2d/3_sad.webp",
+      "bytes": 142082,
+      "sha256": "26c8ecf5ac7649eb70769f1e55c5c922f0491551b4ef1be683099880c7931583",
+      "original_sha256": "ca2b66698a7fcba1c77949ae111ae7eeb65b5dc93d093918068d6bd9d98ca2b9"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h306",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable expression of warm anticipation and a flutter of hope: bright expectant eyes and a small warm smile, slight warmth in the cheeks. Entirely nonsexual, an ordinary happy emotion.",
+      "target": "sd_samples/characters/hunter/h306/2d/9_flutter.webp",
+      "bytes": 166368,
+      "sha256": "e113cb4f9b697dc4cfdf3f49ebe9dc3481b3ecd2499d5721be18ac7744417b7f",
+      "original_sha256": "5112d8bacb1532b50c7a31706f54776571323f13a50e2ccf4884fac5d9b375f0"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h306",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly readable warm smile in both the eyes and mouth: lifted mouth corners, naturally narrowed smiling eyes and a relaxed happy brow.",
+      "target": "sd_samples/characters/hunter/h306/2d/2_joy.webp",
+      "bytes": 165912,
+      "sha256": "1b223c07f22f106e3a025c53992b11acde7572f248904ee736f6af52d7690b7b",
+      "original_sha256": "f507f9c33cf73f860486815764444c996b5e4c475914a07cffe2730b7cbb11c3"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h306",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Asset type: a facial-expression variant of an existing visual-novel character sprite. The supplied image is the exact edit target. Keep this same person unmistakably identical: preserve facial structure and age, skin texture, hair, outfit, all accessories, body anatomy, pose, hands, placement, size, framing, lighting, color grading and rendering style. Preserve the transparent alpha background and clean silhouette. Change ONLY the eyebrows, eyes, cheeks and mouth as necessary for the requested facial expression. Do not move or redraw the body or clothing; do not add anything; no text, scenery, border or UI. Requested expression: A clearly angry expression: drawn-together tense eyebrows, focused stern eyes, a firm tightened jaw and tense closed mouth. Controlled anger; not a shout.",
+      "target": "sd_samples/characters/hunter/h306/2d/4_anger.webp",
+      "bytes": 166762,
+      "sha256": "5eab05ad75c32c7fe24ef3c49f59d790f6c16d63942ca0700b095d6c0a3e4be0",
+      "original_sha256": "3429200eea3d78e7be510fd48fa7a4882dd60309d83e0d82a54c1e06f9fa0f7a"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv102",
+      "expression": "normal",
+      "prompt": "Use case: photorealistic-natural. Asset type: a single transparent dialogue character sprite for a Korean visual novel. Subject: Han Sera, a fictional 31-year-old Korean female surgeon appearing as a participant on an island dating show. She has a composed clear-eyed face, distinct oval features, softly arched brows, and a neat shoulder-length dark-brown bob tucked behind one ear. She wears a modest ivory linen shirt, sleeves rolled just below the elbows, and navy tailored trousers, with a simple steel wristwatch. Her expression is neutral with quiet direct confidence, no exaggerated smile. Style: restrained semi-realistic visual novel art, natural realistic skin texture and subtle painterly finishing, muted colors and very soft studio illumination. Composition: one person only, centered, head through upper thighs, face large and readable, shoulders and arms fully inside frame, relaxed standing pose, hands natural. Genuine clean transparent alpha background, absolutely no environment or floor. No text, no logo, no watermark, no frame, no collage. Fully clothed, nonsexual.",
+      "target": "sd_samples/characters/loveisland/lv102/2d/1_calm.webp",
+      "bytes": 119908,
+      "sha256": "b1bcd6ff9cc084dd43660cf3207429dba3b828b246f146a51f2702d43632aa01",
+      "original_sha256": "caebd38fb76410ba0912c6bde8d38d9aa868d478493066a495da4e2dcb06181b"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv103",
+      "expression": "normal",
+      "prompt": "Use case: photorealistic-natural. Asset type: a single transparent dialogue character sprite for a Korean visual novel. Subject: Yuri, a fictional 27-year-old Korean female yoga instructor and island dating-show participant. An athletic adult woman with softly angular feline eyes, long softly waved black hair in a loose low ponytail, a warm olive complexion and composed unreadable expression with the faintest polite smile. Modest sage-green short-sleeve linen blouse with a closed neckline, cream wide-leg trousers, minimal small silver hoop earrings; ordinary summer casual clothes, not workout underwear. Style: restrained semi-realistic visual novel art, natural realistic skin and fabric textures, subtle painterly finishing, muted colors and soft studio lighting. Composition: one person only, centered, head through upper thighs, face large and readable, complete shoulders and arms, natural relaxed standing pose. Genuine clean transparent alpha background, no environment, no floor or shadow rectangle. No text, no logo, no watermark, no collage. Fully clothed, nonsexual.",
+      "target": "sd_samples/characters/loveisland/lv103/2d/1_calm.webp",
+      "bytes": 173340,
+      "sha256": "1921049b166648140ac27df173621b26c6e4d3105ecd6dc48e4e59821f3d46c0",
+      "original_sha256": "06cec84b6933b4330b4670a6e96c96ea2c2e3076abd966d6f39ebfa0ed0a40e2"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv104",
+      "expression": "normal",
+      "prompt": "Use case: photorealistic-natural. Asset type: a single transparent dialogue character sprite for a Korean visual novel. Subject: Moon Soeun, a fictional 24-year-old Korean woman studying neuroscience in graduate school, now an island dating-show participant. Clearly an adult. She has a chin-length straight dark bob, round tortoiseshell glasses, thoughtful bright brown eyes and an observant, slightly uncertain neutral expression. She wears a light dusty-blue cardigan over a plain ivory cotton blouse and charcoal casual trousers; simple bookish contemporary clothes, no school uniform. Style: restrained semi-realistic visual novel art with believable skin pores, natural adult proportions and delicate painterly finishing, muted colors, soft diffused studio light. Composition: one person, centered, head through upper thighs, face prominent and readable, shoulders and arms fully in frame, relaxed natural posture with hands resting near waist. Genuine transparent alpha background; no scene, room, floor, frame or rectangular backdrop. No text, logos, watermark, collage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/loveisland/lv104/2d/1_calm.webp",
+      "bytes": 158282,
+      "sha256": "48323d5c9abe936aff9fd3818eb8518595796a6d3b20d1fc140792ab16922879",
+      "original_sha256": "f0ab84cd80bb00f46e3369854b687e24b7b7768b917db72539465c6ef3ad51c1"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv102",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Han Sera. Change only her facial expression: Quiet sadness: inner brows lift slightly, eyes look sorrowful and moist without theatrical tears, mouth corners lower. A restrained but clearly readable sad face. Preserve her identity, facial anatomy, age, hairstyle, clothing, jewelry and watch, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with the same skin and matte linen textures. Also make the background clean genuine alpha transparency immediately outside her real silhouette; remove the broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, no opaque backdrop, no drop shadow, no added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. This is a single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv102/2d/3_sad.webp",
+      "bytes": 108830,
+      "sha256": "93ac9ffcc41df4c633c3bc02e701fdd623b34e1e9bfa37ffc0c3037e4ca2b017",
+      "original_sha256": "a70bb3dd0790ce1a9355e0833025558f1c0fe51c0526627a5a3893adbf1467a1"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv102",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Han Sera. Change only her facial expression: Clear joyful smile: eyes gently brighten and crinkle, the corners of her mouth lift into a natural cheerful smile. Keep it friendly and visibly different from neutral. Preserve her identity, facial anatomy, age, hairstyle, clothing, jewelry and watch, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with the same skin and matte linen textures. Also make the background clean genuine alpha transparency immediately outside her real silhouette; remove the broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, no opaque backdrop, no drop shadow, no added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. This is a single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv102/2d/2_joy.webp",
+      "bytes": 114198,
+      "sha256": "8769fd9440f87a0e69c8872ed12ddfccccca3075c287ae5b767be60f06aa3ed4",
+      "original_sha256": "a3596f9d11535e5c12c00edb4301a032b30ab28ee262cf0cbf772e3afd1e555c"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv102",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Han Sera. Change only her facial expression: Shyness: soft natural blush on cheeks, eyes glance slightly away while head position stays unchanged, a small bashful closed-mouth smile. Clearly embarrassed in an endearing ordinary social moment, nonsexual. Preserve her identity, facial anatomy, age, hairstyle, clothing, jewelry and watch, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with the same skin and matte linen textures. Also make the background clean genuine alpha transparency immediately outside her real silhouette; remove the broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, no opaque backdrop, no drop shadow, no added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. This is a single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv102/2d/10_shy.webp",
+      "bytes": 111238,
+      "sha256": "b5be3c3f3d2f59bae2431c94e6e6b6a25177731c88e9172cfb79d0d391adde3b",
+      "original_sha256": "b9439dbd85abb27fb92d43f4337ce9b38a6f22932654e12c3e5e23f3e4527258"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv102",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Han Sera. Change only her facial expression: Controlled anger: brows knit, eyes focus sharply, jaw lightly tense, lips held firm. Clearly angry, without shouting or a cartoon grimace. Preserve her identity, facial anatomy, age, hairstyle, clothing, jewelry and watch, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with the same skin and matte linen textures. Also make the background clean genuine alpha transparency immediately outside her real silhouette; remove the broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, no opaque backdrop, no drop shadow, no added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. This is a single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv102/2d/4_anger.webp",
+      "bytes": 113114,
+      "sha256": "fd11398b85cb87e38918f556211b2eb5bfbd520384cd7de97bbd3590cc8bf38b",
+      "original_sha256": "30154760285a0f201bd4eb3a1dbdd9fbfe83192361e94c2bdb672c3fe95d6ae4"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv102",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Han Sera. Change only her facial expression: Warm anticipation and innocent heart-fluttering excitement: eyes glow with hopeful interest, brows soften, a small pleased smile forms. Nonsexual affectionate anticipation, distinct from a broad joyful smile. Preserve her identity, facial anatomy, age, hairstyle, clothing, jewelry and watch, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with the same skin and matte linen textures. Also make the background clean genuine alpha transparency immediately outside her real silhouette; remove the broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, no opaque backdrop, no drop shadow, no added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. This is a single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv102/2d/9_flutter.webp",
+      "bytes": 111404,
+      "sha256": "02b586b290476ca0f570bd79f2d7d9c44dbae8bc99ad8575f58325ff2a3460fd",
+      "original_sha256": "fee3afc2061570d741c1d8c7203a1567157924ecb346d7b8c9400c1bb50c1269"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv103",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Yuri, the 27-year-old Korean yoga instructor. Change only her facial expression: Warm anticipation and innocent heart-fluttering excitement: luminous expectant eyes and a small tender hopeful smile, a delicate hint of warmth in the cheeks; nonsexual. Preserve her identity, facial anatomy, age, long dark low ponytail, sage blouse and cream trousers, jewelry, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. The background must be clean genuine alpha transparency immediately outside her real silhouette: remove any broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, opaque backdrop, drop shadow, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv103/2d/9_flutter.webp",
+      "bytes": 138234,
+      "sha256": "01cec57ddd3659962d0fc13ce7387d119360645bf2652566d3a3123aec56f265",
+      "original_sha256": "e1e26fd3e23e7bc122d4bc1feb32a171ade391d28ca6a677a418d511581c8f72"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv103",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Yuri, the 27-year-old Korean yoga instructor. Change only her facial expression: Quiet sadness: inner eyebrows subtly raised, eyes softened with sorrow, mouth corners lowered, lips closed; no exaggerated crying. Preserve her identity, facial anatomy, age, long dark low ponytail, sage blouse and cream trousers, jewelry, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. The background must be clean genuine alpha transparency immediately outside her real silhouette: remove any broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, opaque backdrop, drop shadow, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv103/2d/3_sad.webp",
+      "bytes": 145294,
+      "sha256": "567ecdd26647f9776a921a951cf9d4e8632073db80894410f35a76fc7f32c6a1",
+      "original_sha256": "593cfc1cc84a931c1f6d4cb81cf8d864725704affcc2550ceba3e5d072c7623a"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv103",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Yuri, the 27-year-old Korean yoga instructor. Change only her facial expression: Shyness: visible natural blush across the cheeks, eyes glance slightly away from the viewer, a small bashful smile; nonsexual. Preserve her identity, facial anatomy, age, long dark low ponytail, sage blouse and cream trousers, jewelry, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. The background must be clean genuine alpha transparency immediately outside her real silhouette: remove any broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, opaque backdrop, drop shadow, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv103/2d/10_shy.webp",
+      "bytes": 150792,
+      "sha256": "340bbd9b40df275a528f1d1214696f8ab0716fe2fe6ae12733a80c549661abe0",
+      "original_sha256": "b3bfd6c35b842f3d5fe54f777255114e6825e4969bbb5fd678bd5441422f532c"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv103",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Yuri, the 27-year-old Korean yoga instructor. Change only her facial expression: Controlled anger: brows drawn together, direct firm gaze, mouth pressed and jaw tense; no shouting or violence. Preserve her identity, facial anatomy, age, long dark low ponytail, sage blouse and cream trousers, jewelry, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. The background must be clean genuine alpha transparency immediately outside her real silhouette: remove any broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, opaque backdrop, drop shadow, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv103/2d/4_anger.webp",
+      "bytes": 140364,
+      "sha256": "127a0a90bc893a10fe0e8270efcf4feb21f295d53938494af56448d0ba7b3d10",
+      "original_sha256": "bdf169c9181584b24c87eaf73eb9016ea81c0995e5996a6fd9b007af00d175d4"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv103",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Yuri, the 27-year-old Korean yoga instructor. Change only her facial expression: Clear happy smile: naturally lifted mouth corners, bright friendly eyes and relaxed cheeks; unmistakably joyful. Preserve her identity, facial anatomy, age, long dark low ponytail, sage blouse and cream trousers, jewelry, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. The background must be clean genuine alpha transparency immediately outside her real silhouette: remove any broad blurry halo/haze outside the figure without cutting into hair or clothing. No scenery, opaque backdrop, drop shadow, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv103/2d/2_joy.webp",
+      "bytes": 151150,
+      "sha256": "add6be615b4dc12aefbd3d87fa17eb480163c803589a77614348b7d6bec81e9f",
+      "original_sha256": "9a1b76e55be22841e3d8b8f78feb32b2bcb12f1ce95e4cadfe2ae36b970f7099"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv104",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Moon So-eun, the 24-year-old Korean neuroscience graduate student. Change only her facial expression: Warm anticipation and innocent heart-fluttering excitement: luminous expectant eyes and a small tender hopeful smile, a delicate hint of warmth in the cheeks; nonsexual. Preserve her identity, facial anatomy, adult age, bob haircut, round tortoiseshell glasses, dusty blue cardigan and ivory blouse and gray trousers, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the woman visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv104/2d/9_flutter.webp",
+      "bytes": 133564,
+      "sha256": "ac298bfdd75ff19531972022003590f4b7634479274ad018435d3ae2e20b041d",
+      "original_sha256": "131a34298fa076103743ee1b8814215685bd89386c948b395dd92a314f9ef0f1"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv104",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Moon So-eun, the 24-year-old Korean neuroscience graduate student. Change only her facial expression: Controlled anger: brows drawn together, direct firm gaze, mouth pressed and jaw tense; no shouting or violence. Preserve her identity, facial anatomy, adult age, bob haircut, round tortoiseshell glasses, dusty blue cardigan and ivory blouse and gray trousers, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the woman visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv104/2d/4_anger.webp",
+      "bytes": 134712,
+      "sha256": "f557c006ee15bd6f18b1bd38da27d1138f0a16d70ca67cdc6a0f5ea538984546",
+      "original_sha256": "1c9c4e78f1d3835e757e767dd98d60f3cde2737db4d1035b55d585f2c15ecab3"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv104",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Moon So-eun, the 24-year-old Korean neuroscience graduate student. Change only her facial expression: Clear happy smile: naturally lifted mouth corners, bright friendly eyes and relaxed cheeks; unmistakably joyful. Preserve her identity, facial anatomy, adult age, bob haircut, round tortoiseshell glasses, dusty blue cardigan and ivory blouse and gray trousers, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the woman visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv104/2d/2_joy.webp",
+      "bytes": 138392,
+      "sha256": "7c64ca98180fe42177e6eb1614bd01bc267bc3b1262c8a9f4ee5cd7f01cb5ce3",
+      "original_sha256": "0afd8c0ad0287478a3c3a14e0fd148b02d774193b773bfdf9ebc65a4d385090b"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv104",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Moon So-eun, the 24-year-old Korean neuroscience graduate student. Change only her facial expression: Quiet sadness: inner eyebrows subtly raised, eyes softened with sorrow, mouth corners lowered, lips closed; no exaggerated crying. Preserve her identity, facial anatomy, adult age, bob haircut, round tortoiseshell glasses, dusty blue cardigan and ivory blouse and gray trousers, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the woman visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv104/2d/3_sad.webp",
+      "bytes": 131736,
+      "sha256": "f7978d9d966fd6d856eb09278282d4875f08736ee4e360aa5eb4c9f98a3442d4",
+      "original_sha256": "684aa85e815727cdf54d8b361adf2005957b58c1f1c9de4b5f8875aa0f0625f8"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv104",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional woman, Moon So-eun, the 24-year-old Korean neuroscience graduate student. Change only her facial expression: Shyness: visible natural blush across the cheeks, eyes glance slightly away from the viewer, a small bashful smile; nonsexual. Preserve her identity, facial anatomy, adult age, bob haircut, round tortoiseshell glasses, dusty blue cardigan and ivory blouse and gray trousers, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the woman visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv104/2d/10_shy.webp",
+      "bytes": 142056,
+      "sha256": "0d6c114f9eddb6ec6cdf021dc599cc966d922b795219b7ecb2d490ee8e7a9e1d",
+      "original_sha256": "c7ecd8845f410d6a8ee5d9f0729b0fc237c9bda246fc02ef20696b8fbea180c4"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv105",
+      "expression": "normal",
+      "prompt": "ONE standalone production-ready dialogue character sprite for Korean visual novel Pandora. Vertical 2:3 portrait, head to mid-thigh, complete head, hair, shoulders, both arms and hands inside frame with transparent margins. Restrained semi-photorealistic painted rendering, realistic facial anatomy and skin texture, matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue pose. Fully clothed appropriate attire. Real alpha transparency, no scene, solid backdrop, haze or shadow outside the figure. No text, logo, UI, border or collage. Character: Baek Hajin (백하진), a 29-year-old Korean male fine-dining chef and restaurant owner participating in an island dating reality show. An easygoing, generous adult with a broad softly square face, slightly deep-set warm brown eyes, a straight broad nose, and short softly wavy dark hair swept casually to one side; clean-shaven. Sturdy natural build, not exaggerated muscles. Wear a clean ivory short-sleeved chef jacket with subtle dark edging and a muted warm gray waist apron over charcoal trousers. No chef hat and no utensils. Stand comfortably facing the viewer with hands relaxed at the sides and a calm mouth, ready to listen. His social role is caring through cooking, with quiet confidence and a hidden conflicted sense of duty. Individual face, unrelated to other characters.",
+      "target": "sd_samples/characters/loveisland/lv105/2d/1_calm.webp",
+      "bytes": 134098,
+      "sha256": "22b5d1b649fcbd97df418c711dac84cf9c019c7adcd4ee41422ccdc070073cf5",
+      "original_sha256": "5f1c379e9cd47cc983746b8e903b0e35cbe020c459a704f05235b3eebc744497"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv105",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Baek Hajin, the 29-year-old Korean male chef in the reference image. Change only the facial expression: Warm anticipation and innocent heart-fluttering excitement: luminous expectant eyes and a small tender hopeful smile, a delicate hint of warmth in the cheeks; nonsexual. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv105/2d/9_flutter.webp",
+      "bytes": 124694,
+      "sha256": "5b0856c5fdae4a265373dd2b4dddd9211c8ba1e8d20d2c58e7182d39923ed242",
+      "original_sha256": "98abc972d0f122818f6a998aab87a26856f4371b66c8789d765c57cf7401bf2a"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv105",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Baek Hajin, the 29-year-old Korean male chef in the reference image. Change only the facial expression: Controlled anger: brows drawn together, direct firm gaze, mouth pressed and jaw tense; no shouting or violence. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv105/2d/4_anger.webp",
+      "bytes": 125316,
+      "sha256": "702e21e879942ed8492a40bb4ff830485d692c3c86f48d83cdccfaa4a67bcede",
+      "original_sha256": "e77c781a8e0ee96a262e555b558e7a867a9cce3a5ce7eeac5805ddfee9bbd082"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv105",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Baek Hajin, the 29-year-old Korean male chef in the reference image. Change only the facial expression: Shyness: visible natural blush across the cheeks, eyes glance slightly away from the viewer, a small bashful smile; nonsexual. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv105/2d/10_shy.webp",
+      "bytes": 125120,
+      "sha256": "9f27af2cc5aeb20048e29b2ffaf95fde56e5302f1e3173c4a73e0302c7f9a091",
+      "original_sha256": "1b5b218c8959654d5107923aa449e070e42a344d0e0c88ad1c88486bed5de4d9"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv105",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Baek Hajin, the 29-year-old Korean male chef in the reference image. Change only the facial expression: Quiet sadness: inner eyebrows subtly raised, eyes softened with sorrow, mouth corners lowered, lips closed; no exaggerated crying. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv105/2d/3_sad.webp",
+      "bytes": 126590,
+      "sha256": "0d1d788f7a24fe57b37d5e3ee0c6424bf37d6fb7a7294c6c8337e92771c1992c",
+      "original_sha256": "af816d463c3d5a8ce2537f10d63a7a220d164740674224cab03e0ef7437139bc"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv105",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Baek Hajin, the 29-year-old Korean male chef in the reference image. Change only the facial expression: Clear happy smile: naturally lifted mouth corners, bright friendly eyes and relaxed cheeks; unmistakably joyful. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv105/2d/2_joy.webp",
+      "bytes": 125880,
+      "sha256": "dadff2ca883f8754dfdb8bb643f04d7adbc326eb959fc2de7f2f49da34cf746f",
+      "original_sha256": "bdcf998b2a0adc99df3e581787c0c255f7f1718fa7819496110d104b75ff8878"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv106",
+      "expression": "normal",
+      "prompt": "ONE standalone production-ready dialogue character sprite for Korean visual novel Pandora. Vertical 2:3 portrait, head to mid-thigh, complete head, hair, shoulders, both arms and hands inside frame with transparent margins. Restrained semi-photorealistic painted rendering, realistic facial anatomy and skin texture, matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue pose. Fully clothed appropriate attire. Real alpha transparency, no scene, solid backdrop, haze or shadow outside the figure. No text, logo, UI, border or collage. Character: Kim Na-yeon (김나연), a 27-year-old Korean woman entering an island reality show as the player character's former partner. A distinctly individual soft heart-shaped adult face, fine arched eyebrows, kind almond-shaped brown eyes, a rounded nose tip, and long dark chestnut hair in loose natural waves, half tied back. A small natural beauty mark near the left cheek. Wear a modest dusty rose long-sleeved collared blouse tucked into a taupe A-line midi skirt, tiny pearl studs and a simple slim bracelet. Both arms comfortably lowered, hands relaxed, shoulders quiet. Calm neutral listening expression with a restrained wistful quality, no crying. Her past contains an unresolved parting, with dignity and gentle reserve. Fully clothed contemporary island-day clothing.",
+      "target": "sd_samples/characters/loveisland/lv106/2d/1_calm.webp",
+      "bytes": 131192,
+      "sha256": "a759dc2f7a5464d544046e23cf894b0e68dbd66934e1805ddd5f0646a3453dad",
+      "original_sha256": "446773f1df5e43105a46f9001e45aa17e0c54597f2f96881ac8e3fd13108a492"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv106",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Kim Na-yeon, the 27-year-old Korean woman in the reference image. Change only the facial expression: Warm anticipation and innocent heart-fluttering excitement: luminous expectant eyes and a small tender hopeful smile, a delicate hint of warmth in the cheeks; nonsexual. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv106/2d/9_flutter.webp",
+      "bytes": 112302,
+      "sha256": "949e4f74f91cf51012d7a022c09fc73d51c21d23bf50c5e8fab7fc041ae346c8",
+      "original_sha256": "f5fb29c65cb69669827b269ba5caad3e7234d98589611f58fd0e822e2aab6434"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv106",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Kim Na-yeon, the 27-year-old Korean woman in the reference image. Change only the facial expression: Shyness: visible natural blush across the cheeks, eyes glance slightly away from the viewer, a small bashful smile; nonsexual. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv106/2d/10_shy.webp",
+      "bytes": 124902,
+      "sha256": "2fc1022d631bdb8d7de8eb35714691136710f156a1baac6047d4742ab45fa3e2",
+      "original_sha256": "9039b0292028a8f6fbf8e0a26aa448ee8f4f1961f6b0ab6c7458d806a0728abe"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv106",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Kim Na-yeon, the 27-year-old Korean woman in the reference image. Change only the facial expression: Clear happy smile: naturally lifted mouth corners, bright friendly eyes and relaxed cheeks; unmistakably joyful. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv106/2d/2_joy.webp",
+      "bytes": 111856,
+      "sha256": "c0636cfeef03817d860c55b4124f64913f5a60beda7d3da4e23f3fc1e7ba5aa6",
+      "original_sha256": "90944d72d222d0edbf730e03deeef7e849a487b0217aa90577491465ecd69936"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv106",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Kim Na-yeon, the 27-year-old Korean woman in the reference image. Change only the facial expression: Quiet sadness: inner eyebrows subtly raised, eyes softened with sorrow, mouth corners lowered, lips closed; no exaggerated crying. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv106/2d/3_sad.webp",
+      "bytes": 113566,
+      "sha256": "09a9e8bed001792bbc67bf4a04d82c7e3f8d61d8427f1ece8aede60f48b53c70",
+      "original_sha256": "893d28fef014324d32020b64d32a609ad9074498d33f595f59c7332f4a9a4a1b"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv106",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit the provided image into ONE standalone dialogue expression variant of the exact same fictional character, Kim Na-yeon, the 27-year-old Korean woman in the reference image. Change only the facial expression: Controlled anger: brows drawn together, direct firm gaze, mouth pressed and jaw tense; no shouting or violence. Preserve the identity, facial anatomy, age, hairstyle, clothing, accessories, body shape, arms and hands, pose, framing, figure size and position, and lighting exactly. Keep the complete head-to-upper-thigh composition and vertical 2:3 portrait proportions. Restrained semi-realistic painted photographic rendering with identical skin and matte fabric textures. Preserve genuine alpha transparency outside the silhouette, with only the character visible and no exterior haze or shadow. No scenery, opaque backdrop, added objects, text, logos, border, extra people or collage. Fully clothed and nonsexual. Single finished game sprite, not a contact sheet.",
+      "target": "sd_samples/characters/loveisland/lv106/2d/4_anger.webp",
+      "bytes": 117938,
+      "sha256": "bfbe75f6ec77163cb6da6a30a242fbad1314b0edb864667bce9451812f8848d6",
+      "original_sha256": "7c6b7188cc85016f56043aadc0cc600977a71aa53c20add42e3ecc7e79b523b9"
+    },
+    {
+      "sid": "gumiho",
+      "cid": "g951",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A clearly joyful, warm smile. Lift the cheeks and corners of the mouth, reveal a little upper teeth in a natural relaxed smile, and let the eyes smile with gentle crinkles. Visibly happier than the calm reference, not laughing or exaggerating.",
+      "target": "sd_samples/characters/gumiho/g951/2d/2_joy.webp",
+      "bytes": 204714,
+      "sha256": "9a484f88559e4ffc361ea36d732cf91c388bea3e03dfbadcde34fc404aa865b8",
+      "original_sha256": "6d593477d9a49092694952b690ab9f682ca8950027ad82a0d9efe3fd15a4ae44"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d901",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A clearly joyful, warm smile. Lift the cheeks and corners of the mouth, reveal a little upper teeth in a natural relaxed smile, and let the eyes smile with gentle crinkles. Visibly happier than the calm reference, not laughing or exaggerating.",
+      "target": "sd_samples/characters/deathgame/d901/2d/2_joy.webp",
+      "bytes": 96550,
+      "sha256": "8fd54db9f32a4cd7120655a0bdcdf112ddc59110867cb0bf3b0e8819fad6a7b0",
+      "original_sha256": "2ef1d9df47b60915eca10c533b7198c6f510a02c3737e28e6bf3492aac338d2c"
+    },
+    {
+      "sid": "palace",
+      "cid": "pl701",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A clearly joyful, warm smile. Lift the cheeks and corners of the mouth, reveal a little upper teeth in a natural relaxed smile, and let the eyes smile with gentle crinkles. Visibly happier than the calm reference, not laughing or exaggerating.",
+      "target": "sd_samples/characters/palace/pl701/2d/2_joy.webp",
+      "bytes": 130566,
+      "sha256": "387b457417fa4efd29cd9e15e4ca88bd015bc746736f60baeb4b1e227e615a34",
+      "original_sha256": "03796618f09baefcc68a56997657c0e8af160ba0f73ce699b0c219cb7db7a69f"
+    },
+    {
+      "sid": "throne",
+      "cid": "th208",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A clearly joyful, warm smile. Lift the cheeks and corners of the mouth, reveal a little upper teeth in a natural relaxed smile, and let the eyes smile with gentle crinkles. Visibly happier than the calm reference, not laughing or exaggerating.",
+      "target": "sd_samples/characters/throne/th208/2d/2_joy.webp",
+      "bytes": 163398,
+      "sha256": "f131b374d408d26547318d456f129a402a34f0ea971bdfc2d9ab04d8b83311ba",
+      "original_sha256": "2f3d0a9017a3273860aa32bc9421614cf5e92ecf31e20f3baa8667bfa0caacf2"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks601",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A clearly joyful, warm smile. Lift the cheeks and corners of the mouth, reveal a little upper teeth in a natural relaxed smile, and let the eyes smile with gentle crinkles. Visibly happier than the calm reference, not laughing or exaggerating.",
+      "target": "sd_samples/characters/kyungsung/ks601/2d/2_joy.webp",
+      "bytes": 150184,
+      "sha256": "af12b00204c85d6196bd47bbe5b8747f44574a3f018213aba62304b21c87d191",
+      "original_sha256": "f78cf0c5b9d992131b56deb3e07ebc00a6a05a24d0bfb9812fb554130aaa23cd"
+    },
+    {
+      "sid": "timeloop",
+      "cid": "tl301",
+      "expression": "smile",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A clearly joyful, warm smile. Lift the cheeks and corners of the mouth, reveal a little upper teeth in a natural relaxed smile, and let the eyes smile with gentle crinkles. Visibly happier than the calm reference, not laughing or exaggerating.",
+      "target": "sd_samples/characters/timeloop/tl301/2d/2_joy.webp",
+      "bytes": 146940,
+      "sha256": "757e301db6a5a62666774a57d5f4aa16443b92263b32935ba33278c5332e1d48",
+      "original_sha256": "0c022ecfbaf564bfce2cebe8090f843665ffe2d61e5d8a48cb29315b185317a7"
+    },
+    {
+      "sid": "timeloop",
+      "cid": "tl301",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly sorrowful and subdued. Slightly raise the inner eyebrows, let the eyes soften and droop, with downturned lips and quiet disappointment. No smile. No streaming tears or new props. Keep this individual's dignity and natural anatomy.",
+      "target": "sd_samples/characters/timeloop/tl301/2d/3_sad.webp",
+      "bytes": 148686,
+      "sha256": "4b417fc4e912698ed0f5503161235f682fc7d7e777fa9a73e25adc3166557ac1",
+      "original_sha256": "749884e533841d9c119401ad19bbcd60ecae7bb2a5d4f7b5e2365440528c46ec"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks601",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly angry but controlled. Brows drawn together, a firm direct gaze, subtly narrowed eyes, tightened jaw and pressed lips. No smile, shouting, fangs, or gesture changes. Communicate anger only through the face.",
+      "target": "sd_samples/characters/kyungsung/ks601/2d/4_anger.webp",
+      "bytes": 140802,
+      "sha256": "58671e430dc795425acaa8dc9410da496a064438693d01889bb299ec869f9198",
+      "original_sha256": "891ccc9a8db6fa529d0f65bb1bfccff54f30feb24b8f01a4254ab760aafa2ddc"
+    },
+    {
+      "sid": "palace",
+      "cid": "pl701",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly angry but controlled. Brows drawn together, a firm direct gaze, subtly narrowed eyes, tightened jaw and pressed lips. No smile, shouting, fangs, or gesture changes. Communicate anger only through the face.",
+      "target": "sd_samples/characters/palace/pl701/2d/4_anger.webp",
+      "bytes": 136522,
+      "sha256": "2c0b13ca735c5d9295d1f51e6d8e0b153e17200f8a252ad032bbc62c2314b294",
+      "original_sha256": "2a56315f85c9cac4c2d8c899a345194a40ed300bcc018c684b00cd9b5046798b"
+    },
+    {
+      "sid": "throne",
+      "cid": "th208",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly sorrowful and subdued. Slightly raise the inner eyebrows, let the eyes soften and droop, with downturned lips and quiet disappointment. No smile. No streaming tears or new props. Keep this individual's dignity and natural anatomy.",
+      "target": "sd_samples/characters/throne/th208/2d/3_sad.webp",
+      "bytes": 163450,
+      "sha256": "4da64ec9bbcf353f4c4d0cea09c8b685517dea05678f26d20c4cd5c678ac0180",
+      "original_sha256": "93574663ca739f973f752352d0323afd4521b42b91f5b6b9c0a62db09e18a374"
+    },
+    {
+      "sid": "timeloop",
+      "cid": "tl301",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly angry but controlled. Brows drawn together, a firm direct gaze, subtly narrowed eyes, tightened jaw and pressed lips. No smile, shouting, fangs, or gesture changes. Communicate anger only through the face.",
+      "target": "sd_samples/characters/timeloop/tl301/2d/4_anger.webp",
+      "bytes": 158302,
+      "sha256": "46e0326af22bc86b10183deb0dca11bc7ca973a8ac6b1737caadee88d5857455",
+      "original_sha256": "e3a4ee11582eddd1a6c121d9b717e72586d69f4eb78e9f552d551cfca6e7bb69"
+    },
+    {
+      "sid": "gumiho",
+      "cid": "g951",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly sorrowful and subdued. Slightly raise the inner eyebrows, let the eyes soften and droop, with downturned lips and quiet disappointment. No smile. No streaming tears or new props. Keep this individual's dignity and natural anatomy.",
+      "target": "sd_samples/characters/gumiho/g951/2d/3_sad.webp",
+      "bytes": 183382,
+      "sha256": "530b9df56cfcc30ffb54033883df151cb6c1e935f331ca9fb0e4b3c1214d4525",
+      "original_sha256": "affbda2fba503497f37e59ef25796f0be647dcf4841eda7d8b3decb1793114ff"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d901",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly angry but controlled. Brows drawn together, a firm direct gaze, subtly narrowed eyes, tightened jaw and pressed lips. No smile, shouting, fangs, or gesture changes. Communicate anger only through the face.",
+      "target": "sd_samples/characters/deathgame/d901/2d/4_anger.webp",
+      "bytes": 104274,
+      "sha256": "884c6722f5eacaa11ee391c3637c6425990f1da3acc2fc6e63b56ab776819123",
+      "original_sha256": "a40b68f8bfaa61bd1a46c9b92eedfb6d4709b2635d76479ec12e4e599e67b4c3"
+    },
+    {
+      "sid": "palace",
+      "cid": "pl701",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly sorrowful and subdued. Slightly raise the inner eyebrows, let the eyes soften and droop, with downturned lips and quiet disappointment. No smile. No streaming tears or new props. Keep this individual's dignity and natural anatomy.",
+      "target": "sd_samples/characters/palace/pl701/2d/3_sad.webp",
+      "bytes": 128358,
+      "sha256": "897d9ae0ea006de17c4002ba924934b0e36ac52d84102a489fa1f42440922dee",
+      "original_sha256": "18b09b2acac8e56a3e3fae0d3a94d9e8736c592365b7e7bd7f2e9ce00ce7e049"
+    },
+    {
+      "sid": "gumiho",
+      "cid": "g951",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly angry but controlled. Brows drawn together, a firm direct gaze, subtly narrowed eyes, tightened jaw and pressed lips. No smile, shouting, fangs, or gesture changes. Communicate anger only through the face.",
+      "target": "sd_samples/characters/gumiho/g951/2d/4_anger.webp",
+      "bytes": 204810,
+      "sha256": "ce97b28604b8a522f7f5dfba031bdc96887e2db01536976312c493c6a2edbf59",
+      "original_sha256": "458d48b343551adc3e8b955b3cf91989804cc3d7736a214e1e1baff3130536b6"
+    },
+    {
+      "sid": "throne",
+      "cid": "th208",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A warm flutter of hopeful anticipation: bright attentive eyes, softly raised inner brows, a small closed-mouth smile, and a faint natural pink warmth in the cheeks. Wholesome excitement, nonsexual. Clearly distinct from the broad joyful smile and from shy downward-looking embarrassment. Keep gaze directed toward the viewer.",
+      "target": "sd_samples/characters/throne/th208/2d/9_flutter.webp",
+      "bytes": 156420,
+      "sha256": "7b34b505c372061e7dcb237a57c6c3ff7f888bf7bdf1cece22737a1a9fb8f1ce",
+      "original_sha256": "649eb8c800747db97636df8b8288d51f3e5d29e588e6db83fb54754f85bafdfb"
+    },
+    {
+      "sid": "throne",
+      "cid": "th208",
+      "expression": "angry",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly angry but controlled. Brows drawn together, a firm direct gaze, subtly narrowed eyes, tightened jaw and pressed lips. No smile, shouting, fangs, or gesture changes. Communicate anger only through the face.",
+      "target": "sd_samples/characters/throne/th208/2d/4_anger.webp",
+      "bytes": 159130,
+      "sha256": "83f1c7fce6a4d05c2bdd423c4492ce345bdb683bedee3745f9c1d8c18194e94f",
+      "original_sha256": "153dec97f9d2b81480b36222dcf70b6c9a259d7c504a4333fe983c8ae52edce9"
+    },
+    {
+      "sid": "timeloop",
+      "cid": "tl301",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A warm flutter of hopeful anticipation: bright attentive eyes, softly raised inner brows, a small closed-mouth smile, and a faint natural pink warmth in the cheeks. Wholesome excitement, nonsexual. Clearly distinct from the broad joyful smile and from shy downward-looking embarrassment. Keep gaze directed toward the viewer.",
+      "target": "sd_samples/characters/timeloop/tl301/2d/9_flutter.webp",
+      "bytes": 147928,
+      "sha256": "41d5a8dca62694262b1237e43d8e5cb92a29646f3004a46b607a2f36a4446808",
+      "original_sha256": "3cc104e42935f9e47e2487cef472f970c61a26fef17763878cee6bc7093be8b3"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d901",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly sorrowful and subdued. Slightly raise the inner eyebrows, let the eyes soften and droop, with downturned lips and quiet disappointment. No smile. No streaming tears or new props. Keep this individual's dignity and natural anatomy.",
+      "target": "sd_samples/characters/deathgame/d901/2d/3_sad.webp",
+      "bytes": 93462,
+      "sha256": "573db8901c065852f3bc48e25943f8bfbef4ff8d26825255d9f5509ce61ca7b1",
+      "original_sha256": "7b00e322ece9c0b96398ec7480dc096f7447b3dc6e501252ca86d223f07a333a"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks601",
+      "expression": "sad",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly sorrowful and subdued. Slightly raise the inner eyebrows, let the eyes soften and droop, with downturned lips and quiet disappointment. No smile. No streaming tears or new props. Keep this individual's dignity and natural anatomy.",
+      "target": "sd_samples/characters/kyungsung/ks601/2d/3_sad.webp",
+      "bytes": 146356,
+      "sha256": "58151289c101fa54c8b0d97fa751c6faee301594a714a71b0a5373fbf284439b",
+      "original_sha256": "02aadf5bbd47d121425936ab3014a8b32f37edce76e14fc700ee76771d2ad73e"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks601",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A warm flutter of hopeful anticipation: bright attentive eyes, softly raised inner brows, a small closed-mouth smile, and a faint natural pink warmth in the cheeks. Wholesome excitement, nonsexual. Clearly distinct from the broad joyful smile and from shy downward-looking embarrassment. Keep gaze directed toward the viewer.",
+      "target": "sd_samples/characters/kyungsung/ks601/2d/9_flutter.webp",
+      "bytes": 147240,
+      "sha256": "bf0b3ec2e6c7ab731d92863ba99308b716a47ebd411105c48667ce0bb3759665",
+      "original_sha256": "363467ed018457bcc5c83a3439df560484f378c545881fce3a83f214fc6e7581"
+    },
+    {
+      "sid": "palace",
+      "cid": "pl701",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A warm flutter of hopeful anticipation: bright attentive eyes, softly raised inner brows, a small closed-mouth smile, and a faint natural pink warmth in the cheeks. Wholesome excitement, nonsexual. Clearly distinct from the broad joyful smile and from shy downward-looking embarrassment. Keep gaze directed toward the viewer.",
+      "target": "sd_samples/characters/palace/pl701/2d/9_flutter.webp",
+      "bytes": 125182,
+      "sha256": "f0758743f61ad5dd7c4ac27f0c10f1c65b865bef7f610b7daa527ecdbb28cec1",
+      "original_sha256": "ea58f40222e4251c578485edbfdff4caf6b45991ad7da336cf3509f994b76bfb"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d901",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A warm flutter of hopeful anticipation: bright attentive eyes, softly raised inner brows, a small closed-mouth smile, and a faint natural pink warmth in the cheeks. Wholesome excitement, nonsexual. Clearly distinct from the broad joyful smile and from shy downward-looking embarrassment. Keep gaze directed toward the viewer.",
+      "target": "sd_samples/characters/deathgame/d901/2d/9_flutter.webp",
+      "bytes": 99836,
+      "sha256": "d00c9db5688f8d0bdbcb7288e78a09dd400e3e5dcf8163e83c115782223e0901",
+      "original_sha256": "bc3daa1f798c2bb8226a6adc119a327213b7df4e6b21fc4e9667dacb7b689700"
+    },
+    {
+      "sid": "gumiho",
+      "cid": "g951",
+      "expression": "flutter",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: A warm flutter of hopeful anticipation: bright attentive eyes, softly raised inner brows, a small closed-mouth smile, and a faint natural pink warmth in the cheeks. Wholesome excitement, nonsexual. Clearly distinct from the broad joyful smile and from shy downward-looking embarrassment. Keep gaze directed toward the viewer.",
+      "target": "sd_samples/characters/gumiho/g951/2d/9_flutter.webp",
+      "bytes": 197004,
+      "sha256": "e9ed2050a56aa6f8649510bc07e8f2a4ae53a22506c8ec47e04004a3c93cf4bc",
+      "original_sha256": "a8ba3d42ed9fbec3463c832c4ffd26ad2f846ace0832ebf2c6c462b5f0f71c7a"
+    },
+    {
+      "sid": "throne",
+      "cid": "th208",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly shy, a little embarrassed in a sweet ordinary nonsexual way: visible but natural warm blush across both cheeks, eyes gently glancing downward and a little to the side, a small restrained closed-mouth smile. Keep head angle and body pose exactly unchanged. No covering the face, new hand gesture, exaggerated red marks or anime symbols.",
+      "target": "sd_samples/characters/throne/th208/2d/10_shy.webp",
+      "bytes": 156170,
+      "sha256": "054b62844e1e70d7e057615287012d857a0b707eb642b0d34aca073e4f20f086",
+      "original_sha256": "7fa3f4f7870d8c42b019e9b2449910740d0ff4d62560429ae9eabd680b21798c"
+    },
+    {
+      "sid": "timeloop",
+      "cid": "tl301",
+      "expression": "shy",
+      "prompt": "Use case: identity-preserve. Edit target: the supplied PNG is the exact character sprite to edit, not an inspiration image.\nMake one independent dialogue sprite for Pandora. Change ONLY the facial expression as specified below. Keep this exact individual and their age, gender, facial proportions, eye color, hairstyle and every hair accessory. Do not beautify, de-age or redesign. Preserve the exact body pose, head angle, hands, fingers, clothing, seams, folds, colors, all jewelry and held/pocket objects, fox ears and tails if present. Preserve the identical 1024x1536 portrait canvas, crop, character position, scale, lighting on the figure, realistic skin and restrained low-saturation semi-photorealistic rendering.\nOutside the figure, deliver true alpha transparency with a clean detailed cutout silhouette and natural hair edges. Remove any diffuse background halo or fog from the reference, without changing the figure. No scenery, opaque backdrop, glow, haze, text, UI, border, duplicate figure, panels, collage or additional objects.\nExpression: Clearly shy, a little embarrassed in a sweet ordinary nonsexual way: visible but natural warm blush across both cheeks, eyes gently glancing downward and a little to the side, a small restrained closed-mouth smile. Keep head angle and body pose exactly unchanged. No covering the face, new hand gesture, exaggerated red marks or anime symbols.",
+      "target": "sd_samples/characters/timeloop/tl301/2d/10_shy.webp",
+      "bytes": 155454,
+      "sha256": "3ac4fbd4c0c8d4078d990cb129ada30a1fd560b2f44460ba09e27a729018fb07",
+      "original_sha256": "f1492937daff65bb4ff1548e19a86fef2066a18bb367e14b1d2b7a35c7a50a6f"
+    },
+    {
+      "sid": "throne",
+      "cid": "th208",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Lynette (리네트), the palace's experienced head maid in a winter high-fantasy succession drama. A dignified woman in her late fifties, thoughtful lined face, gray-brown hair arranged in a neat bun, watchful gray eyes. Modest dark forest-green long-sleeved high-neck court dress with restrained linen collar and apron details, an antique key ring at her belt. Calm and quietly protective. Medieval European fantasy court styling, realistic age.",
+      "target": "sd_samples/characters/throne/th208/2d/1_calm.webp",
+      "bytes": 165098,
+      "sha256": "e4da0b629eaeccfd045b914e2243b847cfe421f87032c53399712c8f216a16c0",
+      "original_sha256": "062670faff136ba873e6f30d0c15509cd886a5c7dab27d5ca6c2c39779b5e5ba"
+    },
+    {
+      "sid": "timeloop",
+      "cid": "tl301",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Seo Ji-yu (서지유), a 26-year-old Korean florist and the central person in an autumn time-loop mystery. Distinctively round-soft face, expressive warm brown eyes, shoulder-length dark chestnut hair with a gentle side part. Sage work apron over an ivory knit cardigan and modest shirt, a small pair of CLOSED pruning shears safely in apron pocket. Warm restrained half smile, a faint thoughtfulness. Everyday natural adult Korean appearance.",
+      "target": "sd_samples/characters/timeloop/tl301/2d/1_calm.webp",
+      "bytes": 182650,
+      "sha256": "2f9d342cb9b358286fce42b903c962d01852b16181006f6e45d354e0b836324b",
+      "original_sha256": "64aec5470b9871c71bb416a9813a1c8e9571968868e7102314c37f5127e45bc9"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks609",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Seol-mae (설매), a 15-year-old Korean girl who lives around Gyeongseong station in a 1935 detective story. Age-appropriate youthful face and ordinary child proportions, short messy black bob partly under a worn cloth cap. Loose brown patched jacket over a simple high-neck cotton shirt, loose practical trousers, a small cloth satchel strap over shoulder. Watchful clever eyes and a guarded neutral expression. Fully clothed, completely nonsexual, no adult glamour, no makeup, no violence or bruises.",
+      "target": "sd_samples/characters/kyungsung/ks609/2d/1_calm.webp",
+      "bytes": 204352,
+      "sha256": "dcb59179372be10975b4397240b85f08f1f8323d1b378e3e0d11cf43d718b319",
+      "original_sha256": "ce6f384ab746c9d5a92b6dc28faf0c67f691c71565c9565fd6f92fa56fc45ae8"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks601",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Hong Seol (홍설), 22-year-old Korean modern-girl detective assistant in Gyeongseong in 1935, clever and energetic. A distinctive neat chin-length black bob, alert warm eyes, well-tailored brown riding-style jacket over an opaque cream collared shirt and dark waistcoat, practical high-waisted trousers, simple wristwatch. Relaxed confident posture, period-appropriate restrained everyday detective fashion. No modern electronics, no writing.",
+      "target": "sd_samples/characters/kyungsung/ks601/2d/1_calm.webp",
+      "bytes": 165630,
+      "sha256": "8610504b50a61096deb4ada3c2fb5a3690aa9c2844f82bfc1249f4fbf5113ec6",
+      "original_sha256": "e6f13d89f14c4579a17db81afa09c65409eb54669f285c534ac4f7d546c044a3"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d908",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. The Master (마스터), a mysterious elegant game host whose gender, age and true identity are undisclosed. Completely conceal the entire face with a smooth metallic gold full-face theatrical mask, small dark eye openings, no skin of the face visible. Crisp black formal three-piece suit, high-collar white shirt, black necktie, spotless white gloves. Poised almost courteous stance. The mask must remain completely intact and anonymous. No violence or frightening wounds.",
+      "target": "sd_samples/characters/deathgame/d908/2d/1_calm.webp",
+      "bytes": 100878,
+      "sha256": "25a59eb692b73cd45c3bebeef06e8e1e7fe5dfbe62e84d1eed67a7e5231c8ff7",
+      "original_sha256": "a2284b6e1d0892bb5ba86edd1383c8611f3205c58ccaa5cc6f6638a258713511"
+    },
+    {
+      "sid": "palace",
+      "cid": "pl701",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Hong Dan-i (홍단이), a 21-year-old Korean royal palace maid and fearless reader in a fictional Joseon court. A distinct adult Korean face with bright unwavering dark eyes, black hair neatly braided and pinned in a modest traditional style. Fully covering jade-green jeogori and deep navy chima, narrow muted red tie, clean understated palace-servant hanbok, a closed plain clothbound book held naturally at waist. Quietly inquisitive neutral expression. No royal crown, no modern accessories, no writing.",
+      "target": "sd_samples/characters/palace/pl701/2d/1_calm.webp",
+      "bytes": 153762,
+      "sha256": "249926dc10e22beec505b062b0ea7df636487fd2ae96b9a8bd37ad3cf64087fa",
+      "original_sha256": "f190d64b7b9357181e75e0e5c417f0c1f9e02b67db7309c989f94b07860858eb"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv101",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Ji Su-a (지수아), a 26-year-old Korean runway model attending a seaside reality show. Tall adult proportions, oval face, warm dark eyes, long naturally wavy chestnut hair. Fully opaque ivory linen shirt with sleeves rolled to elbow, moss-green high-waisted trousers, small simple earrings. Her public poise hides a slight shyness. Natural photograph-like face and skin, no glamour pose, hands comfortably relaxed.",
+      "target": "sd_samples/characters/loveisland/lv101/2d/1_calm.webp",
+      "bytes": 147040,
+      "sha256": "24e4fd3bf1cdcf1dcd64b9a970601bebdd876a6848953391f5f5f0205ceb4e64",
+      "original_sha256": "0e2979667bdfde935663db9e28befc5753cdd6e5fea74b6852df962d802038f5"
+    },
+    {
+      "sid": "loveisland",
+      "cid": "lv110",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Producer Park (박PD), a Korean middle-aged television producer in his early forties, sharp observant eyes, slightly square face, short black hair and casual black rectangular glasses. Plain navy polo and light gray utility vest, trousers, small communications headset, holding a thin black clipboard naturally. A calculating but polite expression. Professional documentary production styling, no text on clipboard or clothing.",
+      "target": "sd_samples/characters/loveisland/lv110/2d/1_calm.webp",
+      "bytes": 143238,
+      "sha256": "ce22f0905fb7366c99d19a622f9310d3785a5bd3fe998ee6c69819bf850e036d",
+      "original_sha256": "39e114f932748fc9a48ad23303af036f350f906e145fbc420376e5234da3a42a"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d901",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Seo I-re (서이레), a Korean adult woman con artist in her late twenties. Glossy shoulder-length dark wavy bob, distinctive slightly narrow eyes and one subtly raised eyebrow, a small restrained smile that is hard to read. Charcoal jacket over an opaque high-neck burgundy blouse, tailored trousers, plain silver wristwatch. Hands relaxed, composed and observant, no seductive posing.",
+      "target": "sd_samples/characters/deathgame/d901/2d/1_calm.webp",
+      "bytes": 108110,
+      "sha256": "7b38600863f32c18d2176b3694403e88e43122b344b5fd95abd08e5dc48d609f",
+      "original_sha256": "8a7f0f118e806b3aff52862ba9aa3480a0a9b4312fe0efbce1adaf608baaf8c2"
+    },
+    {
+      "sid": "gumiho",
+      "cid": "g951",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Seol-a (설아), a thousand-year-old Korean nine-tailed fox spirit with the outward appearance of a mature woman around thirty. Waist-length silver-white hair, elegant slightly angular Korean face, pale gold eyes, two refined white fox ears, dignified proud posture. Beautiful completely covering ivory and muted sage traditional Korean hanbok with long sleeves, dark jade pendant, no cleavage. Subtle tail fur partially visible low behind her, tails must stay within the silhouette. Enigmatic and calm, restrained supernatural fantasy.",
+      "target": "sd_samples/characters/gumiho/g951/2d/1_calm.webp",
+      "bytes": 245526,
+      "sha256": "864f62b2d1c8e272373d175c9fed89e79668e54a5d6d84db4500bb8446d718fc",
+      "original_sha256": "a01851b15ed06741f8f9b6f90c737d47d3de073c4b48bebaeb3a643bf8871be8"
+    },
+    {
+      "sid": "voidship",
+      "cid": "sp401",
+      "expression": "normal",
+      "prompt": "Create ONE independent production-ready dialogue character sprite for Korean visual novel Pandora. Portrait canvas 2:3. Restrained semi-photorealistic painted visual novel rendering, realistic facial anatomy and natural skin texture, delicate matte fabric detail, muted colors and soft balanced light, distinct individual face. Calm neutral reusable dialogue expression, upright centered head-to-mid-thigh composition, slight three-quarter turn, entire head/hair/shoulders/arms comfortably inside frame with transparent margins. Completely and appropriately clothed. Real alpha transparency around figure, no scenery, no studio backdrop, no haze, no shadow cast outside the figure, no text, logo, UI, border, other characters or collage. Vera Khan (베라 칸), a 34-year-old female captain of the battered space freighter Charon. Sun-browned warm medium skin, angular strong adult face, short tousled dark-brown hair, perceptive green-brown eyes, a tiny healed eyebrow scar. Worn dark oxblood flight jacket over a closed charcoal work shirt, utility belt, simple communications earpiece. Confident and tired but faintly amused. Functional science-fiction clothing, no gun or text.",
+      "target": "sd_samples/characters/voidship/sp401/2d/1_calm.webp",
+      "bytes": 185868,
+      "sha256": "b7ccae817474bf9dc8ec2e019a3d007aa53be50ea68be2d32c8cc7b2712cd9f1",
+      "original_sha256": "18b5a049f0b854f1ae8c806861b39c54ded276e8e10f61983b268e27a8f18a06"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h301",
+      "expression": "normal",
+      "target": "sd_samples/characters/hunter/h301/2d/1_calm.webp",
+      "bytes": 130322,
+      "sha256": "f19b34da7a35112c678e5c00066369c607b06d75eb05b310408af96fc4083c12",
+      "original_sha256": "14124fcbb0ae0ca222ab009a44ade83d999857ba3180196ad60e2af4f620f912"
+    },
+    {
+      "sid": "cyber",
+      "cid": "c501",
+      "expression": "normal",
+      "target": "sd_samples/characters/cyber/c501/2d/1_calm.webp",
+      "bytes": 136714,
+      "sha256": "38145af83b09bc0cf5d529e02d4838e97643e4de55ab399906775830bd785217",
+      "original_sha256": "3dbc3340c4669d5cced379aee23a3f64ff635c62122a63091575627a472ca38d"
+    },
+    {
+      "sid": "romance",
+      "cid": "r601",
+      "expression": "normal",
+      "target": "sd_samples/characters/romance/r601/2d/1_calm.webp",
+      "bytes": 104694,
+      "sha256": "cf3e48352dc0a449fd249814ab4f5416c0c73aaa3de5ccb998cc043172a3ecbf",
+      "original_sha256": "5427473955e69265f042faa2a97645b51c506d8979d04c8e96d21546bfe8b860"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z801",
+      "expression": "normal",
+      "target": "sd_samples/characters/zombie/z801/2d/1_calm.webp",
+      "bytes": 131534,
+      "sha256": "6c6b77f3f581e3fbf437947bc10c0fc9a5ba2531d495b520a2ba968f300bc240",
+      "original_sha256": "6dbd043f498d5065dab31015ecf95bc9fe7538ebbf17b2b07384f866e2ba35cf"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z804",
+      "expression": "normal",
+      "target": "sd_samples/characters/zombie/z804/2d/1_calm.webp",
+      "bytes": 132868,
+      "sha256": "99a5fea43d6cc1acc8eeae661f7ae25c53ddae4b8a9cfb21de10ebc5ae43c874",
+      "original_sha256": "497f32afea4d49bd37413c4669b35cda086ddaf04c35bd53601610cfa4aa9cc6"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h301",
+      "expression": "sad",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone sad facial-expression variant. The reference image is the edit target and exact character identity source. Clearly sad: brows lift slightly toward the center, gaze becomes downcast and a little moist, lips soften with lowered corners. Restrained genuine sadness, not injury or pain, no dramatic crying pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/hunter/h301/2d/3_sad.webp",
+      "bytes": 122660,
+      "sha256": "8f9d0a69e3be2b94fb6260f5c5c8acfb6877ecfbb112f704438cbe3461502be3",
+      "original_sha256": "b7b49bc7d199a144ae67da6de63799f41350d3ab78b2636a148e5f1e5793fe25"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h301",
+      "expression": "flutter",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone flutter facial-expression variant. The reference image is the edit target and exact character identity source. Heart-fluttering warm anticipation: bright attentive eyes, slight widening and a tender tentative small smile, faint warmth in cheeks. Hopeful delighted anticipation, clearly different from a broad happy grin and from looking-away shyness; entirely nonsexual. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/hunter/h301/2d/9_flutter.webp",
+      "bytes": 120364,
+      "sha256": "63d4d4c2476d8d78db7d46d7699c96fbea2799500b2f3f116bccd35ab9fc345d",
+      "original_sha256": "5a5be5f922337647b29197a3c3370752fce61b0699102a2574db6405c6aa579d"
+    },
+    {
+      "sid": "cyber",
+      "cid": "c501",
+      "expression": "flutter",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone flutter facial-expression variant. The reference image is the edit target and exact character identity source. Heart-fluttering warm anticipation: bright attentive eyes, slight widening and a tender tentative small smile, faint warmth in cheeks. Hopeful delighted anticipation, clearly different from a broad happy grin and from looking-away shyness; entirely nonsexual. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/cyber/c501/2d/9_flutter.webp",
+      "bytes": 110920,
+      "sha256": "b78cd949401529cbf198ebd278a6383a8d6b8a44c41d72fcf868fd6bbdfb3516",
+      "original_sha256": "5ac6ade883291c4398d0f910ae632cecc8b6cdfe6140cfc98068940196d6cc81"
+    },
+    {
+      "sid": "cyber",
+      "cid": "c501",
+      "expression": "shy",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone shy facial-expression variant. The reference image is the edit target and exact character identity source. Clearly shy and embarrassed: distinct natural rosy blush on cheeks, gaze lowered slightly to one side, small bashful closed-mouth smile. Innocent social embarrassment, not sexual arousal or a seductive pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/cyber/c501/2d/10_shy.webp",
+      "bytes": 110524,
+      "sha256": "25ab5642723496d757485449dbe786a745bee0916e28bc125d73d69e46d2237c",
+      "original_sha256": "0ecd27baa7f0af22af3b7c3acba797f82664f3a7d2a3b504f37dbe599228852f"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h301",
+      "expression": "shy",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone shy facial-expression variant. The reference image is the edit target and exact character identity source. Clearly shy and embarrassed: distinct natural rosy blush on cheeks, gaze lowered slightly to one side, small bashful closed-mouth smile. Innocent social embarrassment, not sexual arousal or a seductive pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/hunter/h301/2d/10_shy.webp",
+      "bytes": 121948,
+      "sha256": "b029930d69aa3460b2933fe23923fca0d86e991e078718186385c43a2826be55",
+      "original_sha256": "9571cdc65cedf78f45d7bb8a35a511bb10d957877b4943e88ba345c5235d75b6"
+    },
+    {
+      "sid": "cyber",
+      "cid": "c501",
+      "expression": "smile",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone smile facial-expression variant. The reference image is the edit target and exact character identity source. Clearly happy smile: mouth corners lift into a warm bright smile, eyes soften and visibly smile as well. Natural expressive happiness, not exaggerated laughing. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/cyber/c501/2d/2_joy.webp",
+      "bytes": 114570,
+      "sha256": "d916af78ce47988d01adbfcc6c3425955f1d11ed1a99f63e36139186fd890fda",
+      "original_sha256": "f2af7d24f9934b5f9c1db4c4e636c3064cb81a00249aa9f67b8a96ead3a00e66"
+    },
+    {
+      "sid": "romance",
+      "cid": "r601",
+      "expression": "smile",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone smile facial-expression variant. The reference image is the edit target and exact character identity source. Clearly happy smile: mouth corners lift into a warm bright smile, eyes soften and visibly smile as well. Natural expressive happiness, not exaggerated laughing. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/romance/r601/2d/2_joy.webp",
+      "bytes": 90066,
+      "sha256": "37a9a1a56d338abc7533815976ca1785d6a8e59301b0be66896b56bbd098f8e5",
+      "original_sha256": "aaec4b810251696ee43003eabfb27351c2c2c140b49421085cea8985d426d5c2"
+    },
+    {
+      "sid": "romance",
+      "cid": "r601",
+      "expression": "flutter",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone flutter facial-expression variant. The reference image is the edit target and exact character identity source. Heart-fluttering warm anticipation: bright attentive eyes, slight widening and a tender tentative small smile, faint warmth in cheeks. Hopeful delighted anticipation, clearly different from a broad happy grin and from looking-away shyness; entirely nonsexual. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/romance/r601/2d/9_flutter.webp",
+      "bytes": 94452,
+      "sha256": "04001918ee3dcdd44a5860e852fef941993c9a04946323910ec624236f65925d",
+      "original_sha256": "f4750b8fe3005891d07c71474cb4d76b08adb3e0445ea020237f3564fd7722c0"
+    },
+    {
+      "sid": "romance",
+      "cid": "r601",
+      "expression": "shy",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone shy facial-expression variant. The reference image is the edit target and exact character identity source. Clearly shy and embarrassed: distinct natural rosy blush on cheeks, gaze lowered slightly to one side, small bashful closed-mouth smile. Innocent social embarrassment, not sexual arousal or a seductive pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/romance/r601/2d/10_shy.webp",
+      "bytes": 96652,
+      "sha256": "e8a536fbdc3ebc27e5efbd0e14a15c20f7fc8954fa8ccc1fa7aad75307bf8449",
+      "original_sha256": "be0bcdf9f12b2e88cdd3a7b29b6ea854e48f5b626a7033392d2b2187c2ce358c"
+    },
+    {
+      "sid": "cyber",
+      "cid": "c501",
+      "expression": "sad",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone sad facial-expression variant. The reference image is the edit target and exact character identity source. Clearly sad: brows lift slightly toward the center, gaze becomes downcast and a little moist, lips soften with lowered corners. Restrained genuine sadness, not injury or pain, no dramatic crying pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/cyber/c501/2d/3_sad.webp",
+      "bytes": 115470,
+      "sha256": "badcf0ede99dd1c73dd7173784f01b99f685a07113922095d30a9e13a1684aac",
+      "original_sha256": "b03d7fea8226e96d774b214581e72bc56c2ff9a9333600648e3741c470239dc6"
+    },
+    {
+      "sid": "romance",
+      "cid": "r601",
+      "expression": "sad",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone sad facial-expression variant. The reference image is the edit target and exact character identity source. Clearly sad: brows lift slightly toward the center, gaze becomes downcast and a little moist, lips soften with lowered corners. Restrained genuine sadness, not injury or pain, no dramatic crying pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/romance/r601/2d/3_sad.webp",
+      "bytes": 101320,
+      "sha256": "4dbc2ddbd6def7f982eed1ede2c0a540a34375ec047c5f41cf778c541b899cfe",
+      "original_sha256": "0ee8361b74f9f20ffab262638b5291475fc3e6846a1f043a18f10fa248fafbe6"
+    },
+    {
+      "sid": "cyber",
+      "cid": "c501",
+      "expression": "angry",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone angry facial-expression variant. The reference image is the edit target and exact character identity source. Clearly angry: eyebrows draw together and lower, eyes focus intently, lips press firmly and jaw is subtly tense. Controlled frustration, not shouting or violence. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/cyber/c501/2d/4_anger.webp",
+      "bytes": 123302,
+      "sha256": "2e855040bc8d72fefe83bb8e38b90133433e92feb0d471f8568ed750c9ff0ff9",
+      "original_sha256": "b49f952cdf29b01d8b07a020a4d51d413f84ea6a04c02d6a4a868b50bae597f3"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h301",
+      "expression": "smile",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone smile facial-expression variant. The reference image is the edit target and exact character identity source. Clearly happy smile: mouth corners lift into a warm bright smile, eyes soften and visibly smile as well. Natural expressive happiness, not exaggerated laughing. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/hunter/h301/2d/2_joy.webp",
+      "bytes": 132686,
+      "sha256": "cb422a6a753a5fb6cc2aa72c12effda66970874804fa3a90f7fee144f46a39be",
+      "original_sha256": "3650db1619e94af3b0486630c0ff0199b35f5f16269260a3a7bfec6764951438"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z801",
+      "expression": "sad",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone sad facial-expression variant. The reference image is the edit target and exact character identity source. Clearly sad: brows lift slightly toward the center, gaze becomes downcast and a little moist, lips soften with lowered corners. Restrained genuine sadness, not injury or pain, no dramatic crying pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z801/2d/3_sad.webp",
+      "bytes": 120982,
+      "sha256": "7dad8a4237662edb42922bc56320f4e30184d0d96a6410ab98b50dcb725f35e9",
+      "original_sha256": "682ed38db111dc687afd6bcb24d12f91d09d20e69646abfdcd93dcef7f32638f"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z804",
+      "expression": "sad",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone sad facial-expression variant. The reference image is the edit target and exact character identity source. Clearly sad: brows lift slightly toward the center, gaze becomes downcast and a little moist, lips soften with lowered corners. Restrained genuine sadness, not injury or pain, no dramatic crying pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z804/2d/3_sad.webp",
+      "bytes": 117820,
+      "sha256": "df253c9eb32c26cc9d789247de4fffe447c87a79b3a6a67a5ff71a02d4caea50",
+      "original_sha256": "fc5e8fa8ab3f7750bde85cd2efa6af755cff40d4112ce432206eb917acd167d6"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z801",
+      "expression": "angry",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone angry facial-expression variant. The reference image is the edit target and exact character identity source. Clearly angry: eyebrows draw together and lower, eyes focus intently, lips press firmly and jaw is subtly tense. Controlled frustration, not shouting or violence. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z801/2d/4_anger.webp",
+      "bytes": 122346,
+      "sha256": "139d752e7ec3429fed7d5d873a146f3e0e9df90f5d477fcf922bf3e6db6cc30d",
+      "original_sha256": "c8a8a2a9443a3822185f6f031ecfd6dff673e54e890c4ba79738ba2415b26949"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z801",
+      "expression": "flutter",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone flutter facial-expression variant. The reference image is the edit target and exact character identity source. Heart-fluttering warm anticipation: bright attentive eyes, slight widening and a tender tentative small smile, faint warmth in cheeks. Hopeful delighted anticipation, clearly different from a broad happy grin and from looking-away shyness; entirely nonsexual. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z801/2d/9_flutter.webp",
+      "bytes": 122300,
+      "sha256": "7d39e1997d40e7fc48b861defaecdfe00ae374342f32c7fb9aa60cb57c282a39",
+      "original_sha256": "767d78e8e2eb41d2da4691fe7c60260c86d6c93f195793d4dfd983e50ea2e6df"
+    },
+    {
+      "sid": "hunter",
+      "cid": "h301",
+      "expression": "angry",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone angry facial-expression variant. The reference image is the edit target and exact character identity source. Clearly angry: eyebrows draw together and lower, eyes focus intently, lips press firmly and jaw is subtly tense. Controlled frustration, not shouting or violence. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/hunter/h301/2d/4_anger.webp",
+      "bytes": 128574,
+      "sha256": "b62056dc0d49373b6e4f2ff6cceb28a4169bf05909c5dea54d70aa3c8a60e6ea",
+      "original_sha256": "b3248050243603f70b46a964d600d9ee6ef9d922fdf0fa890cbd181391856e0a"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z804",
+      "expression": "angry",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone angry facial-expression variant. The reference image is the edit target and exact character identity source. Clearly angry: eyebrows draw together and lower, eyes focus intently, lips press firmly and jaw is subtly tense. Controlled frustration, not shouting or violence. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z804/2d/4_anger.webp",
+      "bytes": 125820,
+      "sha256": "a54804d27d0859e329f186c4ef45ee42b4e64d3581bbe6d3735b90b437e44cb8",
+      "original_sha256": "f2cb104f82988c5d73c96784e7acda472aca108c64e8a951a1576d47be1d987b"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z804",
+      "expression": "shy",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone shy facial-expression variant. The reference image is the edit target and exact character identity source. Clearly shy and embarrassed: distinct natural rosy blush on cheeks, gaze lowered slightly to one side, small bashful closed-mouth smile. Innocent social embarrassment, not sexual arousal or a seductive pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z804/2d/10_shy.webp",
+      "bytes": 131302,
+      "sha256": "61c49fe5e994fe8a8aa021fd219c70956590249b49b387f4b02df15d233b9735",
+      "original_sha256": "aac815be5a9bdf9a87f29978dae40befdcfe5c42f54dfc08f08cd22694c22340"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z804",
+      "expression": "flutter",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone flutter facial-expression variant. The reference image is the edit target and exact character identity source. Heart-fluttering warm anticipation: bright attentive eyes, slight widening and a tender tentative small smile, faint warmth in cheeks. Hopeful delighted anticipation, clearly different from a broad happy grin and from looking-away shyness; entirely nonsexual. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z804/2d/9_flutter.webp",
+      "bytes": 114348,
+      "sha256": "cb53de96739b2a28386a97343fcc5c0858ce3dc7cfcd1fac4cf38c7d3029a600",
+      "original_sha256": "2f8791e945f59c90b1242ac4f65b603caec1391235d97bb46766e675d658dbeb"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z801",
+      "expression": "shy",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone shy facial-expression variant. The reference image is the edit target and exact character identity source. Clearly shy and embarrassed: distinct natural rosy blush on cheeks, gaze lowered slightly to one side, small bashful closed-mouth smile. Innocent social embarrassment, not sexual arousal or a seductive pose. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z801/2d/10_shy.webp",
+      "bytes": 113816,
+      "sha256": "b9371c73b91705a68c38139bb440b7b85fd6a1dfc89afd5aacfb23d0caef71c3",
+      "original_sha256": "22b7e32b6264dc8492e51637b9ea735b0ece3344e38ad08447c8d0c824b247ca"
+    },
+    {
+      "sid": "romance",
+      "cid": "r601",
+      "expression": "angry",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone angry facial-expression variant. The reference image is the edit target and exact character identity source. Clearly angry: eyebrows draw together and lower, eyes focus intently, lips press firmly and jaw is subtly tense. Controlled frustration, not shouting or violence. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/romance/r601/2d/4_anger.webp",
+      "bytes": 103772,
+      "sha256": "4d6d71dbd5db0dad3668de868db33ca18a05757cc4d062efba5d8f266fe44dfc",
+      "original_sha256": "5dd5a4e01d575f50dbec88952344983047ab1603e4f109e7a3910240b34863b5"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z804",
+      "expression": "smile",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone smile facial-expression variant. The reference image is the edit target and exact character identity source. Clearly happy smile: mouth corners lift into a warm bright smile, eyes soften and visibly smile as well. Natural expressive happiness, not exaggerated laughing. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z804/2d/2_joy.webp",
+      "bytes": 116032,
+      "sha256": "f37857a22801becbda42ec5b0db40ee397a962d88241595aab3bb63097748657",
+      "original_sha256": "c304e3cd4ca472bceadeef8c4a9446c33ce3b24fe9a02ce14aec6425bf08f779"
+    },
+    {
+      "sid": "zombie",
+      "cid": "z801",
+      "expression": "smile",
+      "prompt": "Edit the provided existing Pandora game character sprite to create ONE standalone smile facial-expression variant. The reference image is the edit target and exact character identity source. Clearly happy smile: mouth corners lift into a warm bright smile, eyes soften and visibly smile as well. Natural expressive happiness, not exaggerated laughing. Preserve the EXACT SAME person's facial identity, age, gender presentation, hairstyle and hair color, clothes and every accessory, body and hand pose, anatomy, framing, scale, placement, lighting, rendering style and color palette. Change facial expression only. Do not beautify or replace the face or make a new character. Keep the 2:3 portrait canvas and genuine alpha transparency. Preserve the clean outline; do not introduce a backdrop, mist, glow, aura or shadow around the character. No other people, no text, no words, no UI, no labels, no montage. Fully clothed and nonsexual.",
+      "target": "sd_samples/characters/zombie/z801/2d/2_joy.webp",
+      "bytes": 116856,
+      "sha256": "9e070060870a25d018831dfdafde9b9c8e15eb34483ed71d9a79f1c6ed9e45a5",
+      "original_sha256": "ece7212bd0d0afa8a6345258968eac836456ebccbb4047c7280651c84e92800c"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d908",
+      "expression": "smile",
+      "prompt": "Edit this exact supplied character into ONE separate production-ready visual-novel expression sprite. Keep the identical person, age, hairstyle, face structure, costume, props, exact portrait 2:3 canvas, head-to-mid-thigh framing, body proportions, drawing finish and lighting. Preserve the image's real alpha transparency. No backdrop, no halo, no text, no panel, no extra character. Keep the anonymous golden full-face mask completely intact and preserve the same masked identity. Only the specified modest head/hand/shoulder gesture may change. Warm courteous welcome conveyed with a very small inviting tilt of the head and one open white-gloved hand; the rigid gold full-face mask is absolutely unchanged, no visible skin or fabricated expression on the mask.",
+      "target": "sd_samples/characters/deathgame/d908/2d/2_joy.webp",
+      "bytes": 95810,
+      "sha256": "2656e9a33f8271d2f2c9ae1986488669850485ebe4cf37575c6c3f298386d080",
+      "original_sha256": "e2790ed42e8d013dbaa4a3eb5cdf08a9d31066c0d7c6fdb1a47c1b35945eb26a"
+    },
+    {
+      "sid": "kyungsung",
+      "cid": "ks609",
+      "expression": "flutter",
+      "prompt": "Edit this exact supplied character into ONE separate production-ready visual-novel expression sprite. Keep the identical person, age, hairstyle, face structure, costume, props, exact portrait 2:3 canvas, head-to-mid-thigh framing, body proportions, drawing finish and lighting. Preserve the image's real alpha transparency. No backdrop, no halo, no text, no panel, no extra character. Keep body pose, hand placement and all clothing fixed. Change only the facial expression: Heart-fluttering warm anticipation: bright attentive eyes, slight widening and a tender tentative small smile, faint warmth in cheeks. Hopeful delighted anticipation, clearly different from a broad happy grin and from looking-away shyness; entirely nonsexual. This is the same 15-year-old girl, entirely age appropriate, fully clothed, innocent and nonsexual.",
+      "target": "sd_samples/characters/kyungsung/ks609/2d/9_flutter.webp",
+      "bytes": 178932,
+      "sha256": "9bb478da144f7344a4d94c6240fbaf678e62659144dca357dc4352fc7d56ea98",
+      "original_sha256": "7a15313ddaa2502831c3e57f1b333b60f95a482feecdd0d3918248c220da148f"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d908",
+      "expression": "flutter",
+      "prompt": "Edit this exact supplied character into ONE separate production-ready visual-novel expression sprite. Keep the identical person, age, hairstyle, face structure, costume, props, exact portrait 2:3 canvas, head-to-mid-thigh framing, body proportions, drawing finish and lighting. Preserve the image's real alpha transparency. No backdrop, no halo, no text, no panel, no extra character. Keep the anonymous golden full-face mask completely intact and preserve the same masked identity. Only the specified modest head/hand/shoulder gesture may change. Hopeful eager anticipation conveyed by slightly raised head and attentive forward posture, white-gloved hands lightly clasped close to the chest; the rigid gold full-face mask is absolutely unchanged, no visible skin or fabricated expression on the mask.",
+      "target": "sd_samples/characters/deathgame/d908/2d/9_flutter.webp",
+      "bytes": 90876,
+      "sha256": "d52b83471d5c8fd11d913d32bfed5f4935004192cf0a4dbb26ac65fdcadf0834",
+      "original_sha256": "8b292e5173707c248eeee5b91f2544d7969175759f3f9ee06284a577f83cadc8"
+    },
+    {
+      "sid": "deathgame",
+      "cid": "d908",
+      "expression": "shy",
+      "prompt": "Edit this exact supplied character into ONE separate production-ready visual-novel expression sprite. Keep the identical person, age, hairstyle, face structure, costume, props, exact portrait 2:3 canvas, head-to-mid-thigh framing, body proportions, drawing finish and lighting. Preserve the image's real alpha transparency. No backdrop, no halo, no text, no panel, no extra character. Keep the anonymous golden full-face mask completely intact and preserve the same masked identity. Only the specified modest head/hand/shoulder gesture may change. Bashful social embarrassment conveyed by a slight head turn down and to the side, one white-gloved hand lightly touching his own opposite sleeve; the rigid gold full-face mask is absolutely unchanged, no visible skin or fabricated expression on the mask.",
+      "target": "sd_samples/characters/deathgame/d908/2d/10_shy.webp",
+      "bytes": 90680,
+      "sha256": "61444cda67a6fc66ef59474036594f15b93b2a1d42c443ed29c0cd7d616a0b23",
+      "original_sha256": "018e0607df172653e4931cfdbd2aca17a8d079d81c9c22b6a96e781eb8eded3f"
+    }
+  ]
+}
