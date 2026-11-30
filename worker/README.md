@@ -166,6 +166,15 @@ after 15 minutes. Only a registered, hidden, uncancelled generation with a norma
 terminal SSE scene may send once. Errors and unknown storage state fail closed.
 The notification path never starts another model request or delays streaming.
 
+`GET /gen?id=<generation UUID>&timing=1` reads the completed generation's timing metadata.
+The response contains `firstByteMs`, `firstTextMs`, and `endMs` measured from the start of the relay POST.
+They mark the first upstream body bytes, the first complete SSE event with a nonempty text delta,
+and upstream EOF. An absent byte or text event has a null timestamp. A single reader forwards each
+OpenRouter chunk to the client immediately and records it for recovery. If the client disconnects,
+the Worker continues reading the same generation. The timings share the transcript's 15-minute
+KV lifetime. Missing, unfinished, or older entries return 404. Both status codes use `Cache-Control: no-store`.
+KV reads can briefly lag the write. The ordinary GET on the same UUID continues to return the transcript.
+
 Deploy the Worker before the app. No binding or migration changes are required.
 Web Push uses TTL zero to avoid stale offline notifications; offline devices may
 miss an alert. A push already accepted while hidden cannot be recalled when the

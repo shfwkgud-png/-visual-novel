@@ -71,7 +71,7 @@ const CLOUD_PAST_SAVE = { dataVersion: 5, turnCount: 3, savedAt: 1794355100000,
 const ARTIFACTS = process.env.PANDORA_BROWSER_ARTIFACTS || path.join(os.tmpdir(), 'pandora-browser');
 fs.mkdirSync(ARTIFACTS, { recursive: true });
 const results = [];
-let browser, server;
+let browser, server, serveGatedScene;
 
 function deferred() {
   let resolve;
@@ -92,6 +92,7 @@ async function startServer() {
   const root = path.resolve(__dirname);
   server = http.createServer((req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
+    if (pathname === '/__fixture/stream' && serveGatedScene) { serveGatedScene(res); return; }
     const file = path.resolve(root, '.' + decodeURIComponent(pathname === '/' ? '/novel.html' : pathname));
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404); res.end(); return;
@@ -1193,6 +1194,38 @@ async function hogwartsRPCheck(ctx){
     await page.waitForFunction(t=>gameHistory.at(-2)?.content.includes(t)&&gameHistory.at(-1)?._stateExtract?.status==='applied',draft);
     assert.equal(net.mainTurn,prior+1);
     await drainDialogue(page);
+  });
+  await check(ctx,'Hogwarts displays the first streamed sentence while the HTTP response is still open',async()=>{
+    const sentence='부엉이가 창가에 내려앉았다.', gate=deferred();
+    const event=content=>'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n';
+    let requests=0;
+    serveGatedScene=res=>{
+      requests++;
+      res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'});
+      res.write(event('{"narration":"'+sentence));
+      gate.promise.then(()=>res.end(event('","dialogue":[],"state_update":{},"choices":["기다린다"],"chronicle":[]}')+
+        'data: {"choices":[{"finish_reason":"stop","delta":{}}]}\n\ndata: [DONE]\n\n'));
+    };
+    try {
+      await page.evaluate(()=>{
+        const fetchReal=window.fetch;
+        window.fetch=function(url,options){
+          if (options?.method==='POST' && new URL(url,location.href).pathname==='/gen') {
+            window.fetch=fetchReal;
+            return fetchReal('/__fixture/stream',{signal:options.signal});
+          }
+          return fetchReal(url,options);
+        };
+      });
+      const turn=await page.evaluate(()=>turnCount);
+      await enterText(page,'창밖을 바라본다.');
+      await page.waitForFunction(()=>dialogueText.textContent.includes('부엉이가') && window._mainRequest);
+      assert.equal(await page.locator('#dialogueText').isVisible(),true);
+      assert.equal(await page.evaluate(()=>turnCount),turn,'partial prose must not commit a turn');
+      gate.release();
+      await page.waitForFunction(t=>turnCount===t+1 && !window._mainRequest,turn);
+      assert.equal(requests,1);
+    } finally { gate.release();serveGatedScene=null; }
   });
 }
 

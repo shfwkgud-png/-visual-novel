@@ -59,13 +59,18 @@ export async function updateGenerationVisibility(req, env, id, cors) {
   } catch { return reply(400); }
 }
 
+export function generationEvent(event) {
+  const data=event.split(/\r\n|\r|\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
+  if (data && data.trim()!=='[DONE]') return JSON.parse(data);
+}
+
 export function successfulScene(sse) {
   let text='', finish=null;
   try {
     for (const event of sse.split(/\r?\n\r?\n/)) {
-      const data=event.split(/\r?\n/).filter(line=>line.startsWith('data:')).map(line=>line.slice(5).trimStart()).join('\n');
-      if (!data || data.trim()==='[DONE]') continue;
-      const item=JSON.parse(data), c=item.choices?.[0];
+      const item=generationEvent(event);
+      if (item===undefined) continue;
+      const c=item.choices?.[0];
       if (item.error || c?.error || c?.delta?.refusal || c?.message?.refusal) return false;
       if (c?.finish_reason) {
         if (c.finish_reason !== 'stop') return false;

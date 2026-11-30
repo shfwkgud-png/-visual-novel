@@ -31,9 +31,66 @@ function harness() {
   };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(['aiSettingsBusy', 'splitPipeOn', 'toggleSplitPipe', 'checkFreeApiQuota', 'renderFreeApiQuota',
-    'openSettings', 'closeSettings', 'renderAiPerformance', 'recordTurnPerformance'].map(grab).join('\n'), sb);
+    'openSettings', 'closeSettings', 'renderAiPerformance', 'recordTurnPerformance', 'loadRelayTiming'].map(grab).join('\n'), sb);
   return { sb, nodes, storage, calls, timers, setClock: n => { clock = n; } };
 }
+function relayPanel(h) {
+  const {sb} = h, trace = {route:'openrouter-relay'}, scope = {};
+  sb._lastTurnLatency = trace;
+  sb._relayTimingLookup = {id:'fixture-only', trace, scope, attempts:0, retryAt:0};
+  sb.SYNC_URL = 'https://test.invalid'; sb.statusTab = 'situation';
+  sb.statusPanel = {classList:{contains:() => sb.panelVisible}};
+  sb.panelVisible = true; sb.renders = 0;
+  sb.renderStatusPanel = () => { sb.renders++; };
+  sb.turnWorkIsCurrent = candidate => candidate === scope;
+  return trace;
+}
+test('relay timings use one anonymous metadata read when the situation panel opens; the saved trace never contains the UUID', async () => {
+  const h = harness(), {sb} = h, trace = relayPanel(h);
+  assert.match(grab('callGemini'), /_relayTimingLookup = result\?\.relayId/);
+  assert.match(grab('resetTurnAsyncWork'), /_relayTimingLookup = null/);
+  assert.match(grab('renderStatusPanel'), /loadRelayTiming\(latency\)/);
+  sb.panelVisible = false; await sb.loadRelayTiming(trace);
+  sb.panelVisible = true; sb.statusTab = 'chars'; await sb.loadRelayTiming(trace);
+  assert.equal(h.calls.length, 0);
+  sb.statusTab = 'situation'; let done;
+  sb.response = {ok:true, headers:{get:()=>'application/json; charset=utf-8'},
+    json:() => new Promise(resolve => {done=resolve;})};
+  const work = sb.loadRelayTiming(trace); await sb.loadRelayTiming(trace);
+  done({firstByteMs:340,firstTextMs:550,endMs:5560}); await work;
+  await sb.loadRelayTiming(trace);
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.calls[0].url, 'https://test.invalid/gen?id=fixture-only&timing=1');
+  assert.equal(h.calls[0].options.credentials, 'omit');
+  assert.equal(h.calls[0].options.cache, 'no-store');
+  assert.equal(sb._relayTimingLookup.timing.firstTextMs, 550);
+  assert.equal(sb.renders, 1);
+  assert.equal(JSON.stringify(trace), '{"route":"openrouter-relay"}');
+});
+test('missing metadata backs off, retries on an open situation panel and cannot replace another slot’s lookup', async () => {
+  const h = harness(), {sb} = h, trace = relayPanel(h);
+  sb.response = {ok:false,status:404};
+  await sb.loadRelayTiming(trace); await sb.loadRelayTiming(trace);
+  assert.equal(h.calls.length, 1);
+  h.setClock(12500);
+  sb.panelVisible = false;
+  const tasks = [...h.timers.values()]; tasks.forEach(fn=>fn());
+  assert.equal(h.calls.length, 1);
+  sb.panelVisible = true; let finish;
+  const body = new Promise(resolve => {finish=resolve;});
+  sb.response = {ok:true,headers:{get:()=>'application/json'},json:() => body};
+  const work = sb.loadRelayTiming(trace);
+  const next = relayPanel(h); finish({firstByteMs:110,firstTextMs:250,endMs:800}); await work;
+  assert.equal(h.calls.length, 2); assert.equal(sb.renders, 0);
+  assert.equal(sb._relayTimingLookup.trace, next); assert.equal(sb._relayTimingLookup.timing, undefined);
+});
+test('an older relay transcript is discarded without parsing its contents or repeating the request', async () => {
+  const h = harness(), {sb} = h, trace = relayPanel(h); let cancelled = false;
+  sb.response = {ok:true,headers:{get:()=>'text/plain'},body:{cancel:async()=>{cancelled=true;}},
+    json:()=>assert.fail('must not parse a parked answer as timing metadata')};
+  await sb.loadRelayTiming(trace); await sb.loadRelayTiming(trace);
+  assert.equal(cancelled,true); assert.equal(h.calls.length,1); assert.equal(sb.renders,0);
+});
 test('the page main script still parses after loading the independent validator', () => {
   const script = source.match(/<script>([\s\S]*?)<\/script>/);
   assert(script); new vm.Script(script[1]);

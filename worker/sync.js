@@ -1,4 +1,4 @@
-import { notificationStart, generationSignal, successfulScene, updateGenerationVisibility } from './gen-notify.js';
+import { notificationStart, generationSignal, generationEvent, successfulScene, updateGenerationVisibility } from './gen-notify.js';
 import { routeAtomicSync, SYNC_CORS } from './sync-store.js';
 export { PandoraSyncStore } from './sync-store.js';
 
@@ -19,6 +19,41 @@ export { PandoraSyncStore } from './sync-store.js';
 // Keys used by the app: "stories" (vn_local_stories), "save:<storyId>", "cfg"
 
 const CORS = SYNC_CORS;
+
+function hasGenerationText(event) {
+  try {
+    const content=generationEvent(event)?.choices?.[0]?.delta?.content;
+    return typeof content==='string' ? content.length>0 :
+      Array.isArray(content) && content.some(part=>part && !part.thought && typeof part.text==='string' && part.text.length>0);
+  } catch { return false; }
+}
+
+async function relayGeneration(stream, startedAt, sendChunk) {
+  const reader=stream.getReader(), decoder=new TextDecoder(), parts=[];
+  let firstByteMs=null, firstTextMs=null, pending='', lastWasCR=false;
+  try {
+    while (true) {
+      const {value,done}=await reader.read();
+      const elapsed=Math.max(0,Date.now()-startedAt);
+      if(!done) sendChunk(value);
+      if(value?.byteLength && firstByteMs===null) firstByteMs=elapsed;
+      const text=decoder.decode(value,{stream:!done});
+      parts.push(text);
+      if(firstTextMs===null) {
+        // Keep the archived bytes' original line endings. Only the timing parser normalizes SSE boundaries.
+        const next=lastWasCR && text.startsWith('\n') ? text.slice(1) : text;
+        if(text) lastWasCR=text.endsWith('\r');
+        pending+=next.replace(/\r\n?/g,'\n');
+        if(done || /[\r\n]/.test(next)) {
+          const events=pending.split('\n\n');
+          pending=done ? '' : events.pop();
+          if(events.some(hasGenerationText)) firstTextMs=elapsed;
+        }
+      }
+      if(done) return {transcript:parts.join(''),timing:{firstByteMs,firstTextMs,endMs:elapsed}};
+    }
+  } finally { reader.releaseLock(); }
+}
 
 // ===== ACCOUNTS (username/password → HMAC session token) =====
 const te = new TextEncoder();
@@ -97,8 +132,8 @@ export default {
 
     // ---- GENERATION RELAY (2026-08-13, 유저 "백그라운드 두고 나가면 생성 에러") ----
     // iOS는 앱 이탈 시 탭을 얼려 브라우저→OpenRouter 직행 스트림이 끊긴다. 워커가 중계하면서
-    // 업스트림을 tee — 한쪽은 클라이언트로 그대로 흘리고, 한쪽은 waitUntil로 클라이언트가 죽어도
-    // 끝까지 읽어 KV에 보관(15분). 복귀한 클라이언트가 GET으로 보관본을 주워 재생성 없이 이어간다.
+    // 받은 조각을 화면으로 즉시 내보내고, 클라이언트가 떠나도 waitUntil에서 끝까지 읽어 15분간 보관한다.
+    // 복귀한 클라이언트는 GET으로 보관본을 주워 재생성 없이 이어간다.
     //   POST /gen?id=<uuid>  body=OpenRouter 요청 그대로, X-OR-Key=사용자 키 → SSE 중계
     //   GET  /gen?id=<uuid>  → 보관된 SSE 전문(완주 시) / 404(아직·없음)
     if (url.pathname === '/gen/visibility')
@@ -114,7 +149,8 @@ export default {
         if (body.length > 2000000) return new Response('too large', { status: 413, headers: CORS });
         const up = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream', 'Authorization': 'Bearer ' + orKey,
+          // Small SSE deltas can stay inside an origin's compression block until the generation ends.
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream', 'Accept-Encoding': 'identity', 'Authorization': 'Bearer ' + orKey,
                      'HTTP-Referer': 'https://shfwkgud-png.github.io', 'X-Title': 'PANDORA' },
           body,
         });
@@ -123,16 +159,25 @@ export default {
           return new Response(t, { status: up.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
         }
         const upstreamHeadersMs = Math.max(0, Date.now() - relayStarted);
-        const [toClient, toPark] = up.body.tee();
+        // Reading one native HTTP tee branch with Response.text() coalesces the other branch on Workers.
+        let client;
+        const toClient = new ReadableStream({
+          start(controller) { client = controller; },
+          cancel() { client = null; },
+        });
         const start = notificationStart(req, gid);
         const registered = start && generationSignal(env, gid, start);
         ctx.waitUntil((async () => {
           try {
-            const txt = await new Response(toPark).text();   // 클라이언트가 끊겨도 여긴 완주된다
-            await env.PANDORA_KV.put('gen:' + gid, txt, { expirationTtl: 900 });
-            if (registered && await registered && successfulScene(txt))
+            const {transcript,timing}=await relayGeneration(up.body,relayStarted,chunk=>{
+              try { client?.enqueue(chunk); } catch { client=null; } // A closed downstream must not interrupt recovery.
+            });
+            try { client?.close(); } catch {}
+            client=null;
+            await env.PANDORA_KV.put('gen:' + gid, transcript, { expirationTtl: 900, metadata:timing });
+            if (registered && await registered && successfulScene(transcript))
               await generationSignal(env, gid, { type: 'complete' });
-          } catch {}
+          } catch (error) { client?.error(error); }
         })());
         return new Response(toClient, { status: 200, headers: {
           ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform',
@@ -141,6 +186,14 @@ export default {
         } });
       }
       if (req.method === 'GET') {
+        if (url.searchParams.get('timing')==='1') {
+          const {value,metadata}=await env.PANDORA_KV.getWithMetadata('gen:'+gid,'stream');
+          if (value) await value.cancel();
+          const headers={...CORS,'Cache-Control':'no-store'};
+          if (!Number.isFinite(metadata?.endMs)) return new Response(null,{status:404,headers});
+          const ms=v=>Number.isFinite(v) ? v : null;
+          return Response.json({firstByteMs:ms(metadata.firstByteMs),firstTextMs:ms(metadata.firstTextMs),endMs:metadata.endMs},{headers});
+        }
         const v = await env.PANDORA_KV.get('gen:' + gid);
         if (v === null) return new Response('not ready', { status: 404, headers: CORS });
         return new Response(v, { status: 200, headers: { ...CORS, 'Content-Type': 'text/plain; charset=utf-8' } });
