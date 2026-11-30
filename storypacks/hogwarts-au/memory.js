@@ -36,6 +36,10 @@
   const correction = /정정|바로잡|취소|번복|고쳐|수정|아니라|바꿨|바뀌었|바꾸기로/;
   const header = '[과거 기록 · 최신 정정 우선. 직접 한 말은 표시된 상대만 들었다. 서술·연대기·본인 기록은 다른 인물의 지식 근거가 아니다.]';
   const vocative = /^([\p{L}][\p{L} ]{0,35}?)[,，]\s*/u;
+  function namesSpeaker(name, who) {
+    return [who,who.split(/\s+/)[0]].some(part =>
+      part && (name===part || name===part+'아' || name===part+'야'));
+  }
 
   function addressedListener(raw, lines, actors, queryName, soloCast) {
     const address = vocative.exec(raw);
@@ -47,17 +51,15 @@
     if (!sentence || /[\r\n.,，!！。?？…;；:“”"‘’'「」()（）[\]{}<>*]/u.test(sentence) ||
         /속으로|마음속|속마음|혼자(?:서|만)?\s*(?:생각|떠올|중얼)|혼잣말|되뇌|상상|말하지\s*(?:않|못)|말\s*대신|말하려|말할\s*뻔|(?:라|다|냐|자)고\s*(?:했|하|말|읽|적|썼|쓴|쓰|생각)|(?:척|시늉)(?:을|\s*하)/u.test(sentence) ||
         !/(?:야|요|습니다|입니다|어|아|해|지|게|자|래|거든|네|걸)$/u.test(sentence)) return null;
-    const named = (name,who) => [who,who.split(/\s+/)[0]].some(part =>
-      part && (name===part || name===part+'아' || name===part+'야'));
     const matching = new Map();
     for (const line of lines) {
       if (!text(line?.char_id) || !text(line.speaker) || !text(line.text).trim() ||
-          !named(address[1],line.speaker)) continue;
+          !namesSpeaker(address[1],line.speaker)) continue;
       matching.set(line.char_id,line.speaker);
     }
     if (matching.size!==1) return null;
     const [[id,who]] = matching;
-    if (!(actors.has(id)||actors.has(who)) || (queryName ? !named(queryName,who) : !soloCast)) return null;
+    if (!(actors.has(id)||actors.has(who)) || (queryName ? !namesSpeaker(queryName,who) : !soloCast)) return null;
     return {id,who,quote};
   }
   function searchTerms(input) {
@@ -87,12 +89,15 @@
   function select(records, query = {}, maxChars = 2200) {
     const limit = Math.floor(Number(maxChars));
     if (!Number.isFinite(limit) || limit<header.length+25 || !Array.isArray(records)) return '';
-    const input = text(query.input), actors = new Set(castNames(query.cast));
-    const queryName = vocative.exec(input.trim())?.[1];
+    const input = text(query.input).trim(), actors = new Set(castNames(query.cast));
+    const address = vocative.exec(input), queryName = address?.[1];
+    const addressed = queryName && ([...actors].some(name=>namesSpeaker(queryName,name)) ||
+      records.some(record => Array.isArray(record?.lines) && record.lines.some(line =>
+        text(line?.speaker) && namesSpeaker(queryName,line.speaker))));
     const privateRecall = !actors.size || query.perspective === 'player' || query.perspective === 'narrator';
-    const {words,grams} = searchTerms(input), allowRecent = recall.test(input);
+    const {words,grams} = searchTerms(addressed ? input.slice(address[0].length) : input), allowRecent = recall.test(input);
     if (!words.size && !allowRecent) return '';
-    const candidates = [], seen = new Set(), revisions = new Map();
+    const candidates = [], seen = new Set(), revisions = new Map(), frequencies = new Map();
     let rank = 0;
     for (const record of records) {
       if (!record) continue;
@@ -101,31 +106,37 @@
       const sameRoom = !!query.room && query.room === record.room;
       function consider(raw, label, owner, scoped) {
         if (!text(raw).trim()) return;
+        // A repeated actor name or a keyword in one sentence does not make every sentence in a long paragraph evidence.
+        const passages = raw.length>320 ? raw.split(/(?<=[.!?。…])\s+/u) : [raw];
+        for (const passage of passages) if (passage.trim()) rankPassage(passage,label,owner,scoped);
+      }
+      function rankPassage(raw, label, owner, scoped) {
         const content = normalized(raw), key = owner+'\n'+content;
         if (seen.has(key)) return;
         seen.add(key);
-        let score = 0, offset = 0, strongest = 0;
-        const matches = [];
+        let offset = 0, strongest = 0;
+        const matches = [], partials = [], hits = [];
         for (const [term, weight] of words) {
           const pos = content.indexOf(term);
           if (pos < 0) continue;
-          score += weight;
+          hits.push(term);
           if (weight > strongest) { strongest = weight; offset = pos; }
           if (term.length>1) matches.push(term);
         }
         for (const gram of grams) {
           const pos = content.indexOf(gram);
-          if (pos >= 0) { score += 2; if (!strongest) {offset=pos;strongest=2;} }
+          if (pos >= 0) { partials.push(gram); if (!strongest) {offset=pos;strongest=2;} }
         }
-        if (!score && !(allowRecent && !words.size && scoped)) return;
+        if (!hits.length && !partials.length && !(allowRecent && !words.size && scoped)) return;
+        for (const key of [...hits,...partials]) frequencies.set(key,(frequencies.get(key)||0)+1);
         const newer = revisions.get(owner);
         if (matches.length && newer && matches.some(term => newer.has(term))) return;
         const amended = matches.length && correction.test(content);
         if (amended) {
           if (!newer) revisions.set(owner,new Set(matches)); else for (const term of matches) newer.add(term);
-          score += 14;
         }
-        candidates.push({score:score+(scoped?2:0)+(sameRoom?1:0),amended:!!amended,recency,raw,label,offset,turn:record.turn});
+        candidates.push({hits,partials,specific:!!matches.length || partials.length>=2,scoped,sameRoom,
+          amended:!!amended,recency,raw,label,offset,turn:record.turn});
       }
       const lines = Array.isArray(record.lines) ? record.lines : [];
       for (const line of lines) {
@@ -144,15 +155,30 @@
       if (said) consider(said.quote,'플레이어가 '+said.who+'에게 직접 한 말','플레이어→'+said.id,true);
       else if (privateRecall) consider(record.input,'플레이어 입력 (본인 기록)','플레이어',true);
     }
-    candidates.sort((a,b)=>Number(b.amended)-Number(a.amended) || b.score-a.score || a.recency-b.recency);
+    if (!candidates.length) return '';
+    const idf = new Map();
+    for (const [key,frequency] of frequencies) idf.set(key,Math.log(1+(seen.size-frequency+0.5)/(frequency+0.5)));
+    for (const item of candidates) {
+      const exact = item.hits.reduce((n,key)=>n+words.get(key)*idf.get(key),0);
+      const partial = item.partials.reduce((n,key)=>n+idf.get(key),0);
+      // Overlapping n-grams help inflected/compound words; an exact term must not be counted again for every character pair.
+      const lexical = exact + (exact ? Math.min(partial,exact*0.25) : partial);
+      item.score = (lexical || 0.1)*(item.scoped?1.15:1)*(item.sameRoom?1.03:1)*(item.amended?1.15:1);
+    }
+    const hasSpecific = candidates.some(item=>item.specific);
+    const ranked = hasSpecific ? candidates.filter(item=>item.specific) : candidates;
+    ranked.sort((a,b)=>b.score-a.score || a.recency-b.recency);
+    const strongest = ranked[0].score;
     let result = header;
     const rendered = new Set();
-    for (const item of candidates) {
+    for (const item of ranked) {
+      if (item.score<strongest*0.4) break;
+      if (!hasSpecific && rendered.size>=2) break;
       const label = '\n'+item.turn+'턴 '+item.label+(item.amended?' (정정)':'')+' · ';
       const remaining = limit-result.length-label.length;
       if (remaining < 16) continue;
       const passage = excerpt(item.raw,item.offset,Math.min(420,remaining));
-      const key = item.label+'\n'+normalized(passage);
+      const key = item.label+'\n'+normalized(passage).replace(/[.!！。…]+$/u,'');
       if (rendered.has(key)) continue;
       rendered.add(key);
       result += label+passage;

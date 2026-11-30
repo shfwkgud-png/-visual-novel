@@ -119,3 +119,25 @@ test('ambiguous, private, mixed and quoted directions never become an NPC hearin
     {dialogue:[line('응.','harry1','해리 김'),line('응.','harry2','해리 박')]},['harry1','harry2'],'library');
   assert(!select([twins],{input:'해리, 내 고양이 이름은?',cast:['harry1']}).includes('루루'));
 });
+
+test('a vocative and repeated book scenery cannot crowd out a rare attributed clue in long scenes',()=>{
+  const clue='목요일 오후 여기서 은빛 책갈피를 끼운 『달무리 식물도감』을 같이 보자.';
+  const archive=[];
+  for(let turn=1;turn<=30;turn++){
+    const narration=Array.from({length:10},(_,n)=>
+      '헤르미온느는 책을 서가에 두고 '+turn+'번째 묶음에서 '+(n+1)+'번째 색인 카드를 꺼냈다.').join(' ');
+    const dialogue=Array.from({length:4},(_,n)=>line('책을 읽고 '+(turn+n)+'번째 표본을 확인한 다음 관찰 결과를 적어 보자. '.repeat(2)));
+    if(turn===2)dialogue.unshift(line(clue));
+    archive.unshift(append(archive[0]?.id,turn,'관찰 결과를 적어 둔다.',{narration,dialogue},['hermione'],'library'));
+  }
+  const older=archive.slice(3); // the three most recent scenes are already sent verbatim
+  const withName=select(older,bookQuery), without=select(older,{...bookQuery,input:bookQuery.input.split(', ')[1]});
+  assert.equal(withName,without);
+  assert.match(withName.split('\n')[1],/2턴 헤르미온느 그레인저 발화/);
+  assert(withName.includes(clue));
+  assert(!withName.includes('색인 카드'));
+  assert(withName.length<250,'do not spend the remaining budget on weaker matches');
+  const dups=['복숭아 차를 좋아해.','복숭아 차를 좋아해!'].map((t,i)=>
+    append(null,i+1,'',{dialogue:[line(t)]},['hermione'],'library'));
+  assert.equal(select(dups.reverse(),{input:'어떤 복숭아 차를 좋아해?',cast:['hermione']}).split('복숭아 차를 좋아해').length,2);
+});
