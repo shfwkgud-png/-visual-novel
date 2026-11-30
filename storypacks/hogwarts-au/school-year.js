@@ -19,11 +19,12 @@
   const startDate=year=>(1990+year)+'-09-01';
   const pointAmounts={오:5,'십':10,열:10,'십오':15,열다섯:15,'이십':20,스무:20};
   const pause='(?:…+|\\.{2,})';
-  const verbs='드립니다|드리죠|드리겠습니다|드릴게요|줍니다|준다|주겠습니다|주겠다|주지|주마|부여|수여|추가|가산|깎|차감|감점';
+  const verbs='드립니다|드리죠|드리겠습니다|드릴게요|줍니다|준다|주겠습니다|주겠다|주지|주마|깎(?:는다|습니다|겠습니다|겠다|지)|(?:부여|수여|추가|가산|차감|감점)(?:합니다|한다|하겠습니다|하겠다|하죠|이다)?';
+  const confirmed='(?=$|[\\s.,!…。！])(?!\\s*(?:않|못|말|아니|하지))';
   const target='('+houses.join('|')+')(?:에겐|에게|에서|에)\\s*(\\d{1,2}|오|십오|열다섯|십|열|이십|스무)\\s*점';
-  const grant=new RegExp(target+'(?:을|이)?\\s*(?:'+pause+'\\s*)?('+verbs+')','g');
+  const grant=new RegExp(target+'(?:을|이)?\\s*(?:'+pause+'\\s*)?('+verbs+')'+confirmed,'g');
   const fragment=new RegExp(target+'(?:을|이)?\\s*'+pause+'\\s*$');
-  const answer=new RegExp('^\\s*(?:'+verbs+')[가-힣]*');
+  const answer=new RegExp('^\\s*(?:'+verbs+')'+confirmed);
   const uncertain=/[?？]|(?:줄|깎을|할)\s*(?:수|까)|만약|라면|예를 들어|점이라고|됐다고/;
   const prompt='기숙사 가감점은 교수의 확정된 대사에서만 기록한다. 정당한 사건이 있을 때 먼저 학생 이름과 이유를 말한 뒤 같은 대사에서 “그리핀도르에 5점을 준다” 또는 “슬리데린에서 5점을 깎겠다”처럼 말한다. 가능한 배점은 5·10·15·20점이며 같은 공로를 반복 포상하지 않는다. 기숙사 점수 자체를 상태 JSON에 써서 변경하지 않는다.';
   function record(hp,date,dialogue,turn,playerName,characters={}){
@@ -47,7 +48,7 @@
         const delta=/깎|차감|감점/.test(verb)?-number:number;
         const text=spoken.trim().slice(0,200);
         const key=line.char_id+'|'+house+'|'+delta+'|'+text.replace(/\s/g,'');
-        if(ledger.some(row=>row.date===date&&row.key===key)||added.some(row=>row.house===house))continue;
+        if(ledger.some(row=>row.date===date&&row.key===key)||added.some(row=>row.key===key))continue;
         const player=house===hp.house&&!!playerName&&line.text.includes(playerName);
         added.push({key,date,turn,house,delta,player,actor:characters[line.char_id]?.name||'담당 교수',reason:text});
       }

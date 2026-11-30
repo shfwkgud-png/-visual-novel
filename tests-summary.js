@@ -44,6 +44,20 @@ test('turns appended while memory is being generated remain unsummarized', async
   h.sb.gameHistory.push(...history(4, 'new')); h.reply(); await work;
   assert.equal(h.sb.summaryIndex, 24); assert.equal(h.sb.gameHistory.length - h.sb.summaryIndex, 20);
 });
+test('a stalled long save catches up in contiguous batches without dropping an oversized first entry', async () => {
+  const entries = history(100);
+  entries[0] = { role: 'user', content: '첫 기억'.repeat(8000) };
+  const h = harness({ gameHistory: entries, summaryIndex: 0, storySummary: '' });
+  const first = h.sb.summarizeIfNeeded();
+  assert(h.requests[0].messages[0].content.includes(entries[0].content));
+  assert(h.requests[0].messages[0].content.includes('turn1'),'the reply to an oversized input must stay attached');
+  h.reply(0); await first;
+  assert.equal(h.sb.summaryIndex, 2);
+  const second = h.sb.summarizeIfNeeded();
+  h.reply(1); await second;
+  assert.equal(h.sb.summaryIndex, 26);
+  assert.equal(h.sb.gameHistory.length, 100);
+});
 test('trimming already summarized prefixes preserves the exact captured endpoint', async () => {
   const h = harness({ gameHistory: history(64), summaryIndex: 30 });
   const targetEnd = h.sb.gameHistory[47], work = h.sb.summarizeIfNeeded();

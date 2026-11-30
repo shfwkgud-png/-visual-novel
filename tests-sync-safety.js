@@ -102,6 +102,11 @@ function harness(options = {}) {
     alert: text => statuses.push(text), showStatToast: text => statuses.push(text),
     bulkGet: key => bulk.get(key) || null,
     bulkSetSilent: (key, value) => { bulk.set(key, String(value)); return true; },
+    storeManualSlot: async (key, value) => { bulk.set(key, value); return true; }, hideEventCG() {},
+    deleteBulkVersion: async (key, expected, authorized) => {
+      if (!authorized() || bulk.get(key)!==expected) return false;
+      return bulk.delete(key);
+    },
     bulkDel: key => bulk.delete(key), bulkKeys: re => [...bulk.keys()].filter(key => re.test(key)),
     lsSet: (key, value) => { storage.set(key, String(value)); return true; }, lsFull() {},
     STORY: { id: 'nakin', title: 'Fixture Library' },

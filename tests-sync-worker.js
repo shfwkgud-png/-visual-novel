@@ -384,6 +384,16 @@ function authFixture(user, secret) {
   const expiry = Date.now() + 60_000;
   return Buffer.from(user).toString('base64') + '.' + expiry + '.' + createHmac('sha256', secret).update(user + '|' + expiry).digest('hex');
 }
+test('protected image reads stay private for header and legacy clients, public assets keep caching', async () => {
+  const h=harness(), token=authFixture('fixture-player',h.env.AUTH_SECRET);
+  h.env.R2_IMG={get:async()=>({body:'x',size:1,httpEtag:'"fixture"'})};
+  const image=(key,headers={},query='')=>worker.fetch(new Request('https://fixture.invalid/img?name='+key+query,{headers}),h.env,{});
+  for (const res of [await image('nsfw_fixture',{'X-Auth':token}),await image('nsfw_fixture',{},'&t='+encodeURIComponent(token))]) {
+    assert.equal(res.status,200); assert.match(res.headers.get('Cache-Control'),/private, no-store/);
+  }
+  assert.equal((await image('nsfw_fixture')).status,401);
+  assert.match((await image('bgm_fixture')).headers.get('Cache-Control'),/public/); h.close();
+});
 test('missing authentication secret rejects forged dev tokens and all account-creation/login paths', async () => {
   const h = harness(); delete h.env.AUTH_SECRET;
   const token = authFixture('fixture-player', 'dev');

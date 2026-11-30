@@ -661,10 +661,10 @@
     return null;
   }
   function parseFreeCast(text){
-    const s=String(text||'').trim();
-    if(!s||/\?$|어떻게|무엇|뭐야|뜻|배우|설명|알려|궁금/.test(s))return null;
-    if(!/시전|주문을|마법을|날린다|쏜다|외친다|사용한다|지팡이로|마법약을 제조/.test(s))return null;
-    const sp=findIncantation(s);return sp?{kind:'free_cast',id:sp.id}:null;
+    const s=PROFILE?.actionNarration(text);
+    if(!s || !/(?:(?:시전|사용|주문을\s*시도)(?:을|를)?\s*(?:한다|합니다|해\s*본다|하고)|날린다|쏜다|외친다|주문을\s*(?:건다|외운다))(?=$|[\s.!…])|(?:시전|사용)[.!…]*$/.test(s))return null;
+    const sp=findIncantation(s)||findIncantation(String(text).match(/["“‘]([^"”’]+)["”’]\s*(?:라고|하고)?\s*외친다/)?.[1]);
+    return sp?{kind:'free_cast',id:sp.id}:null;
   }
   function context(s,ctx){
     need(s);ctx=ctx||{};const year=schoolYear(ctx.date||s.lastDate);

@@ -120,17 +120,37 @@ test('50 completed turns repeatedly summarize and trim without losing covered or
 
 test('50-turn summary outage retains every unsummarized original, then recovers into the bounded save', async () => {
   const h = newSession(); h.fail(true);
-  await play(h, 1, 50, { padding: '아직 요약하지 않은 근거. '.repeat(160) });
+  const padding = '아직 요약하지 않은 근거. '.repeat(160);
+  await play(h, 1, 50, { padding });
   assert.equal(h.sb.summaryIndex, 0); assert.equal(h.sb.histDropped, 0);
   assert.equal(h.sb.gameHistory.length, 100);
   assert.equal(h.sb.recentWindowCount(), 100, 'failed summaries were silently replaced by a size cap');
   assertAllEntriesReachContext(h, 50);
   const restored = newSession(h.saved());
   assertAllEntriesReachContext(restored, 50);
+  const recovery = restored.sb.summarizeIfNeeded();
   await restored.sb.summarizeIfNeeded();
-  assert.equal(restored.sb.gameHistory.length, 60);
-  assert.equal(restored.sb.histDropped, 40);
+  await recovery;
+  assert.equal(restored.calls.length, 1, 'one successful recovery must not recursively drain the whole backlog');
+  assert(restored.sb.gameHistory.length < 100 && restored.sb.gameHistory.length > 60);
   assertAllEntriesReachContext(restored, 50);
+  let turn = 50;
+  while (restored.sb.gameHistory.length > 60 && turn < 58) {
+    const priorSize = restored.sb.gameHistory.length, priorCalls = restored.calls.length;
+    turn++;
+    await play(restored, turn, turn, { padding });
+    assert.equal(restored.calls.length, priorCalls + 1, 'each resumed turn makes only one summary request');
+    assert(restored.sb.gameHistory.length < priorSize, 'summary coverage must outpace new entries while recovering');
+    assertAllEntriesReachContext(newSession(restored.saved()), turn);
+  }
+  assert.equal(restored.sb.gameHistory.length, 60, 'ordinary play must converge to the storage limit');
+  assert.equal(restored.sb.histDropped, turn * 2 - 60);
+  const covered = restored.calls.flatMap(call => {
+    const fresh = call.input.split('새로운 내용:\n')[1], ids = [...fresh.matchAll(/\[E(\d+)\]/g)].map(m => Number(m[1]));
+    assert(ids.length <= 24 && ids.length % 2 === 0, 'the batch must consist of whole, bounded turns');
+    return ids;
+  });
+  assert.deepEqual(covered, Array.from({length: covered.length}, (_, i) => i+1), 'no repeated or missing recovery batches');
 });
 
 test('unfinished receipt in an imported long history remains recoverable and is never turned into settled memory', async () => {

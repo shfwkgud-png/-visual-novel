@@ -89,10 +89,15 @@
       return '선행 주문을 먼저 배우거나 그 원리를 이해해야 한다.';
     return null;
   }
+  function actionNarration(input){
+    const text=String(input||'').replace(/“[^”]*”|‘[^’]*’|"[^"]*"|'[^']*'/g,' ')
+      .replace(/[^.!?。\n]*(?:시전하|사용하|쓰|읽|찾|열람하|연구하|연습하|독학하|접근하)지(?:는|도)?\s*(?:않고|말고|않지만)/g,' ').trim();
+    if(/^▶|[?？]|어떻게|무엇|뭐야|설명|궁금|(?:^|\s)(?:안|못)\s*(?:시전|사용|연습|연구|독학|읽|찾|열람|접근|외|쏘|쏜)/.test(text))return '';
+    return text;
+  }
   function parseFreeStudy(input,findSpell){
-    const s=String(input||'').trim();
-    if(!s||/^▶/.test(s)||/\?|어떻게|방법|뜻|설명|알려|궁금/.test(s)||
-       !/(독학|연구|연습|익히|배우|훈련|책을\s*읽|시전법을\s*파악|관찰해\s*익히)/.test(s))return null;
+    const s=actionNarration(input);
+    if(!/(?:(?:독학|연구|연습|훈련|시전법을\s*파악)(?:을|를)?\s*(?:한다|합니다|해\s*본다)|익힌다|배운다|책을\s*읽는다)(?=$|[\s.!…])/.test(s))return null;
     const sp=findSpell(s);
     return sp?{kind:'free_study',id:sp.id,
       studyMethod:/(관찰|시범|지켜보|따라\s*해)/.test(s)?'observation':'book'}:null;
@@ -144,6 +149,6 @@
       '. NPC는 직접 본 사실·전해 들은 소식만 안다. 목격되지 않은 금기 행동을 마법부에 자동 통지하지 않는다.'+
       '\n- 원작 사건은 기본대로 발생하되, 플레이어가 실제로 인과를 바꾸면 강제로 복구하지 않는다.';
   }
-  return Object.freeze({infer,ensure,configure,parseSetup,researchGate,parseFreeStudy,
+  return Object.freeze({infer,ensure,configure,parseSetup,researchGate,actionNarration,parseFreeStudy,
     recordObserved,talentBonus,studyMultiplier,registerWitnesses,context});
 });

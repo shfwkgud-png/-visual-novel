@@ -17,9 +17,10 @@ before(async () => {
 });
 after(() => { global.fetch=savedFetch; Date.now=realNow; });
 
-function harness(transcript=complete) {
+function harness(transcript=complete, pushStatuses=[]) {
   const map = new Map(), pushes=[], parked=[], names=[], waits=[];
-  let chain=Promise.resolve(), alarm, failStore=false, endStream;
+  let chain=Promise.resolve(), alarm, failStore=false, upstreamStream, upstreamHeaders;
+  const write = text => upstreamStream.enqueue(new TextEncoder().encode(text));
   const ctx = {
     blockConcurrencyWhile(fn) { const next=chain.then(fn); chain=next.catch(()=>{}); return next; },
     storage:{
@@ -36,9 +37,10 @@ function harness(transcript=complete) {
   env.PANDORA_SYNC_STORE={idFromName:n=>{names.push(n);return n;},get:()=>obj};
   global.fetch=async (url,init)=>{
     if (String(url)==='https://openrouter.ai/api/v1/chat/completions') {
-      return new Response(new ReadableStream({start(c){endStream=()=>{c.enqueue(new TextEncoder().encode(transcript));c.close();};}}));
+      upstreamHeaders = new Headers(init.headers);
+      return new Response(new ReadableStream({start(controller){upstreamStream=controller;}}));
     }
-    assert.equal(String(url),endpoint); pushes.push(init); return new Response(null,{status:201});
+    assert.equal(String(url),endpoint); pushes.push(init); return new Response(null,{status:pushStatuses.shift() || 201});
   };
   const call=(path,init)=>worker.fetch(new Request('https://fixture.invalid'+path,init),env,{waitUntil:p=>waits.push(p)});
   return {
@@ -48,13 +50,33 @@ function harness(transcript=complete) {
         'X-Push-Mode':'visibility-v1','X-Push-Hidden':'0','X-Push-Sub':btoa(JSON.stringify({endpoint:dest})),...extra},body:'{}'});
       assert.equal(response.status,200); return response;
     },
-    async finish() { endStream(); await Promise.all(waits); },
+    write, upstreamHeaders:()=>upstreamHeaders,
+    async finish() { write(transcript); upstreamStream.close(); await Promise.all(waits); },
     visible:(v,id=gid)=>call('/gen/visibility?id='+id,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},
       body:typeof v==='string'?v:JSON.stringify(v)}),
     call,
   };
 }
 
+test('relay delivers the first SSE event before upstream close and parks the complete transcript afterward',{timeout:3000},async()=>{
+  const first='data: '+JSON.stringify(event('첫 조각',null))+'\r\n\r\n';
+  const tail=sse([event('마지막 조각','stop')]);
+  const h=harness(tail), response=await h.start();
+  assert.equal(h.upstreamHeaders().get('Accept'),'text/event-stream');
+  assert.equal(response.headers.get('Cache-Control'),'no-store, no-transform');
+  assert.match(response.headers.get('Server-Timing'),/^pandora_upstream_headers;dur=\d+$/);
+  assert(response.headers.get('Access-Control-Expose-Headers').split(',').includes('Server-Timing'));
+  const reader=response.body.getReader();
+  h.write(first);
+  const chunk=await reader.read();
+  assert.equal(chunk.done,false);
+  assert.equal(new TextDecoder().decode(chunk.value),first);
+  assert.equal(h.parked.length,0);
+  await h.finish();
+  assert.equal(new TextDecoder().decode((await reader.read()).value),tail);
+  assert.equal((await reader.read()).done,true);
+  assert.deepEqual(h.parked,[{k:'gen:'+gid,v:first+tail}]);
+});
 test('visible throughout, or foreground return before completion, produces no push',async()=>{
   for (const transitions of [[],[{seq:2,hidden:false},{seq:1,hidden:true}]]) {
     const h=harness(); await h.start();
@@ -75,6 +97,20 @@ test('late hidden can claim completed response, but disabled is terminal',async(
     await Promise.all([h.visible({seq:1,hidden:true}),h.visible({seq:2,hidden:true})]);
     assert.equal(h.pushes.length,disabled?0:1);
   }
+});
+test('transient push errors retry while hidden; returning to the foreground suppresses retries',async()=>{
+  let now=realNow(); Date.now=()=>now;
+  try {
+    for (const hidden of [true,false]) {
+      const h=harness(complete,[503,201]); await h.start({'X-Push-Hidden':'1'}); await h.finish();
+      assert.equal(h.pushes.length,1); assert.equal(h.alarm(),now+5000);
+      if(!hidden) await h.visible({seq:1,hidden:false});
+      now+=5001; await h.obj.alarm(); await h.obj.alarm();
+      assert.equal(h.pushes.length,hidden?2:1);
+    }
+    const gone=harness(complete,[410]); await gone.start({'X-Push-Hidden':'1'}); await gone.finish();
+    await gone.obj.alarm(); assert.equal(gone.pushes.length,1);
+  } finally { Date.now=realNow; }
 });
 test('a hidden start can notify, legacy clients and unsupported push targets never can',async()=>{
   for (const [headers,dest,count] of [

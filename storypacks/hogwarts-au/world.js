@@ -339,7 +339,7 @@
     if(world.seenAt?.period!==period)world.seenAt={period,rooms:{}};
     for(const id of actors)world.seenAt.rooms[id]=bg;
     const known=(world.appointments||[]).filter(p=>world.active?.id===p.id||world.pending?.id===p.id||
-      p.date>hp.date||(p.date===hp.date&&p.slot>=hp.slot));
+      p.date>hp.date||(p.date===hp.date&&(p.anyTime||p.slot>=hp.slot)));
     for(const line of lines){
       const actor=line.char_id;
       if(!Object.hasOwn(cards,actor)||typeof userText!=='string'||userText.startsWith('['))continue;
@@ -646,7 +646,7 @@
       if(actor)next=schoolEncounter('school_'+when+'_'+room+'_'+actor+'_'+next.id);
     }else if(!house&&!oneChapter&&!majorOnly&&next&&dayGap(date,next.date)>65)next=routine(dayISO(date,45),st);
     const meeting=(st.appointments||[]).filter(p=>!st.calendarPassed?.includes(p.id)&&!st.finished[p.id]&&p.id!==st.active?.id&&p.id!==st.pending?.id&&
-      (p.date>date||(p.date===date&&p.slot>=(currentSlot??0))))
+      (p.date>date||(p.date===date&&(p.anyTime||p.slot>=(currentSlot??0)))))
       .sort((a,b)=>a.date.localeCompare(b.date)||a.slot-b.slot)[0];
     if(meeting&&(!next||meeting.date<next.date||(meeting.date===next.date&&meeting.slot<=next.slot)))next=meetingEvent(meeting);
     return fitSceneSlot(next,date,currentSlot);
@@ -969,7 +969,17 @@
     note+='\n\n그동안의 사건을 기억하는 이들은 각자의 삶으로 돌아간다. 호그와트의 7년은 이대로 당신만의 기록이 된다.';
     return {title,narration:note,canonStatus:known||'unverified'};
   }
+  function recoverMissedFinale(hp){
+    const st=hp?.world;
+    if(!valid(st)||st.finished.battle_of_hogwarts||st.active?.id==='battle_of_hogwarts'||st.pending?.id==='battle_of_hogwarts')return;
+    const battle=getEvent('battle_of_hogwarts',st);
+    if(hp.date<=battle.date)return;
+    // Older saves could sleep through the battle. Keep the date and attribute no participation.
+    const record={date:battle.date,choice:'skip',actions:[]};
+    st.finished[battle.id]=record;
+    if(!st.decisions.some(item=>item.id===battle.id))st.decisions.push({id:battle.id,...record});
+  }
   function titleFor(id){ const e=getEvent(id,{decisions:[]});return e&&e.title; }
-  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,
+  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
     isNext,isFinish,fastChoice,titleFor,EVENTS:EVENTS.map(x=>({...x,options:x.options.map(y=>({...y}))}))});
 });

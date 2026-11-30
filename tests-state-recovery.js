@@ -532,7 +532,7 @@ T('two completed turns then rewind and regenerate preserves the restored answer 
   const main = installMainRequest(c, async number => ({ text: JSON.stringify({
     narration: '장면 ' + number, dialogue: [], combat: false,
   }) }));
-  vm.runInContext(grabFn('captureSnap') + grabFn('restoreSnap') + grabFn('regenerate'), c.sb);
+  vm.runInContext(['captureSnap','restoreSnap','restoreOpeningPhase','regenerate'].map(grabFn).join('\n'), c.sb);
 
   c.sb.captureSnap('첫 입력');
   c.sb.gameHistory.push({ role: 'user', content: '첫 입력' });

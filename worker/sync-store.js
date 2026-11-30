@@ -1,4 +1,4 @@
-import { notifyGeneration, expireGeneration } from './gen-notify.js';
+import { notifyGeneration } from './gen-notify.js';
 
 // Atomic save storage. Each authenticated namespace owns one SQLite Durable Object.
 // PANDORA_KV remains a read-only source for old backups; it is never deleted here.
@@ -106,7 +106,7 @@ export class PandoraSyncStore {
     this.saveTablesReady = true;
   }
 
-  async alarm() { await expireGeneration(this.ctx); }
+  async alarm() { await notifyGeneration(this.ctx,this.env,{type:'alarm'}); }
 
   head(key) { return row(this.sql.exec('SELECT * FROM heads WHERE key = ?', key)); }
 

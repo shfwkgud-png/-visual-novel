@@ -1264,6 +1264,13 @@ async function hogwartsArtCheck(ctx) {
     assert.equal(profileAfterSetup.aptitude,50,'ordinary setup stays ordinary');
     assert.equal(profileAfterSetup.name,'검증자');
     await drainDialogue(page);
+    await page.evaluate(async()=>{
+      toggleSlots();await saveToSlot(3);
+      window._startPhase='playing';
+      loadFromSlot(3);
+    });
+    await page.waitForFunction(()=>window._startPhase==='hogwarts_sort');
+    await drainDialogue(page);
     await page.locator('#choiceBox .choice-btn').filter({ hasText: '슬리데린' }).click();
     await page.waitForFunction(() => gameState.hogwarts.house === '슬리데린' && !sendBtn.disabled);
     // New Hogwarts opening: the headmaster's welcome, feast, prefect escort
@@ -1898,7 +1905,7 @@ async function hogwartsSocialCheck(ctx){
     const main=net.prompts.findLast(p=>p.kind==='main').messages.map(m=>m.content).join('\n');
     assert.match(main,/주변에 먼저 와 있는 사람/);
     assert.doesNotMatch(main,/매 응답에 최소 1명의|여러 인물이 있으면 서로 주고받게 해서|매 턴 최소 하나는 주인공과 무관한 움직임/);
-    await page.evaluate(()=>{saveToSlot(1);toggleSlots();loadFromSlot(1);});
+    await page.evaluate(async()=>{await saveToSlot(1);toggleSlots();loadFromSlot(1);});
     await drainDialogue(page);
     await page.locator('#sceneBanner .hwOpen').click();
     await page.locator('#hwDiary button').filter({hasText:'파드마 파틸'}).click();
@@ -1910,7 +1917,7 @@ async function hogwartsSocialCheck(ctx){
     await drainDialogue(page);
     const meeting=net.prompts.findLast(p=>p.kind==='main').messages.map(m=>m.content).join('\n');
     assert.match(meeting,/주변에 먼저 와 있는 사람/);assert.match(meeting,/파드마 파틸/);
-    const continued=await page.evaluate(()=>{saveToSlot(1);toggleSlots();loadFromSlot(1);return gameState.hogwarts.world.active.id;});
+    const continued=await page.evaluate(async()=>{await saveToSlot(1);toggleSlots();loadFromSlot(1);return gameState.hogwarts.world.active.id;});
     assert.match(continued,/^meeting_/);
   });
 }

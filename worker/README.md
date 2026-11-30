@@ -9,6 +9,11 @@ This changes the server backup protocol. Publishing `novel.html` through GitHub
 Pages **does not deploy this Worker**. The client must keep uploads disabled until
 the deployed Worker advertises the atomic protocol.
 
+Deploy the Worker before publishing a client that loads protected illustrations
+with an authentication header. The updated Worker also serves previously
+published clients. Verify that a signed-in user can open a protected illustration
+and that its response uses `Cache-Control: private, no-store`.
+
 ## API contract
 
 All routes require the existing `X-Auth` account token or `X-Sync-Token` legacy

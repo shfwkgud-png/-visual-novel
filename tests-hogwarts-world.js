@@ -218,6 +218,26 @@ assert.deepEqual(school.record(classDay,classDay.date,[quirrell,continuation],5,
 const cut={...quirrell,text:'김형조 군. 그리핀도르에서 5점을…… 깎겠습니다.'};
 assert.equal(school.record(classDay,classDay.date,[cut],6,'김형조')[0].delta,-5);
 assert.equal(school.scoreboard(classDay).playerPoints,0);
+const noAward={char_id:'mcgonagall',text:'그리핀도르에 10점을 주지는 않겠다.'};
+assert.deepEqual(school.record(classDay,classDay.date,[noAward],7,'민수'),[]);
+const twoAwards=[actual,{char_id:'snape',text:'민수, 복도에서 뛰었으니 그리핀도르에서 5점을 깎겠다.'}];
+assert.deepEqual(school.record(classDay,classDay.date,twoAwards,7,'민수').map(x=>x.delta),[10,-5]);
+assert.deepEqual(school.record(classDay,classDay.date,twoAwards,7,'민수'),[]);
+
+const social={...clock.createState(),house:'그리핀도르',world:world.createState(),date:'1991-09-23',slot:1};
+const cards={hermione:{name:'헤르미온느'}};
+world.commitSocialTurn(social,'library',{dialogue:[{char_id:'hermione',text:'좋아, 내일 도서관에서 만나자.'}]},'내일 도서관에서 만나자.',1,cards);
+const appt=social.world.appointments[0];assert(appt.anyTime);
+clock.moveToScene(social,appt.date,2);
+world.commitSocialTurn(social,'library',{dialogue:[{char_id:'hermione',text:'안녕.'}]},'안녕.',2,cards);
+assert.equal(world.nextEvent(social.world,social.date,social.slot,null,false,social.house).id,appt.id);
+assert.equal(world.calendarDestination(social,social.date,appt.id).slot,2);
+
+const afterBattle={...social,date:'1998-06-30',world:world.createState()};
+world.recoverMissedFinale(afterBattle);world.recoverMissedFinale(afterBattle);
+assert.equal(afterBattle.world.decisions.length,1);
+assert.equal(afterBattle.world.finished.battle_of_hogwarts.choice,'skip');
+assert.equal(world.ending(afterBattle.world).title,'호그와트 이후의 삶');
 
 const route=world.calendarDestination(legacy,'1992-09-02');
 assert.equal(route.id,'year_awards_1','calendar jumps present the ceremony before crossing years');

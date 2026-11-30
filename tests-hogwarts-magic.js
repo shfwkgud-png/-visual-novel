@@ -222,6 +222,24 @@ assert(giftedLesson.ok,'prodigy can research advanced magic instead of waiting f
 assert(giftedLesson.gain>20,'prodigy gains faster than ordinary class');
 assert(P.parseFreeStudy('도서관에서 아씨오를 독학한다',M.findIncantation).id==='accio');
 assert.equal(P.parseFreeStudy('아씨오 주문을 어떻게 배워?',M.findIncantation),null);
+assert.equal(P.parseFreeStudy('아씨오를 독학하지 않고 잠든다.',M.findIncantation),null);
+for(const input of ['루모스를 시전하지 않고 지팡이를 내린다.','“루모스를 시전한다”고 책에 적었다.','루모스를 시전하면 어떻게 돼?'])
+  assert.equal(M.parseFreeCast(input),null,input);
+assert.equal(M.parseFreeCast('들키지 않게 루모스를 시전한다.').id,'lumos');
+assert.equal(M.parseFreeCast('루모스를 시전하지 않고 아씨오를 시전한다.').id,'accio');
+assert.equal(M.parseFreeCast('“루모스!”라고 외친다.').id,'lumos');
+const darkHandler=html.match(/^function handleHogwartsDarkResearch\([^\n]*\)[\s\S]*?^}/m)[0];
+const darkState=M.createState();
+const darkContext={STORY:{id:'hogwarts'},_startPhase:'playing',PandoraHogwartsProfile:P,PandoraHogwartsMagic:M,
+  gameState:{hogwarts:{magic:darkState,world:{agency:{}}}},hogwartsMagicContext:()=>({location:'호그와트 도서관'}),
+  hogwartsMagicBack:()=>[],renderFixedStep(){},autoSave(){}};
+darkContext.window=darkContext;
+require('node:vm').runInNewContext(darkHandler,darkContext);
+for(const input of ['금서를 읽지 않고 일반 서가로 돌아간다.','금서를 읽지 않고 일반 서가를 조사한다.','금서를 읽으면 안 돼?','“금서를 읽는다”고 적었다.'])
+  assert.equal(darkContext.handleHogwartsDarkResearch(input),false,input);
+assert.equal(darkState.darkAccess,false);assert.equal(darkState.infractions.length,0);
+assert.equal(darkContext.handleHogwartsDarkResearch('도서관에서 금서를 읽는다.'),true);
+assert.equal(darkState.infractions.length,1);
 assert.equal(M.lesson(gifted,'crucio',{date:'1991-09-04',location:'금서 도서관',
   selfStudy:true,studyMethod:'book',darkStudy:true}).ok,false,'dark aptitude alone cannot unlock cursed texts');
 assert.equal(M.seekDarkAccess(gifted,{date:'1991-09-04',location:'금서 도서관'}).ok,true,

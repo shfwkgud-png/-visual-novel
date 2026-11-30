@@ -39,6 +39,9 @@ jobs:
           node tests-provider.js
           node tests-settings.js
           node tests-draft.js
+          node tests-audit-editor.js
+          node tests-idol-assets.js
+          node tests-storage-admin.js
           node tests-sync-safety.js
           node tests-consistency.js
           node tests-consistency-integration.js

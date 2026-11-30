@@ -6,7 +6,7 @@
   if (root) root.PandoraHogwartsTime = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function() {
   'use strict';
-  const START = '1991-09-01', END = '1998-06-30';
+  const START = '1991-09-01', END = '1998-06-30', FINAL_BATTLE = '1998-05-02';
   const SLOTS = ['아침','오후','저녁','밤'];
   const periods = {새벽:0,아침:0,오전:0,정오:1,점심:1,오후:1,저녁:2,밤:3};
   const HOUSE_OPTIONS = [
@@ -161,9 +161,7 @@
     const period = /(새벽|아침|오전|정오|점심|오후|저녁|밤)/.exec(value.trim().slice(date[0].length));
     const slot = period ? periods[period[1]] : state.slot;
     if (target === state.date && slot <= state.slot) return slot === state.slot;
-    state.date = target;
-    state.slot = slot;
-    state.transitions = (state.transitions || 0) + 1;
+    moveToScene(state,target,slot);
     return true;
   }
   function goToNextTerm(date) {
@@ -206,9 +204,8 @@
     if (nextDate < state.date || (nextDate === state.date && nextSlot <= state.slot))
       return {advanced:false,action,reason:'non-increasing'};
     const before={date:state.date,slot:state.slot,year:studyYear(state.date)};
-    state.date=nextDate;
-    state.slot=nextSlot;
-    state.transitions=(state.transitions || 0)+1;
+    const moved=moveToScene(state,nextDate,nextSlot);
+    if(!moved.advanced)return {...moved,action};
     return {advanced:true,action,before,after:{date:state.date,slot:state.slot,
       year:studyYear(state.date)},display:display(state)};
   }
@@ -217,10 +214,13 @@
   function moveToScene(state, date, slot) {
     if (!valid(state)) throw new Error('호그와트 시간 상태가 올바르지 않습니다.');
     if (!state.house) return {advanced:false,reason:'sorting-pending'};
-    const d=String(date||''), targetSlot=Number(slot);
+    let d=String(date||''), targetSlot=Number(slot);
     if (!parseISO(d) || d<state.date || d>END ||
         !Number.isInteger(targetSlot) || targetSlot<0 || targetSlot>=SLOTS.length)
       return {advanced:false,reason:'invalid-event-time'};
+    if(state.world && !state.world.finished?.battle_of_hogwarts && state.date<=FINAL_BATTLE && d>FINAL_BATTLE){
+      d=FINAL_BATTLE; targetSlot=3;
+    }
     if(d===state.date && targetSlot<state.slot) return {advanced:false,reason:'clock-rewind'};
     if(d===state.date && targetSlot===state.slot) return {advanced:false,reason:'same-scene-time'};
     const old={date:state.date,slot:state.slot};
@@ -269,9 +269,10 @@
       +'- 적용할 원작 시기: 제'+yr+'권 '+books[yr-1]+' (이 학년도 바깥의 사건을 현재 진행형으로 만들지 마라).\n'
       +'- 시간은 실제 대화·이동·수업·수면 등 장면에서 흐른 만큼만 자연스럽게 진행한다. 같은 수업을 마치거나 다음 교실로 이동하면 현재 날짜와 시간대를 이어간다. 당일 아침에서 오후로 넘어가면 당일 날짜와 오후를 기록한다. 실제로 밤이 지나 다음 장면이 열리면 “이튿날 아침,”처럼 서술에 새 시간대를 밝히고 time에도 같은 연월일과 시간대를 기록한다.\n'
       +'- 짧은 대화만으로 하루나 학기를 넘기지 마라. 플레이어가 수면·기다림·여행을 실행했다면 그 경과를 반영하고, 미래 약속이나 희망을 이미 일어난 일로 기록하지 마라.\n'
+      +(yr===7&&!state.world?.finished?.battle_of_hogwarts?'- 1998년 5월 2일 밤에 이르면 달력에서 최종 사건에 참여하거나 건너뛰기까지 그 이후의 날짜를 서술하지 않는다.\n':'')
       +'- 시간 건너뛰기가 선택되면 그 사이의 원작 사건을 무조건 주인공이 직접 목격한 것으로 만들지 마라. 공개 소식과 개인 지식은 구분한다.\n'
       +'- 시계가 현재 학년을 결정한다. 원작의 과거와 미래 비밀은 현재 날짜에 맞춰 숨겨라.\n';
   }
   return Object.freeze({createState,valid,display,afternoonRecovery,resumeAfternoon,clockNarration,syncNarratedPeriod,readSceneTime,studyYear,phase,advance,moveToScene,chooseHouse,
-    actionCode,possibleActions,context,HOUSE_OPTIONS:HOUSE_OPTIONS.slice(),END});
+    actionCode,possibleActions,context,HOUSE_OPTIONS:HOUSE_OPTIONS.slice(),END,FINAL_BATTLE});
 });

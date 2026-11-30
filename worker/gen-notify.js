@@ -95,18 +95,25 @@ async function sendPush(endpoint, env) {
   const header = b64u(te.encode(JSON.stringify({typ:'JWT',alg:'ES256'})));
   const claims = b64u(te.encode(JSON.stringify({aud:ep.origin,exp:Math.floor(Date.now()/1000)+43200,sub:'mailto:shfwkgud@gmail.com'})));
   const signature = await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,te.encode(header+'.'+claims));
-  await fetch(endpoint,{method:'POST', redirect:'error', signal:AbortSignal.timeout(5000), headers:{
+  return fetch(endpoint,{method:'POST', redirect:'error', signal:AbortSignal.timeout(5000), headers:{
     Authorization:'vapid t='+header+'.'+claims+'.'+b64u(signature)+', k='+env.VAPID_PUBLIC, TTL:'0', 'Content-Length':'0'
   }});
 }
 
 export async function notifyGeneration(ctx, env, signal) {
-  const endpoint = await ctx.blockConcurrencyWhile(async()=>{
+  await ctx.blockConcurrencyWhile(async()=>{
     const storage=ctx.storage, now=Date.now();
     let s=await storage.get(KEY);
-    if (s && (now>=s.expires || s.disabled || s.sent)) return;
+    if (s && now>=s.expires) {
+      if (signal.type==='alarm') await storage.delete(KEY);
+      return;
+    }
+    if (s && (s.disabled || s.sent)) {
+      if (signal.type==='alarm') await storage.setAlarm(s.expires);
+      return;
+    }
     if (!s) {
-      if (signal.type==='complete') return;
+      if (signal.type==='complete' || signal.type==='alarm') return;
       s={seq:0,hidden:false,expires:now+TTL};
       await storage.setAlarm(s.expires);
     }
@@ -117,24 +124,30 @@ export async function notifyGeneration(ctx, env, signal) {
     } else if (signal.type==='visibility') {
       if (signal.seq<=s.seq) return;
       s.seq=signal.seq; s.hidden=signal.hidden;
-      if (signal.disabled) { s.disabled=true; delete s.endpoint; }
+      if (signal.disabled) { s.disabled=true; delete s.endpoint; delete s.retryAt; }
     } else if (signal.type==='complete') {
       if (!s.endpoint) return;
       s.complete=true;
-    } else return;
-    const target=s.endpoint && s.complete && s.hidden && !s.disabled ? s.endpoint : null;
-    if (target) { s.sent=true; delete s.endpoint; }
+    } else if (signal.type!=='alarm') return;
+    if (s.endpoint && s.complete && s.hidden && !s.disabled && !(s.retryAt>now)) {
+      // Persist the alarm before contacting the push service so a failed attempt can resume.
+      s.attempts=(s.attempts || 0)+1;
+      s.retryAt=Math.min(s.expires,now+Math.min(120_000,5_000*2**(s.attempts-1)));
+      await storage.setAlarm(s.retryAt);
+      await storage.put(KEY,s);
+      const response=await sendPush(s.endpoint,env).catch(()=>null);
+      if (response?.ok || (response && response.status<500 && ![408,429].includes(response.status))) {
+        if (response.ok) s.sent=true; else s.disabled=true;
+        delete s.endpoint; delete s.retryAt;
+      } else if (response) {
+        const after=response.headers.get('Retry-After');
+        if (after) {
+          const deadline=/^\d+$/.test(after)?now+Number(after)*1000:Date.parse(after);
+          if (Number.isFinite(deadline)) s.retryAt=Math.min(s.expires,Math.max(deadline,s.retryAt));
+        }
+      }
+    }
     await storage.put(KEY,s);
-    return target;
-  });
-  if (endpoint) await sendPush(endpoint,env);
-}
-
-export async function expireGeneration(ctx) {
-  await ctx.blockConcurrencyWhile(async()=>{
-    const s=await ctx.storage.get(KEY);
-    if (!s) return;
-    if (Date.now()>=s.expires) await ctx.storage.delete(KEY);
-    else await ctx.storage.setAlarm(s.expires);
+    await storage.setAlarm(s.hidden && s.retryAt ? s.retryAt : s.expires);
   });
 }

@@ -102,19 +102,20 @@
     }
     return next;
   }
-  function prompt(characters,scenes,state,year){
-    const looks=Object.entries(characters||{}).filter(([,c])=>c?.outfits)
+  function prompt(characters,scenes,state,year,actors){
+    const inScene=id=>!actors||actors.has(id);
+    const looks=Object.entries(characters||{}).filter(([id,c])=>inScene(id)&&c?.outfits)
       .map(([id,c])=>id+'='+Object.keys(c.outfits).filter(k=>outfitOK(c,k)).join('/'));
     const storyArt=Object.entries(scenes||{}).filter(([key,e])=>e.kind==='story'&&key!=='story/sorting_hat'&&e.years.includes(year)&&url(key,scenes,characters))
       .map(([key,e])=>key+' ('+e.setting+(e.backgrounds.includes('*')?'':' / 배경 '+e.backgrounds.join(', '))+')');
-    const available=Object.entries(scenes||{}).filter(([key,e])=>url(key,scenes)&&sameFace(e,characters));
+    const available=Object.entries(scenes||{}).filter(([key,e])=>inScene(e.actor)&&url(key,scenes)&&sameFace(e,characters));
     const pictures=available.filter(([,e])=>e.kind!=='adult'&&e.kind!=='bath'&&e.kind!=='dorm')
       .map(([key,e])=>key+'('+e.kind+','+e.outfit+(e.setting?'; '+e.setting:'')+')');
     const baths=available.filter(([,e])=>e.kind==='bath').map(([key])=>key);
     const dorms=available.filter(([,e])=>e.kind==='dorm').map(([key])=>key);
     const adultIds=[...new Set(available.filter(([key,e])=>e.kind==='adult'&&/\/(deepthroat|facial)$/.test(key)).map(([,e])=>e.actor))];
     const localAdultIds=[...new Set(available.filter(([,e])=>e.kind==='adult'&&e.moment).map(([,e])=>e.actor))];
-    if(!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultIds.length&&!storyArt.length) return '';
+    if(!actors&&!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultIds.length&&!storyArt.length) return '';
     return '\n\n## 호그와트 장면 의상·유저 시점 삽화\n'
       +'현장 인물이 하는 말은 dialogue에 화자별로 쓴다. 크래브=crabbe, 고일=goyle. 플레이어가 말을 건 상대는 자기 말투로 직접 답한다. 말없이 모습을 보이는 행동은 dialogue에 {"speaker":"나레이터","char_id":null,"onstage":["인물ID"],"text":"눈앞의 행동"} 형식으로 넣는다. onstage에는 이 순간 화면에 보일 한두 인물만 적는다. 다른 장소의 일이나 대화 중 언급한 사람은 빼고, 같은 행동을 narration에 중복하지 않는다.\n'
       +'실제 현재 장면에 맞는 그림만 고른다. 의상은 dialogue 항목의 outfit에 default/yule/quidditch를 넣고, 복장이 바뀌는 응답에는 visuals.outfits에도 char_id별로 적는다. yule=무도회 예복, quidditch=참가 선수의 경기복이다. 관중을 경기복으로 갈아입히지 않는다. 없는 의상·CG 키는 만들지 않는다.\n'
@@ -129,7 +130,7 @@
       +(adultIds.length||localAdultIds.length?'성인용 CG는 이 성인 AU에서 플레이어와 해당 인물이 함께하는 실제 성인 장면에서만 쓴다. visuals.action="adult"과 visuals.cgPartner="player"를 함께 적는다. /deepthroat와 /facial은 해당 행위가 실제로 진행될 때만 고른다. 해당하지 않는 장면에서는 cg=null이다.\n':'')
       +(localAdultIds.length?'추가 컷의 정확한 순서: /hair_tie=상대가 머리를 묶는 순간(visuals.cgMoment="before_deep"), /cheek_pull=머리를 묶은 뒤, 헤어라인 전 볼을 살짝 당기고 입을 보여주는 순간(visuals.cgMoment="after_hair_tie"), /hairline=딥 진행 중 플레이어가 상대의 머리카락을 누르는 순간(visuals.cgMoment="during_deep"). /resting=방 안에서 플레이어와 둘이 함께 있는 베드 장면 직전(visuals.cgMoment="before_bed")은 별개다. 이 순간이 실제 서사에 없으면 해당 CG를 쓰지 않는다. 이 네 컷 외에는 cgMoment를 쓰지 않는다.\n':'')
       +'비행 CG는 실제 빗자루 탑승 장면에서만, 해당 인물의 quidditch 의상과 visuals.action="flying"을 함께 쓴다. 삽화의 복장과 현재 복장을 일치시킨다. 장면이 끝나면 cg=null. visuals는 표시 메타데이터이므로 NPC가 말로 설명하지 않는다.\n'
-      +'현재 착장: '+JSON.stringify(snapshot(state?.outfits,characters));
+      +'현재 착장: '+JSON.stringify(Object.fromEntries(Object.entries(snapshot(state?.outfits,characters)).filter(([id])=>inScene(id))));
   }
   return {snapshot,sprite,url,acceptCG,scene,line,prompt};
 });

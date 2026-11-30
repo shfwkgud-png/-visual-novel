@@ -122,7 +122,7 @@
     </div>
   </div>
   <div id="pageTok" style="display:none">
-    <p class="hint">스토리별 AI 토큰 사용량 (이 브라우저에서 플레이한 기록 — novel.html과 같은 도메인의 localStorage 공유). v103부터 누적 시작.</p>
+    <p class="hint">이 브라우저가 기록한 스토리별 AI 사용량입니다. 클라우드 기록을 불러오면 같은 스토리의 항목별 큰 값을 표시합니다.</p>
     <div style="margin-bottom:12px">
       <button onclick="tokInit()">새로고침</button>
       <button onclick="if(confirm('토큰 기록을 전부 초기화할까요?')){localStorage.removeItem('vn_tokens');tokInit();}" style="color:#e05555">기록 초기화</button>
@@ -276,6 +276,22 @@ function toast(t) {
   setTimeout(() => m.style.display = 'none', 2200);
 }
 function hdr() { return AUTH ? { 'X-Auth': AUTH } : { 'X-Sync-Token': TOKEN }; }
+async function readAdminKey(key, headers) {
+  const res=await fetch(API+'/sync?key='+encodeURIComponent(key),{headers,cache:'no-store'});
+  if (!res.ok && res.status!==404) throw new Error('클라우드 조회 실패 ('+res.status+')');
+  const revision=res.headers.get('ETag');
+  return {revision, text:res.ok?await res.text():null};
+}
+async function writeAdminKey(key, method, body, revision, headers) {
+  if (!revision) throw new Error('서버의 저장 버전을 확인할 수 없습니다. 다시 불러와 주세요.');
+  if (JSON.stringify(headers)!==JSON.stringify(hdr())) throw new Error('계정이 바뀌었습니다. 다시 불러와 주세요.');
+  const res=await fetch(API+'/sync?key='+encodeURIComponent(key),{
+    method,headers:{...headers,'Content-Type':'application/json','If-Match':revision},body
+  });
+  if (res.status===412 || res.status===428) throw new Error('서버 버전이 달라 변경을 중단했습니다. 다시 불러와 주세요.');
+  if (!res.ok) throw new Error('클라우드 변경 실패 ('+res.status+')');
+  return res.headers.get('ETag');
+}
 
 async function connect() {
   const u = document.getElementById('aUser').value.trim().toLowerCase();
@@ -385,62 +401,59 @@ async function tokRefresh() {
   tokInit();
 }
 
-function tokInit() {
+async function tokInit() {
   const el = document.getElementById('tokTable');
   let local = {};
   try { local = JSON.parse(localStorage.getItem('vn_tokens') || '{}'); } catch {}
   const all = tokMerge(local, _tokRemote);
   const rows = Object.entries(all);
-  if (!rows.length) {
-    el.innerHTML = '<p class="hint">아직 기록이 없습니다.<br>' +
-      '· 폰에서 플레이한 기록은 로그인 후 <b>클라우드에서 불러오기</b>를 눌러야 보입니다.<br>' +
-      '· 이 브라우저에서 플레이한 기록은 자동으로 보입니다 (v103+).</p>' +
-      '<button onclick="tokRefresh()">클라우드에서 불러오기</button>';
-    return;
-  }
   const n = v => (Number(v) || 0).toLocaleString('ko-KR');
+  const textCell = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   let totI = 0, totO = 0, totC = 0, totT = 0;
   let h = '<table style="width:100%;border-collapse:collapse;font-size:0.88rem">' +
     '<tr style="color:var(--dim);text-align:right"><th style="text-align:left;padding:8px 10px">스토리</th><th style="padding:8px 10px">총 사용</th><th style="padding:8px 10px">입력</th><th style="padding:8px 10px">출력</th><th style="padding:8px 10px">턴 수</th><th style="padding:8px 10px">턴당 예상 (입력/출력)</th><th style="padding:8px 10px">비용($)</th></tr>';
   rows.sort((a, b) => ((b[1].in||0)+(b[1].out||0)) - ((a[1].in||0)+(a[1].out||0))).forEach(([sid, r]) => {
-    const i = r.in || 0, o = r.out || 0, t = r.turns || 0, c = r.cost || 0;
+    const i = Number(r.in) || 0, o = Number(r.out) || 0, t = Number(r.turns) || 0, c = Number(r.cost) || 0;
     totI += i; totO += o; totC += c; totT += t;
-    h += `<tr style="border-top:1px solid var(--border);text-align:right"><td style="text-align:left;padding:8px 10px">${r.title || sid}</td>` +
+    h += `<tr style="border-top:1px solid var(--border);text-align:right"><td style="text-align:left;padding:8px 10px">${textCell(r.title || sid)}</td>` +
       `<td style="padding:8px 10px"><b>${n(i + o)}</b></td><td style="padding:8px 10px">${n(i)}</td><td style="padding:8px 10px">${n(o)}</td>` +
       `<td style="padding:8px 10px">${n(t)}</td><td style="padding:8px 10px">${t ? n(Math.round(i / t)) + ' / ' + n(Math.round(o / t)) : '—'}</td>` +
       `<td style="padding:8px 10px">${c ? '$' + c.toFixed(4) : '—'}</td></tr>`;
   });
   h += `<tr style="border-top:2px solid var(--border);text-align:right;color:var(--gold,#d4af37)"><td style="text-align:left;padding:8px 10px"><b>전체</b></td>` +
     `<td style="padding:8px 10px"><b>${n(totI + totO)}</b></td><td style="padding:8px 10px">${n(totI)}</td><td style="padding:8px 10px">${n(totO)}</td><td style="padding:8px 10px">${n(totT)}</td><td></td><td style="padding:8px 10px"><b>${totC ? '$' + totC.toFixed(4) : '—'}</b></td></tr></table>`;
-  h += '<div style="margin-top:10px"><button onclick="tokRefresh()">⟳ 클라우드에서 합산 새로고침</button>' +
+  if (!rows.length) h = '<p class="hint">이 브라우저에서 확인한 스토리 사용 기록이 없습니다.</p>';
+  h += '<div style="margin-top:10px"><button onclick="tokRefresh()">클라우드 기록 불러오기</button>' +
        (_tokRemote ? ' <span class="hint">클라우드 기록 반영됨</span>' : ' <span class="hint">이 브라우저 기록만 표시 중</span>') + '</div>';
-  // ── 예산·잔액·남은 턴 (실청구액 기반 — OpenRouter BYOK upstream 비용 누적) ──
-  const budget = Number(localStorage.getItem('vn_budget') || 300);
-  const left = budget - totC;
+  const savedBudget = localStorage.getItem('vn_budget');
+  const budget = savedBudget?.trim() && Number.isFinite(Number(savedBudget)) && Number(savedBudget) >= 0
+    ? Number(savedBudget) : null;
   const perTurn = totT > 0 && totC > 0 ? totC / totT : 0;
-  const leftTurns = perTurn > 0 ? Math.floor(left / perTurn) : null;
   h = `<div style="border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;gap:22px;flex-wrap:wrap;align-items:center;font-size:0.9rem">` +
-    `<span>💰 예산 $<input id="tokBudget" value="${budget}" style="width:70px;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px" onchange="localStorage.setItem('vn_budget', this.value); tokInit();"></span>` +
-    `<span id="tokServer" style="color:var(--dim)">서버 집계 조회중…</span>` +
-    `<span>이 기기 사용 <b>$${totC.toFixed(4)}</b></span>` +
-    `<span>턴당 평균 <b>${perTurn ? '$' + perTurn.toFixed(4) : '—'}</b></span>` +
-    `</div><p class="hint">서버 집계=OpenRouter가 기록한 BYOK($300 크레딧) 실소진 총액 — 전 기기 합산·캐싱 할인 반영(구글 무료크레딧 잔액은 공개 API가 없어 이걸로 연결). 키는 novel.html AI설정에 저장된 것을 사용. Gemini 직결(무료키)·NIM은 $0.</p>` + h;
+    `<label>수동 BYOK 예산 $<input id="tokBudget" type="number" min="0" step="any" value="${budget ?? ''}" style="width:70px;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:4px 8px;border-radius:6px" onchange="localStorage.setItem('vn_budget', this.value); tokInit();"></label>` +
+    `<span id="tokServer" style="color:var(--dim)">OpenRouter 키 사용량 조회 중…</span>` +
+    `<span>스토리 기록에 보고된 비용 <b>${totC ? '$' + totC.toFixed(4) : '—'}</b></span>` +
+    `<span>기록 기준 턴당 평균 <b>${perTurn ? '$' + perTurn.toFixed(4) : '—'}</b></span>` +
+    `</div><p class="hint">OpenRouter 사용액은 AI 설정에 저장한 키 한 개의 누적치입니다. BYOK는 직접 연결한 제공자 키의 추론 비용입니다. 실제 Google Cloud 크레딧 잔액과 Gemini 직결·NIM 청구 내역은 해당 제공자에서 확인하세요.</p>` + h;
   el.innerHTML = h;
-  // ── OpenRouter 서버 집계(전 기기 BYOK 실소진액) — novel.html에 저장된 키로 조회 ──
-  (async () => {
-    const sp = document.getElementById('tokServer');
-    try {
-      const cfg = JSON.parse(localStorage.getItem('vn_cfg') || '{}');
-      if (!cfg.orKey) { sp.textContent = '서버 집계: 키 없음 (novel.html AI설정에서 OpenRouter 키 저장 시 표시)'; return; }
-      const r = await fetch('https://openrouter.ai/api/v1/key', { headers: { Authorization: 'Bearer ' + cfg.orKey } });
-      const j = await r.json();
-      const used = Number(j.data && j.data.byok_usage) || 0;
-      const sLeft = budget - used;
-      const sTurns = perTurn > 0 ? Math.floor(sLeft / perTurn) : null;
-      sp.style.color = '';
-      sp.innerHTML = `총 사용(전 기기) <b>$${used.toFixed(4)}</b> · 남음 <b style="color:var(--gold,#d4af37)">$${sLeft.toFixed(2)}</b> · 예상 남은 입출력 <b style="color:var(--gold,#d4af37)">${sTurns != null ? sTurns.toLocaleString('ko-KR') + '턴' : '—'}</b>`;
-    } catch (e) { sp.textContent = '서버 집계 조회 실패(네트워크/키 확인)'; }
-  })();
+  const sp = document.getElementById('tokServer');
+  try {
+    const cfg = JSON.parse(localStorage.getItem('vn_cfg') || '{}');
+    if (!cfg.orKey) { sp.textContent = 'AI 설정에 OpenRouter 키를 저장하면 키 사용량을 조회할 수 있습니다.'; return; }
+    const r = await fetch('https://openrouter.ai/api/v1/key', { headers: { Authorization: 'Bearer ' + cfg.orKey } });
+    if (!r.ok) { sp.textContent = 'OpenRouter 키 사용량 조회 실패 (HTTP ' + r.status + ')'; return; }
+    const {data} = await r.json();
+    const amount = v => Number.isFinite(v) && v >= 0 ? '$' + v.toFixed(4) : '확인 불가';
+    const byok = data?.byok_usage;
+    let usage = 'OpenRouter 크레딧 사용액 ' + amount(data?.usage) + ' · BYOK 외부 추론 비용 ' + amount(byok);
+    if (budget !== null && Number.isFinite(byok) && byok >= 0) {
+      const left = budget - byok;
+      usage += (left < 0 ? ' · 수동 BYOK 예산 초과 추정 $' : ' · 수동 BYOK 예산 잔여 추정 $') + Math.abs(left).toFixed(2);
+      if (perTurn > 0) usage += ' · 스토리 기록의 턴당 평균 비용으로 환산하면 약 ' +
+        Math.floor(Math.max(left, 0) / perTurn).toLocaleString('ko-KR') + '턴';
+    }
+    sp.textContent = usage;
+  } catch { sp.textContent = 'OpenRouter 키 사용량 조회 실패 (연결 및 응답 확인)'; }
 }
 
 // ===== SD 프롬프트 생성기 (WAI-illustrious) =====
@@ -610,20 +623,41 @@ function applySheet(o) {
   regen();
 }
 function savedChars() { try { return JSON.parse(localStorage.getItem('vn_sd_chars') || '{}'); } catch { return {}; } }
-function saveSheet() {
+async function saveSheet() {
   const o = collectSheet();
   if (!o.name.trim()) { toast('고유 이름 토큰을 먼저 입력'); return; }
-  const all = savedChars(); all[o.name.trim()] = o;
-  localStorage.setItem('vn_sd_chars', JSON.stringify(all));
-  // 클라우드에도 백업 (다른 기기/관리자 공유)
-  fetch(API + '/sync?key=' + encodeURIComponent('sd_chars'), { method:'PUT', headers:{ ...hdr(), 'Content-Type':'application/json' }, body: JSON.stringify(all) }).catch(()=>{});
-  refreshSavedList(); toast('저장됨: ' + o.name.trim());
+  const name=o.name.trim(), all=savedChars(), previous=all[name], headers=hdr();
+  try { localStorage.setItem('vn_sd_chars', JSON.stringify({...all,[name]:o})); }
+  catch { toast('기기 저장 실패. 저장 공간을 확인해 주세요.'); return; }
+  refreshSavedList();
+  try {
+    const record=await readAdminKey('sd_chars',headers);
+    const remote=record.text===null?{}:JSON.parse(record.text);
+    if (!remote || typeof remote!=='object' || Array.isArray(remote)) throw new Error('클라우드 시트 형식을 확인해 주세요.');
+    if (JSON.stringify(savedChars()[name])!==JSON.stringify(o)) return;
+    if (Object.hasOwn(remote,name) && JSON.stringify(remote[name])!==JSON.stringify(previous) &&
+        JSON.stringify(remote[name])!==JSON.stringify(o) &&
+        !confirm(name+'의 클라우드 시트와 기기 시트가 다릅니다. 이 캐릭터의 클라우드 시트를 교체할까요?')) {
+      toast('기기에만 저장했습니다. 클라우드 시트는 유지했습니다.'); return;
+    }
+    await writeAdminKey('sd_chars','PUT',JSON.stringify({...all,...remote,[name]:o}),record.revision,headers);
+    toast('기기와 클라우드에 저장됨: '+name);
+  } catch(e) { toast('기기에만 저장했습니다. '+e.message); }
 }
 async function loadSheet() {
+  const headers=hdr(), before=localStorage.getItem('vn_sd_chars');
   try {
-    const res = await fetch(API + '/sync?key=sd_chars', { headers: hdr() });
-    if (res.ok) { const cloud = await res.json(); localStorage.setItem('vn_sd_chars', JSON.stringify(cloud)); toast('클라우드에서 불러옴'); }
-  } catch {}
+    const {text}=await readAdminKey('sd_chars',headers);
+    if (text===null) { toast('클라우드에 저장된 시트가 없습니다.'); return; }
+    const cloud=JSON.parse(text);
+    if (!cloud || typeof cloud!=='object' || Array.isArray(cloud)) throw new Error('클라우드 시트 형식을 확인해 주세요.');
+    if (JSON.stringify(headers)!==JSON.stringify(hdr()) || localStorage.getItem('vn_sd_chars')!==before) {
+      toast('작업 중 계정 또는 기기 시트가 변경됐습니다. 다시 불러와 주세요.'); return;
+    }
+    const next=JSON.stringify(cloud);
+    if(before && before!==next && !confirm('클라우드 시트로 이 기기의 캐릭터 시트 목록을 교체할까요?')) return;
+    localStorage.setItem('vn_sd_chars',next); toast('클라우드에서 불러옴');
+  } catch(e) { toast('시트를 불러오지 못했습니다. '+e.message); }
   refreshSavedList();
 }
 function refreshSavedList() {
@@ -812,12 +846,11 @@ async function uploadGen(id, i) {
   const blob = await normalizeAlphaBlob(im.b64);
   const r = await fetch(API + '/img?name=' + name, { method:'PUT', headers:{ ...hdr(), 'Content-Type':'image/png' }, body: blob });
   if (r.ok) {
-    const url = forgeBaseImgUrl(name);
-    try { await navigator.clipboard.writeText(url); } catch {}
-    toast('업로드됨 · URL 복사됨');
+    const {url}=await r.json();
+    try { await navigator.clipboard.writeText(url); toast('업로드됨 · URL 복사됨'); }
+    catch { toast('업로드됨 · 이미지 탭에서 URL을 복사할 수 있습니다.'); }
   } else toast('업로드 실패');
 }
-function forgeBaseImgUrl(name) { return API + '/img?name=' + name; }
 async function genAllExpr() {
   const cards = document.querySelectorAll('#exprOut .out-card textarea');
   for (const ta of cards) { await genImage(ta.id); }
@@ -871,8 +904,11 @@ async function loadImgs() {
 }
 async function delImg(name) {
   if (!confirm(name + ' 삭제?')) return;
-  await fetch(API + '/img?name=' + encodeURIComponent(name), { method: 'DELETE', headers: hdr() });
-  toast('삭제됨'); loadImgs();
+  try {
+    const res=await fetch(API+'/img?name='+encodeURIComponent(name),{method:'DELETE',headers:hdr()});
+    if (!res.ok) { toast('이미지 삭제 실패 ('+res.status+')'); return; }
+    toast('삭제됨'); loadImgs();
+  } catch { toast('이미지 서버에 연결하지 못했습니다. 목록을 새로고침해 주세요.'); }
 }
 function uploadNew() { document.getElementById('fileIn').click(); }
 async function doUpload(inp) {
@@ -895,22 +931,31 @@ async function loadKeys() {
     `<button class="danger" onclick="delKey('${k}')">삭제</button></div>`
   ).join('') || '<p class="hint">데이터가 없습니다</p>';
 }
-let curKey = null;
+let curKey = null, viewedRecord = null;
 async function viewKey(k) {
-  const res = await fetch(API + '/sync?key=' + encodeURIComponent(k), { headers: hdr() });
-  const txt = await res.text();
-  curKey = k;
+  curKey = k; viewedRecord=null;
+  const headers=hdr();
+  let record;
+  try { record=await readAdminKey(k,headers); }
+  catch(e) { toast(e.message); return; }
+  if(curKey!==k || JSON.stringify(headers)!==JSON.stringify(hdr())) return;
+  if(record.text===null) { toast('클라우드에 이 항목이 없습니다.'); loadKeys(); return; }
+  viewedRecord={revision:record.revision,headers};
+  const txt=record.text;
   document.getElementById('viewerKey').textContent = k;
   try { document.getElementById('viewerTa').value = JSON.stringify(JSON.parse(txt), null, 2); }
   catch { document.getElementById('viewerTa').value = txt; }
   document.getElementById('viewer').style.display = 'block';
 }
 async function saveViewer() {
-  if (!curKey) return;
+  if (!curKey || !viewedRecord) return;
   let body = document.getElementById('viewerTa').value;
   try { body = JSON.stringify(JSON.parse(body)); } catch { toast('JSON 문법 오류'); return; }
-  const res = await fetch(API + '/sync?key=' + encodeURIComponent(curKey), { method: 'PUT', headers: { ...hdr(), 'Content-Type': 'application/json' }, body });
-  toast(res.ok ? '저장됨 (기기에서 ↓복원하면 반영)' : '저장 실패');
+  const record=viewedRecord;
+  try {
+    record.revision=await writeAdminKey(curKey,'PUT',body,record.revision,record.headers);
+    toast('클라우드에 저장했습니다.');
+  } catch(e) { toast(e.message); }
 }
 function downloadViewer() {
   const a = document.createElement('a');
@@ -919,9 +964,14 @@ function downloadViewer() {
   a.click();
 }
 async function delKey(k) {
-  if (!confirm(k + ' 삭제? 복구할 수 없습니다.')) return;
-  await fetch(API + '/sync?key=' + encodeURIComponent(k), { method: 'DELETE', headers: hdr() });
-  toast('삭제됨'); loadKeys();
+  const headers=hdr();
+  try {
+    const record=curKey===k && viewedRecord ? viewedRecord : await readAdminKey(k,headers);
+    if (!confirm(k+'의 클라우드 현재 버전을 삭제할까요?')) return;
+    await writeAdminKey(k,'DELETE',undefined,record.revision,record.headers || headers);
+    if(curKey===k) { curKey=null; viewedRecord=null; document.getElementById('viewer').style.display='none'; }
+    toast('삭제됨'); loadKeys();
+  } catch(e) { toast(e.message); }
 }
 
 // ---- stats ----

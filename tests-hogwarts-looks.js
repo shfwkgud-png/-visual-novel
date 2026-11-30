@@ -172,6 +172,11 @@ for(const [key,entry] of storyArt){
   }
 }
 const firstYearArt=L.prompt(story.characters,story.eventCGs,before,1);
+const libraryArt=L.prompt(story.characters,story.eventCGs,before,1,new Set(['hermione']));
+assert(libraryArt.includes('hermione/dance'));
+assert(!libraryArt.includes('malfoy/dance'));
+assert(libraryArt.includes('story/philosophers_stone'),'a global story illustration does not need a present actor');
+assert(libraryArt.length<firstYearArt.length);
 assert(firstYearArt.includes('story/philosophers_stone'));
 assert(!firstYearArt.includes('story/basilisk'));
 assert(!firstYearArt.includes('story/elder_wand'));
@@ -183,10 +188,10 @@ const cgFn=html.match(/function cgUrlFor\(name\) \{[\s\S]*?\n\}/)?.[0];
 assert(cgFn);
 const resolved=vm.runInNewContext(cgFn+'\ncgUrlFor("hermione/facial")',{
   STORY:{id:'hogwarts',eventCGs:story.eventCGs},CHARACTERS:story.characters,
-  window:{PandoraHogwartsLooks:L},authToken:()=> 'test-token',encodeURIComponent
+  window:{PandoraHogwartsLooks:L},SYNC_URL:'https://fixture.invalid',encodeURIComponent
 });
 assert(resolved.includes('name=nsfw_hogwarts_hermione_facial'));
-assert(resolved.includes('t=test-token'));
+assert.deepEqual([...new URL(resolved).searchParams.keys()],['name']);
 const bathUrl=vm.runInNewContext(cgFn+'\ncgUrlFor("malfoy/bath_manga")',{
   STORY:{id:'hogwarts',eventCGs:story.eventCGs},CHARACTERS:story.characters,
   window:{PandoraHogwartsLooks:L}

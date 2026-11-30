@@ -12,7 +12,7 @@ function grab(name) {
   return source.slice(start, source.indexOf('\n}', start) + 2);
 }
 const helpers = ['isFreeApiMode', 'isFreeOpenRouterModel', 'safeProviderErrorText', 'providerErrorDetails', 'providerRequestError', 'llmRequestCurrent',
-  'providerDeadline', 'permanentProviderError', 'providerFailureText', 'llmRequestProfile', 'callLlmTask', 'createSseParser', 'readProviderStream', 'providerText',
+  'providerDeadline', 'permanentProviderError', 'providerFailureText', 'llmRequestProfile', 'callLlmTask', 'createSseParser', 'beginProviderAttempt', 'readProviderStream', 'providerText',
   'fetchGemini', 'fetchNim', 'parseSseTranscript', 'llmSmall'];
 const cases = [];
 const test = (name, run) => cases.push({ name, run });
@@ -57,6 +57,43 @@ test('utility output limits no longer inherit the main 16k allowance', () => {
   assert.equal(h.sb.llmRequestProfile('openrouter', 'google/gemini-3.5-flash', 2500, 'state').maxTokens, 3524);
   assert.equal(h.sb.llmRequestProfile('openrouter', 'google/gemini-3.5-flash', 300, 'choices').maxTokens, 1324);
   assert.equal(h.sb.llmRequestProfile('openrouter', 'openrouter/free', 128, 'probe').maxTokens, 128);
+});
+test('Gemini and OpenRouter distinguish headers, first transport bytes and first usable text', async () => {
+  for (const provider of ['gemini', 'openrouter']) {
+    let clock=1000;
+    const trace={clickedAt:900, attempts:0};
+    const delta=provider==='gemini' ? {candidates:[{content:{parts:[{text:'scene'}]}}]}
+      : {choices:[{delta:{content:'scene'}}]};
+    const chunks=[': keepalive\n\n',sse([delta])].map(s=>new TextEncoder().encode(s));
+    let offset=0;
+    const h=harness({PROVIDER:provider, Date:{now:()=>clock}, SYNC_URL:'https://fixture.invalid/relay',
+      crypto:{randomUUID:()=>'test-id'}, fetch:async()=>{
+        clock+=25;
+        return {ok:true,status:200,headers:new Headers({'Server-Timing':'edge;dur=2, pandora_upstream_headers;dur=14'}),body:{getReader:()=>({
+          read:async()=>{clock+=100; return offset<chunks.length?{value:chunks[offset++],done:false}:{done:true};},
+          releaseLock(){}
+        })}};
+      }});
+    const result=await h.sb.callLlmTask('sys',[],{task:'main',json:true,onChunk(){},latency:trace});
+    assert.equal(result.text,'scene');
+    assert.equal(trace.route,provider==='gemini'?'gemini-direct':'openrouter-relay');
+    assert.equal(trace.clickToRequestMs,100);
+    assert.equal(trace.requestToHeadersMs,25);
+    assert.equal(trace.relayToUpstreamHeadersMs,provider==='openrouter'?14:null);
+    assert.equal(trace.requestToFirstChunkMs,125);
+    assert.equal(trace.requestToFirstTextMs,225);
+    assert.equal(trace.chunkCount,2);
+    assert.equal(trace.bytes,chunks[0].length+chunks[1].length);
+    assert.equal(trace.maxChunkBytes,chunks[1].length);
+  }
+});
+test('an older relay without Server-Timing leaves the upstream header wait unknown', async () => {
+  const h=harness({SYNC_URL:'https://fixture.invalid/relay',crypto:{randomUUID:()=>'test-id'}});
+  const trace={clickedAt:Date.now(),attempts:1,relayToUpstreamHeadersMs:42};
+  const result=await h.sb.callLlmTask('sys',[],{task:'main',json:true,onChunk(){},latency:trace});
+  assert(result.text);
+  assert.equal(trace.route,'openrouter-relay');
+  assert.equal(trace.relayToUpstreamHeadersMs,null);
 });
 test('thinking controls match model family capabilities', () => {
   const h = harness(), p = model => h.sb.llmRequestProfile('gemini', model, 900, 'state').thinkingConfig;
@@ -375,8 +412,10 @@ test('Gemini thinking compatibility is retried once and cached per model', async
   const h = harness({ PROVIDER: 'gemini', fetch: async () => ++count === 1
     ? { ok: false, status: 400, json: async () => ({ error: { message: 'thinkingLevel not supported' } }) }
     : stream(sse([{ candidates: [{ content: { parts: [{ text: '{}' }] }, finishReason: 'STOP' }] }])) });
-  const r = await h.sb.fetchGemini('', [], 0.4, 900, true);
+  const latency = { clickedAt: Date.now(), attempts: 0 };
+  const r = await h.sb.fetchGemini('', [], 0.4, 900, true, null, { latency });
   assert.equal(r.text, '{}'); assert.equal(h.calls.length, 2);
+  assert.equal(latency.attempts, 2);
   assert(h.calls[0].body.generationConfig.thinkingConfig); assert.equal(h.calls[1].body.generationConfig.thinkingConfig, undefined);
   h.sb.GEMINI_MODEL = 'gemini-3.8-flash';
   await h.sb.fetchGemini('', [], 0.4, 900, true);

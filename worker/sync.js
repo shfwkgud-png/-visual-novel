@@ -107,13 +107,14 @@ export default {
       const gid = (url.searchParams.get('id') || '');
       if (!/^[a-zA-Z0-9-]{8,64}$/.test(gid)) return new Response('bad id', { status: 400, headers: CORS });
       if (req.method === 'POST') {
+        const relayStarted = Date.now();
         const orKey = req.headers.get('X-OR-Key') || '';
         if (!orKey) return new Response('key required', { status: 400, headers: CORS });
         const body = await req.text();
         if (body.length > 2000000) return new Response('too large', { status: 413, headers: CORS });
         const up = await fetch('https://openrouter.ai/api/v1/chat/completions', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + orKey,
+          headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream', 'Authorization': 'Bearer ' + orKey,
                      'HTTP-Referer': 'https://shfwkgud-png.github.io', 'X-Title': 'PANDORA' },
           body,
         });
@@ -121,6 +122,7 @@ export default {
           const t = await up.text();
           return new Response(t, { status: up.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
         }
+        const upstreamHeadersMs = Math.max(0, Date.now() - relayStarted);
         const [toClient, toPark] = up.body.tee();
         const start = notificationStart(req, gid);
         const registered = start && generationSignal(env, gid, start);
@@ -132,7 +134,11 @@ export default {
               await generationSignal(env, gid, { type: 'complete' });
           } catch {}
         })());
-        return new Response(toClient, { status: 200, headers: { ...CORS, 'Content-Type': 'text/event-stream' } });
+        return new Response(toClient, { status: 200, headers: {
+          ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform',
+          'Server-Timing': 'pandora_upstream_headers;dur=' + upstreamHeadersMs,
+          'Access-Control-Expose-Headers': CORS['Access-Control-Expose-Headers'] + ',Server-Timing',
+        } });
       }
       if (req.method === 'GET') {
         const v = await env.PANDORA_KV.get('gen:' + gid);
@@ -251,20 +257,22 @@ export default {
     if (url.pathname === '/img' && req.method === 'GET') {
       const name = (url.searchParams.get('name') || '').replace(/[^a-zA-Z0-9_.-]/g, '');
       if (!name) return new Response('name required', { status: 400, headers: CORS });
-      // NSFW는 로그인 토큰 필수 (?t= — <img>는 헤더를 못 보내므로 쿼리로)
-      if (name.startsWith('nsfw_')) {
-        const user = await verifyToken(url.searchParams.get('t') || '', env);
-        if (!user) return new Response('login required', { status: 401, headers: CORS });
+      const protectedImage = name.startsWith('nsfw_');
+      const imageHeaders = protectedImage ? { ...CORS, 'Cache-Control':'private, no-store', 'Vary':'X-Auth' } : CORS;
+      if (protectedImage) {
+        // Older clients used a query credential. Keep their reads private during rollout.
+        const user = await verifyToken(req.headers.get('X-Auth') || url.searchParams.get('t') || '', env);
+        if (!user) return new Response('login required', { status: 401, headers: imageHeaders });
       }
       // ★iOS Safari 미디어(오디오/비디오) 재생 필수: Range 요청 → 206 Partial Content.
       //   200 전체응답이면 iOS <audio> 재생이 불안정(무음·루프 실패). 2026-07-21.
       const hasRange = req.headers.has('Range');
       const obj = await env.R2_IMG.get(name, hasRange ? { range: req.headers } : undefined);
-      if (!obj) return new Response('not found', { status: 404, headers: CORS });
+      if (!obj) return new Response('not found', { status: 404, headers: imageHeaders });
       const h = {
-        ...CORS,
+        ...imageHeaders,
         'Content-Type': (obj.httpMetadata && obj.httpMetadata.contentType) || 'image/webp',
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': protectedImage ? 'private, no-store' : 'public, max-age=31536000, immutable',
         'Accept-Ranges': 'bytes',
         'ETag': obj.httpEtag,
       };

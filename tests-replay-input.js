@@ -91,7 +91,7 @@ function harness() {
   vm.createContext(sb);
   const names = ['turnWorkScope', 'turnWorkIsCurrent', 'resetTurnAsyncWork',
     'pendingStateExtractEntry', 'stateExtractIsCurrent', 'ensureStateExtractReady', 'fireStateExtract',
-    'restoreAndReplay', 'restoreAndReplayInner', 'resetTurnLineKeys', 'enqueueLine', 'dropLogEntry',
+    'restoreAndReplay', 'restoreAndReplayInner', 'restoreOpeningPhase', 'resetTurnLineKeys', 'enqueueLine', 'dropLogEntry',
     '_echoNorm', '_sameText', '_isNarrationEcho', 'splitNarration', 'processResponse', 'resetSprites',
     'showNextDialogue', 'sceneVisualSnapshot', 'typeText', 'scheduleAuto', 'navNext', 'enterInputMode',
     'sendMessage', 'handlePlayerInput', 'dispatchPlayerInput', 'exitToMain'];
@@ -149,6 +149,27 @@ test('restore closes inherited input and choices before replaying the saved scen
   assert.equal(h.sb.dialogueQueue.length, 2);
 });
 
+test('setup and prologue saves resume their own stage, including old slots with only a fixed scene', () => {
+  const h=harness(), sb=h.sb, save=savePayload();
+  sb.STORY.prologueSteps=[{n:'첫 장'},{n:'두 번째 장'}];
+  save.turnCount=0; save.gameState.freeMode=true;
+  function restore(reply,fields={}){
+    const payload={...save,...fields,gameHistory:[{role:'assistant',content:JSON.stringify({...scene('입학'),...reply})}]};
+    sb.restoreAndReplay(payload,false);
+    assert.equal(h.calls.errors.length,0);
+  }
+  restore({narration:'두 번째 장',choices:['▶ 계속']});
+  assert.equal(sb._startPhase,'pro');assert.equal(sb._proIdx,1);assert.equal(sb._modeChosen,false);
+  restore({narration:'당신은 이 이야기에서 누구입니까? 캐릭터를 설정해 주세요.',choices:[]});
+  assert.equal(sb._startPhase,'setup');assert.equal(sb._modeChosen,true);assert.equal(sb._freeMode,true);
+  restore({narration:'도입',choices:['▶ 계속']},{startPhase:'pro',proIdx:1,modeChosen:false});
+  assert.equal(sb._proIdx,1);
+  sb.STORY.id='hogwarts';
+  const sort=[{role:'assistant',content:JSON.stringify({choices:['🎩 분류모자에게 맡긴다']})}];
+  sb.restoreOpeningPhase({...save,startPhase:'playing'},sort);
+  assert.equal(sb._startPhase,'hogwarts_sort');
+});
+
 test('old AUTO, typewriter frame and watchdog cannot paint into a restored slot', async () => {
   const h = harness(); let staleTypeDone = 0;
   h.sb.isShowing = true;
@@ -183,6 +204,28 @@ test('premature Enter preserves the draft and cannot append old dialogue after a
   await h.advance(12000);
   assert.deepEqual(copy(h.sb.dialogueLog), afterInput);
   assert.equal(h.sb.gameHistory.length, previousHistoryLength + 1);
+});
+test('first model text times the nonempty DOM update and reports hidden tabs separately', async () => {
+  const h = harness(), sb = h.sb;
+  let notify, disconnected = false, clock = 100;
+  sb.Date = { now: () => clock };
+  sb.document.hidden = true;
+  sb.MutationObserver = class {
+    constructor(callback) { notify = callback; }
+    observe(target) { assert.equal(target, sb.dialogueText); }
+    disconnect() { disconnected = true; }
+  };
+  const trace = { clickedAt: 100, clickToFirstDisplayMs: 0 };
+  sb._nextModelTextTrace = trace;
+  sb.typeText('도서관의 불이 켜졌다.', () => {});
+  notify();
+  assert.equal(trace.clickToFirstDomTextMs, undefined);
+  clock = 180;
+  sb.dialogueText.textContent = '도';
+  notify();
+  assert.equal(trace.clickToFirstDomTextMs, 80);
+  assert.equal(trace.firstDomTextHidden, true);
+  assert(disconnected);
 });
 
 test('direct choice/input handlers cannot acquire an input during replay', async () => {
