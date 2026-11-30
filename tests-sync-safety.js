@@ -105,7 +105,7 @@ function harness(options = {}) {
     bulkDel: key => bulk.delete(key), bulkKeys: re => [...bulk.keys()].filter(key => re.test(key)),
     lsSet: (key, value) => { storage.set(key, String(value)); return true; }, lsFull() {},
     STORY: { id: 'nakin', title: 'Fixture Library' },
-    BUILTIN_STORIES: { nakin: { id: 'nakin' } },
+    BUILTIN_STORIES: { nakin: { id: 'nakin', title: 'Fixture Library' } },
     allStories: () => ({ ...sb.BUILTIN_STORIES, ...sb.getLocalStories() }),
     renderHome() {}, renderSlots() {}, timeAgo: () => '방금',
     applyAiPreferences() {}, setProvider() {},
@@ -346,7 +346,7 @@ test('a new page never inherits another page cloud-write permission', async () =
   assert.equal(second.fetches.length, 0);
 });
 
-test('an opted-in phone rechecks its own account, resumes an exact continuation and rejects divergent history',async()=>{
+test('an opted-in phone resumes an exact continuation and holds a divergent current save',async()=>{
   const account={vn_auth:'YWNjb3VudEE=.12345.test',vn_auth_user:'Fixture A'};
   const old=saveFixture(4);old.gameHistory=[{role:'user',content:'첫 기록'},{role:'assistant',content:'첫 수업 결과'}];
   const current={...old,turnCount:5,gameHistory:[...old.gameHistory,{role:'user',content:'다음 날'},{role:'assistant',content:'둘째 수업'}]};
@@ -362,7 +362,11 @@ test('an opted-in phone rechecks its own account, resumes an exact continuation 
   reopened.sb.disableCloudBackup();assert(!reopened.storage.has('vn_backup_device'));
   const fork=clone(current);fork.gameHistory[1].content='다른 선택';
   const divergent=harness({storage,bulk:{nakin_save:JSON.stringify(fork)},remote:{'save:nakin':old}});
-  await divergent.sb.resumeDeviceBackup();assert(!divergent.sb.cloudWritesEnabled());assert.equal(divergent.puts().length,0);
+  await divergent.sb.resumeDeviceBackup();assert(divergent.sb.cloudWritesEnabled());
+  assert(divergent.sb.cloudBackupBlocked('save:nakin'));
+  await divergent.fire([...divergent.timers.keys()][0]);
+  assert.equal(divergent.puts().length,0);
+  assert.deepEqual(divergent.remote.get('save:nakin'),old);
   const savedAgain=harness({storage,bulk:{nakin_save:JSON.stringify({...old,savedAt:old.savedAt+50})},remote:{'save:nakin':old}});
   await savedAgain.sb.resumeDeviceBackup();assert(savedAgain.sb.cloudWritesEnabled());
   const other=harness({storage:{...storage,vn_auth:'YWNjb3VudEI=.12345.test'}});
@@ -391,23 +395,60 @@ test('enabling backup uploads an existing local slot with the same server key as
     assert.equal(h.remote.size,1);
   }
 });
-test('a nonempty remote save missing locally blocks enable without any cloud write', async () => {
+test('a cloud-only save is identified and stays held while compatible backup is enabled', async () => {
   const h = harness({ remote: { 'save:nakin': saveFixture(40) } });
-  await h.sb.enableCloudBackup(); await tick();
-  assert.equal(h.sb.cloudWritesEnabled(), false);
+  await h.sb.enableCloudBackup();
+  assert(h.sb.cloudWritesEnabled());
+  assert(h.sb.cloudBackupBlocked('save:nakin'));
+  assert.match(h.elements.get('myProfile').innerHTML,/Fixture Library · 현재 플레이 · 클라우드에만 있음 · 클라우드 40턴/);
+  await h.fire([...h.timers.keys()][0]);
   assert.equal(h.puts().length, 0);
   assert.equal(h.remote.get('save:nakin').turnCount, 40);
-  assert.equal(h.timers.size, 0);
 });
 
-test('different local and remote story catalogs cannot enable uploads', async () => {
+test('a divergent story catalog is held without blocking play backups', async () => {
   const h = harness({ storage: { vn_auth: 'fixture-auth-a', vn_auth_user: 'Fixture Player',
     vn_local_stories: JSON.stringify({ test: { id: 'test', title: 'Local draft' } }) },
     remote: { stories: { test: { id: 'test', title: 'Existing cloud draft' } } } });
-  await h.sb.enableCloudBackup(); await tick();
-  assert.equal(h.sb.cloudWritesEnabled(), false);
+  await h.sb.enableCloudBackup();
+  assert(h.sb.cloudWritesEnabled());
+  assert(h.sb.cloudBackupBlocked('stories'));
+  await h.sb.backupAll(true);
   assert.equal(h.puts().length, 0);
   assert.equal(h.remote.get('stories').test.title, 'Existing cloud draft');
+  assert.match(h.statuses.at(-1),/보류 목록을 확인하세요/);
+});
+
+test('two conflicting logical items preserve both copies and a compatible slot is backed up', async () => {
+  const current = JSON.stringify(saveFixture(12)), slot1 = JSON.stringify(saveFixture(9)), slot2 = JSON.stringify(saveFixture(11));
+  const h = harness({ bulk: { nakin_save: current, vn_slot_nakin_1: slot1, vn_slot_nakin_2: slot2 },
+    remote: { 'save:nakin': saveFixture(6), 'slot1:nakin': saveFixture(9), vn_slot_nakin_1: saveFixture(5) } });
+  await h.sb.enableCloudBackup();
+  assert(h.sb.cloudWritesEnabled());
+  const profile = h.elements.get('myProfile').innerHTML;
+  assert.match(profile,/자동 백업 보류 2개/);
+  assert.match(profile,/Fixture Library · 현재 플레이 · 이 기기 12턴 · 클라우드 6턴/);
+  assert.match(profile,/Fixture Library · 슬롯 1 · 이 기기 9턴 · 클라우드 5턴/);
+  assert.equal(h.puts().length,0);
+  await h.fire([...h.timers.keys()][0]);
+  assert.deepEqual(h.puts().map(h.key),['slot2:nakin']);
+  assert(h.storage.has('vn_last_backup'));
+  await h.sb.backupAll(true);
+  assert.deepEqual(h.puts().map(h.key),['slot2:nakin']);
+  assert.equal(h.remote.get('save:nakin').turnCount,6);
+  assert.equal(h.remote.get('slot1:nakin').turnCount,9);
+  assert.equal(h.remote.get('vn_slot_nakin_1').turnCount,5);
+  assert.equal(h.bulk.get('nakin_save'),current);
+  assert.equal(h.bulk.get('vn_slot_nakin_1'),slot1);
+  h.sb.confirmResult=false;
+  assert.equal(await h.sb.backupPlayingSave(),false);
+  assert(h.sb.cloudBackupBlocked('save:nakin'));
+  h.sb.confirmResult=true;
+  assert.equal(await h.sb.backupPlayingSave(),true);
+  assert(!h.sb.cloudBackupBlocked('save:nakin'));
+  assert(h.sb.cloudBackupBlocked('slot1:nakin'));
+  assert.equal(JSON.parse(h.remote.get('save:nakin')).turnCount,12);
+  assert.deepEqual(h.puts().map(h.key),['slot2:nakin','save:nakin']);
 });
 
 test('a failed cloud read cannot be mistaken for an empty account during enable', async () => {

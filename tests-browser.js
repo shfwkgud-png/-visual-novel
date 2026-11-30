@@ -228,7 +228,7 @@ async function createFixturePage(origin, mobile, options = {}) {
         ] : [], maxVersions: 6 }
         : key === CLOUD_DELETED_KEY && version === 'past-r3' ? CLOUD_PAST_SAVE : CLOUD_FIXTURE[key];
       await route.fulfill({ status: data === undefined ? 404 : 200, contentType: 'application/json',
-        headers: { ETag: data === undefined ? '"missing"' : '"fixture-' + encodeURIComponent(key || 'catalog') + '"' },
+        headers: { 'Access-Control-Expose-Headers': 'ETag', ETag: data === undefined ? '"missing"' : '"fixture-' + encodeURIComponent(key || 'catalog') + '"' },
         body: JSON.stringify(data ?? null) });
       return;
     }
@@ -723,6 +723,26 @@ async function cloudSafetyChecks(ctx) {
     assert.ok(net.syncCalls.some(call => call.key === CLOUD_DELETED_KEY && call.version === 'past-r3'));
     assert.ok(net.syncCalls.every(call => call.method === 'GET'));
     assert.equal(net.calls.length, 0);
+  });
+  await check(ctx, 'backup conflicts are named without writing either copy', async () => {
+    const local = await page.evaluate(() => {
+      const save = JSON.stringify({ turnCount: 14, gameState: { gold: 3 }, gameHistory: [] });
+      bulkSetSilent('vn_save_u_cloud_fixture', save);
+      localStorage.setItem('vn_uploads', JSON.stringify({ faces: { guide: { url: 'fixture-distinct.png' } }, bgs: {} }));
+      return save;
+    });
+    await page.getByRole('button', { name: '자동 백업 켜기', exact: true }).click();
+    const blocked = page.locator('#cloudBackupBlocked');
+    await blocked.waitFor({ state: 'visible' });
+    const details = await blocked.innerText();
+    assert.match(details, /자동 백업 보류 3개/);
+    assert.match(details, /u_cloud_fixture · 현재 플레이 · 이 기기 14턴 · 클라우드 7턴/);
+    assert.match(details, /등록 이미지 · 이 기기와 내용이 다름/);
+    assert.equal(await page.getByRole('button', { name: '↑ 지금 백업', exact: true }).isEnabled(), true);
+    assert.equal(await page.evaluate(() => bulkGet('vn_save_u_cloud_fixture')), local);
+    assert.ok(net.syncCalls.every(call => call.method === 'GET'));
+    assert.equal(await page.evaluate(() => cloudBackupBlocked('save:u_cloud_fixture')), true);
+    await page.getByRole('button', { name: '자동 백업 끄기', exact: true }).click();
   });
 }
 
