@@ -1196,18 +1196,47 @@ T('split main cannot bypass recorder with invented state, choices or chronicle',
   assert.ok(!answer.content.includes('999') && !answer.content.includes('허구'));
 });
 
-T('integrated setting and idol mode keep main state and never schedule a recorder', async () => {
-  for (const id of ['hero', 'idol']) {
+T('integrated setting, default Hogwarts and idol mode commit state in one main request', async () => {
+  for (const id of ['hero', 'hogwarts', 'idol']) {
     const c = sandbox();
     c.sb.STORY = { id };
     c.sb.gameHistory = [{ role: 'user', content: '동전을 받는다' }];
     if (id === 'hero') c.sb.localStorage.getItem = () => '{"splitPipe":false}';
-    installMainRequest(c, async () => ({ text: JSON.stringify({ narration: '동전 네 개를 받았다.', dialogue: [], state_update: { gold: 4 }, choices: ['기다린다', '떠난다'], chronicle: ['네 개를 받았다'] }) }));
+    const main = installMainRequest(c, async () => ({ text: JSON.stringify({ narration: '동전 네 개를 받았다.', dialogue: [], state_update: { gold: 4 }, choices: ['기다린다', '떠난다'], chronicle: ['네 개를 받았다'] }) }));
     await c.sb.callGemini([]);
     assert.equal(c.sb.gameState.gold, 14, id);
+    assert.equal(main.requests.length, 1, id);
     assert.equal(c.calls.requests.length, 0, id);
     assert.equal(c.calls.apply.filter(x => x.stateOnly).length, 0, id);
     assert.ok(JSON.parse(c.sb.gameHistory[c.sb.gameHistory.length - 1].content).state_update);
+  }
+});
+
+T('a combined Hogwarts reply missing state uses the detached recorder without regenerating prose', async () => {
+  const c = sandbox({ respond: async () => '{"state_update":{"gold":4},"choices":["조용히 기다린다","책을 건넨다"]}' });
+  c.sb.STORY = { id: 'hogwarts' };
+  c.sb.gameHistory = [{ role: 'user', content: '동전을 받는다' }];
+  const narration = '동전 네 개를 받았다.';
+  const main = installMainRequest(c, async () => ({ text: JSON.stringify({ narration, dialogue: [], state_update: [] }) }));
+  await c.sb.callGemini([]);
+  assert.equal(await c.sb.ensureStateExtractReady(), true);
+  assert.equal(c.sb.gameState.gold, 14);
+  assert.equal(JSON.parse(c.sb.gameHistory.at(-1).content).narration, narration);
+  assert.equal(main.requests.length, 1);
+  assert.equal(c.calls.requests.length, 1);
+});
+
+T('OpenRouter quota or server errors and empty or blocked replies never replay a paid scene', async () => {
+  for (const result of [{ error: { code: 429 } }, { error: { code: 503 } }, { text: '' }, { blocked: true }]) {
+    const c = sandbox();
+    c.sb.gameHistory = [{ role: 'user', content: '책을 건넨다' }];
+    const main = installMainRequest(c, async () => result);
+    c.sb.PROVIDER = 'openrouter';
+    await c.sb.callGemini([]);
+    assert.equal(main.requests.length, 1);
+    assert.equal(main.countdowns, 0);
+    assert.equal(c.sb.gameHistory.at(-1).role, 'user');
+    assert.equal(c.sb.sendBtn.disabled, false);
   }
 });
 

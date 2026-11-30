@@ -27,7 +27,7 @@ function harness() {
     gameState: { gold: 10 }, STORY: { id: 'test' }, _turnEpoch: 1,
     gameHistory: [{ role: 'user', content: 'continue' }], _genFailed: true,
     _pendingGen: { id: 'parked/id' }, sendBtn: { disabled: false },
-    SYNC_URL: 'https://test.invalid', NIM_MODEL: 'test-model', AbortController,
+    SYNC_URL: 'https://test.invalid', PROVIDER: 'nim', NIM_MODEL: 'test-model', AbortController,
     setTimeout: (fn, ms) => { const id = ++timerId; timers.set(id, { fn, ms }); return id; },
     clearTimeout: id => timers.delete(id), showThinking: () => {},
     showStatToast: text => toasts.push(text),
@@ -162,6 +162,18 @@ test('timeout falls back once after relinquishing pickup lock', async () => {
   assert.equal(h.regenerations.length, 1);
   assert.equal(h.regenerations[0].parked, null);
   assert.equal(h.regenerations[0].disabled, false);
+});
+
+test('OpenRouter timeout unlocks the input and never regenerates a lost reply automatically', async () => {
+  const h = harness();
+  h.sb.PROVIDER = 'openrouter';
+  const work = h.sb.recoverBackgroundGeneration(h.sb.turnWorkScope());
+  await h.fireTimer(90000);
+  assert.equal(await work, false);
+  assert.equal(h.fetches[0].signal.aborted, true);
+  assert.equal(h.regenerations.length, 0);
+  assert.equal(h.sb.sendBtn.disabled, false);
+  assert.equal(h.sb.gameHistory.at(-1).role, 'user');
 });
 
 test('polling an unfinished generation preserves the same pickup identity', async () => {

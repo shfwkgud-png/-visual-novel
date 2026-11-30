@@ -381,6 +381,7 @@ test('Gemini 3.8 is routed via OpenRouter to Google Vertex BYOK', async () => {
   assert.equal(c.headers.Authorization,'Bearer fixture-only');
   assert.equal(c.body.model,'google/gemini-3.8-flash');
   assert.equal(c.body.provider.only[0],'google-vertex');
+  assert.equal(c.body.provider.allow_fallbacks,false);
   assert.equal(c.body.response_format.type,'json_object');
   assert.equal(c.body.reasoning.effort,'low');
   assert.equal(c.body.temperature,undefined);
@@ -478,6 +479,16 @@ test('paid Flash never resends a rejected API key to a second model', async () =
   assert.equal(h.calls.length, 1);
   assert.equal(r.error.code, 401);
   assert.equal(r.error.retryable, false);
+});
+
+test('paid Flash overload issues a single dispatch and leaves retries to the player', async () => {
+  const h = harness({ curORModel: () => 'google/gemini-3.6-flash',
+    fetch: async () => ({ ok: false, status: 503, json: async () => ({ error: { message: 'Unavailable' } }) }) });
+  const result = await h.sb.fetchNim('', []);
+  assert.equal(result.error.code, 503);
+  assert.equal(result.error.retryable, false);
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.timers.size, 0);
 });
 
 test('ongoing scene and recorder output survive their initial deadline on both transports', async () => {

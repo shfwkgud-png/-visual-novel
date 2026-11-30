@@ -1869,7 +1869,13 @@ async function hogwartsSocialCheck(ctx){
       assert.ok((await page.locator('#hwDateDetail .hwLessons').innerText()).includes(topic));
     }
     await page.locator('#hwCalendar button[aria-label="달력 닫기"]').click();
-    await page.evaluate(()=>{setBg('hogwarts_courtyard');gameState.location='안뜰';});
+    await page.evaluate(()=>{
+      setBg('hogwarts_courtyard');gameState.location='안뜰';
+      const cfg=JSON.parse(localStorage.getItem('vn_cfg'));
+      delete cfg.splitPipe;
+      localStorage.setItem('vn_cfg',JSON.stringify(cfg));
+    });
+    assert.equal(await page.evaluate(()=>splitPipeOn()),false);
     const promptStart=net.prompts.length;
     await enterText(page,'안뜰에서 도서관으로 간다.');
     await page.waitForFunction(()=>currentBgFile==='library');
@@ -1881,8 +1887,15 @@ async function hogwartsSocialCheck(ctx){
     assert.match(arrival,/드레이코 말포이\(malfoy\).*딸인 성인 여성/);
     assert.match(await page.locator('#choiceBox').innerText(),/말포이 아가씨에게 책을 건넨다/);
     assert.equal(await page.evaluate(()=>dialogueLog.some(line=>line.text.includes('드레이코 말포이, 그녀는 책장을 넘긴다.'))),true);
-    const recorder=net.prompts.slice(promptStart).find(p=>p.kind==='state');
-    if(recorder)assert.match(recorder.messages[0].content,/드레이코 말포이\(malfoy\).*딸인 성인 여성/);
+    assert.deepEqual(net.prompts.slice(promptStart).map(p=>p.kind),['main']);
+    assert.equal(await page.evaluate(()=>pendingStateExtractEntry()),null);
+    const roster=arrival.split('char_id=null:\n')[1].split('\n\n')[0];
+    const actual=roster.split('\n').flatMap(line=>{
+      const separator=line.indexOf(': ');
+      return line.slice(separator+2).split(', ').map(member=>[member,line.slice(0,separator)]);
+    });
+    const expected=await page.evaluate(()=>Object.entries(CHARACTERS).map(([id,c])=>[id+'='+c.name,c.role||'역할 미정']));
+    assert.deepEqual(actual.sort(),expected.sort());
     const scheduleTurn=await page.evaluate(()=>({
       history:JSON.parse(gameHistory.at(-1).content).dialogue.map(line=>line.text).join(' '),
       visible:dialogueLog.filter(line=>line.char_id==='hermione').map(line=>line.text).join(' '),
