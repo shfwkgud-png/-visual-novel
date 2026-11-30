@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659">
+<meta name="pandora-build" content="fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1404,7 +1404,10 @@
     flex-shrink: 0;
   }
   #backlogHeader span { color: var(--gold); font-family: 'Noto Serif KR', serif; font-size: 1rem; letter-spacing: 0.1em; }
-  #backlogClose {
+  #backlogActions { display: flex; align-items: center; gap: 8px; }
+  #backlogCopyStatus:not(:empty) { padding: 8px 16px; color: var(--text-dim); font-size: 0.82rem; }
+  #backlogCopy:disabled { opacity: 0.5; cursor: default; }
+  #backlogCopy, #backlogClose {
     background: var(--glass); border: 1px solid rgba(225,29,72,0.3); color: var(--text);
     padding: 6px 16px; border-radius: 20px; cursor: pointer; font-size: 0.8rem;
   }
@@ -1535,7 +1538,7 @@
   #statusTabs {overflow-x:auto;scrollbar-width:none;gap:3px;} .status-tab {white-space:nowrap;}
   #statusHeader .status-tab {color:#b9b9c2;background:none;border:0;border-radius:8px;padding:10px 8px;}
   #statusHeader .status-tab.active {background:#33333c;color:white;}
-  #statusClose,#backlogClose {color:#ededf1;border:0;border-radius:8px;background:#303035;min-height:36px;}
+  #statusClose,#backlogCopy,#backlogClose {color:#ededf1;border:0;border-radius:8px;background:#303035;min-height:36px;}
   .char-card {background:var(--panel);border:0;border-radius:12px;margin:0 0 9px;padding:12px;}
   .char-card img {border:0;border-radius:50%;} .intimacy-fill {background:#9caee9;}
   #backlogHeader span,#slotTitle,#rewindBox .rw-head {font:700 21px/1.45 var(--ui);letter-spacing:-.03em;color:var(--text);}
@@ -2091,28 +2094,32 @@
   <div id="backlogPanel">
     <div id="backlogHeader">
       <span>대화 기록</span>
-      <button id="backlogClose" onclick="toggleBacklog()">닫기</button>
+      <div id="backlogActions">
+        <button id="backlogCopy" type="button" aria-label="대화 기록 복사" onclick="copyBacklog()">복사</button>
+        <button id="backlogClose" type="button" onclick="toggleBacklog()">닫기</button>
+      </div>
     </div>
+    <div id="backlogCopyStatus" role="status"></div>
     <div id="backlogBody"></div>
   </div>
 </div>
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=6&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/school-year.js?build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=8278641ae6f9e13e0fe63de3245acfa68e5b5ed0e44e7f6cb8dc298ff2f09659"></script>
+<script src="pandora-consistency.js?v=369&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=6&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/school-year.js?build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=fa95d7f6ceb8e0b39ab8ff100e57243a82158b849105c2c2bab9c1974c76c5f1"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {
@@ -18779,18 +18786,53 @@ function toggleBacklog() {
 function renderBacklog() {
   const body = document.getElementById('backlogBody');
   body.innerHTML = '';
-  dialogueLog.forEach(entry => {
+  for (const entry of dialogueLog) {
     const div = document.createElement('div');
     div.className = 'log-entry';
-    const _nm = entry.isPlayer ? null : resolveSpeakerName(entry.speaker);   // 구기록의 id 노출 방어
-    if (entry.isPlayer) {
-      div.innerHTML = `<div class="log-speaker">${entry.speaker || playerName}</div><div class="log-text log-player">${entry.text}</div>`;
-    } else {
-      div.innerHTML = `<div class="log-speaker">${_nm || entry.speaker}</div><div class="log-text">${entry.text}</div>`;
-    }
+    const speaker = document.createElement('div');
+    speaker.className = 'log-speaker';
+    speaker.textContent = entry.isPlayer ? entry.speaker || playerName : resolveSpeakerName(entry.speaker) || entry.speaker || "나레이션";
+    const line = document.createElement('div');
+    line.className = entry.isPlayer ? 'log-text log-player' : 'log-text';
+    line.textContent = entry.text;
+    div.append(speaker, line);
     body.appendChild(div);
-  });
+  }
+  document.getElementById('backlogCopy').disabled = !body.childElementCount;
+  document.getElementById('backlogCopyStatus').textContent = '';
   body.scrollTop = body.scrollHeight;
+}
+
+async function copyBacklog() {
+  const body = document.getElementById('backlogBody');
+  const status = document.getElementById('backlogCopyStatus');
+  const text = Array.from(body.children, row => Array.from(row.children, el => el.textContent).join('\n')).join('\n\n');
+  if (!text.trim()) return;
+  let copied = false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch {}
+  if (!copied) {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;';
+    const focused = document.activeElement;
+    body.appendChild(field);
+    try {
+      field.focus({preventScroll:true});
+      field.select();
+      field.setSelectionRange(0, field.value.length);
+      copied = document.execCommand('copy');
+    } catch {} finally {
+      field.remove();
+      focused?.focus({preventScroll:true});
+    }
+  }
+  status.textContent = copied ? body.childElementCount+'개 기록을 복사했습니다.' : '복사하지 못했습니다. 기록을 길게 눌러 필요한 부분을 복사해 주세요.';
 }
 
 // ===== REGENERATE / UNDO =====

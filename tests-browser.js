@@ -458,9 +458,63 @@ async function configureAndStart(ctx) {
   });
 }
 
+async function backlogCopyCheck(ctx) {
+  const {page,net}=ctx;
+  await check(ctx,'dialogue records copy names and text in order with a clipboard fallback',async()=>{
+    const before=net.calls.length;
+    await page.evaluate(()=>{
+      const clipboard=Object.getOwnPropertyDescriptor(navigator,'clipboard');
+      const exec=document.execCommand;
+      const log=dialogueLog;
+      window.__restoreBacklogTest=()=>{
+        dialogueLog=log;
+        document.execCommand=exec;
+        if(clipboard)Object.defineProperty(navigator,'clipboard',clipboard);
+        else delete navigator.clipboard;
+        delete window.__restoreBacklogTest;
+        delete window.__copiedBacklog;
+      };
+      dialogueLog=[
+        {isPlayer:true,speaker:'검증자',text:'과제를 건넨다.'},
+        {speaker:'나레이터',text:'<조용히> 문이 닫힌다.'},
+        {speaker:'안내원',text:'여기 두세요.\n내일 확인할게요.'}
+      ];
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+        writeText:async text=>{window.__copiedBacklog=text;}
+      }});
+    });
+    try {
+      await page.getByRole('button',{name:'대화 기록',exact:true}).click();
+      const copy=page.getByRole('button',{name:'대화 기록 복사',exact:true});
+      const expected='검증자\n과제를 건넨다.\n\n나레이터\n<조용히> 문이 닫힌다.\n\n안내원\n여기 두세요.\n내일 확인할게요.';
+      await copy.click();
+      await page.locator('#backlogCopyStatus').getByText('3개 기록을 복사했습니다.').waitFor();
+      assert.equal(await page.evaluate(()=>window.__copiedBacklog),expected);
+      await page.evaluate(()=>{
+        delete window.__copiedBacklog;
+        navigator.clipboard.writeText=async()=>{throw Error('Clipboard access unavailable');};
+        document.execCommand=command=>{
+          if(command!=='copy')return false;
+          window.__copiedBacklog=document.activeElement.value;
+          return true;
+        };
+      });
+      await copy.click();
+      await page.waitForFunction(text=>window.__copiedBacklog===text,expected);
+      await page.evaluate(()=>{dialogueLog=[];renderBacklog();});
+      assert.ok(await copy.isDisabled());
+      assert.equal(net.calls.length,before);
+    } finally {
+      await page.locator('#backlogClose').click();
+      await page.evaluate(()=>window.__restoreBacklogTest());
+    }
+  });
+}
+
 async function playthrough(ctx) {
   const { page, net } = ctx;
   await configureAndStart(ctx);
+  await backlogCopyCheck(ctx);
   await check(ctx, 'two turns, slot save, regenerate and undo keep exact state', async () => {
     await openSlots(page);
     await page.locator('#slotList .slot-item').first().getByRole('button', { name: '저장', exact: true }).click();
