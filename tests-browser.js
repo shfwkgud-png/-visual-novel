@@ -1646,6 +1646,35 @@ async function hogwartsSlotBackgroundCheck(ctx) {
 
 async function hogwartsSchoolYearCheck(ctx) {
   const {page}=ctx;
+
+  await check(ctx,'Hogwarts restores a committed stammered house award once',async()=>{
+    await page.evaluate(()=>{
+      const save=JSON.parse(JSON.stringify(currentSavePayload()));
+      const hp=save.gameState.hogwarts;
+      Object.assign(hp,{date:'1991-09-25',slot:1,house:'그리핀도르',scene:PandoraHogwartsScenes.createState(),
+        world:PandoraHogwartsWorld.createState(),canon:null});
+      save.playerName='김형조';save.gameState.name='김형조';save.turnCount=20;
+      save.gameState.time=PandoraHogwartsTime.display(hp);
+      save.gameState.location='교실';save.gameState.event=null;save.lastBg='classroom';
+      const reply={background:'classroom',state_update:{},choices:['교실을 돌아본다.'],
+        dialogue:[{speaker:'퀴리너스 퀴렐',text:'김형조 군. 정확한…… 이해입니다. 그리핀도르에 5점을……'},
+          {speaker:'퀴리너스 퀴렐',text:'주겠습니다……'}]};
+      save.gameHistory=[{role:'user',content:'수업에서 질문에 답한다.'},
+        {role:'assistant',content:JSON.stringify(reply),_turnBefore:{state:{hogwarts:structuredClone(hp)}}}];
+      save.dialogueLog=[];
+      restoreAndReplay(save,false);
+    });
+    await drainDialogue(page);
+    const points=()=>page.evaluate(()=>{
+      const hp=gameState.hogwarts,board=PandoraHogwartsSchoolYear.scoreboard(hp);
+      return [board.standings.find(row=>row.house==='그리핀도르').points,board.playerPoints,hp.world.houseAwards.length];
+    });
+    assert.deepEqual(await points(),[50,5,1]);
+    await page.evaluate(()=>restoreAndReplay(JSON.parse(JSON.stringify(currentSavePayload())),false));
+    await drainDialogue(page);
+    assert.deepEqual(await points(),[50,5,1]);
+  });
+
   await check(ctx,'Hogwarts legacy slot keeps ties through the cup, farewell, summer and next school year',async()=>{
     const original=await page.evaluate(()=>{
       const save=JSON.parse(JSON.stringify(currentSavePayload()));

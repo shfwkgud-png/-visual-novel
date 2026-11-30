@@ -169,6 +169,21 @@ assert.deepEqual(school.record(legacy,legacy.date,[actual],1,'민수'),[]);
 assert.deepEqual(school.record(legacy,legacy.date,[actual],2,'민수'),[]);
 assert.equal(school.scoreboard(legacy).playerPoints,10);
 assert.deepEqual(school.scoreboard(JSON.parse(JSON.stringify(legacy))),school.scoreboard(legacy));
+
+const classDay={...legacy,date:'1991-09-25',world:world.createState()};
+const quirrell={char_id:'quirrell',text:'정확한…… 이해입니다, 김형조 군. 오늘 토론은…… 매우 인상적이었습니다. 그리핀도르에 5점을……'};
+const continuation={char_id:'quirrell',text:'주겠습니다……'};
+assert.deepEqual(school.record(classDay,classDay.date,[quirrell],5,'김형조'),[]);
+assert.deepEqual(school.record(classDay,classDay.date,[quirrell,{...continuation,char_id:'harry'}],5,'김형조'),[]);
+assert.deepEqual(school.record(classDay,classDay.date,[quirrell,{...continuation,text:'줄까요?'}],5,'김형조'),[]);
+assert.equal(school.record(classDay,classDay.date,[quirrell,continuation],5,'김형조')[0].delta,5);
+assert.equal(school.scoreboard(classDay).standings.find(row=>row.house==='그리핀도르').points,50);
+assert.equal(school.scoreboard(classDay).playerPoints,5);
+assert.deepEqual(school.record(classDay,classDay.date,[quirrell,continuation],5,'김형조'),[]);
+const cut={...quirrell,text:'김형조 군. 그리핀도르에서 5점을…… 깎겠습니다.'};
+assert.equal(school.record(classDay,classDay.date,[cut],6,'김형조')[0].delta,-5);
+assert.equal(school.scoreboard(classDay).playerPoints,0);
+
 const route=world.calendarDestination(legacy,'1992-09-02');
 assert.equal(route.id,'year_awards_1','calendar jumps present the ceremony before crossing years');
 assert.equal(route.intercepted,true);
