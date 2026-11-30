@@ -69,6 +69,20 @@ const freeTalk=world.createState();
 world.offer(freeTalk,world.EVENTS.find(x=>x.id==='halloween_troll'));
 world.startAmbient(freeTalk);
 assert.equal(world.noteAction(freeTalk,'교수에게 트롤의 위치를 알린다'),true);
+
+assert.doesNotMatch(world.context(world.createState()),/아직 초면/);
+const seenMalfoy=[{char_id:'malfoy',bgFile:'potions',text:'지난 과제는 네가 맡기로 했잖아.'},
+  {speaker:'나레이터',bgFile:'potions',text:'두 사람은 작별하기 전에 짧게 입을 맞췄다.'},
+  {isPlayer:true,bgFile:'potions',text:'말포이는 모르는 플레이어의 추측'},
+  {char_id:'malfoy',bgFile:'potions',text:'오늘도 같은 자리에서 기다릴게.'},
+  {char_id:'malfoy',bgFile:'potions',pending:true,text:'아직 나오지 않은 약속'},
+  {isPlayer:true,bgFile:'potions',text:'자리를 떠난다.'},
+  {char_id:'albus',bgFile:'great_hall',text:'다른 사람에게 한 약속'}];
+const oldRecall=world.encounterRecall(seenMalfoy,['malfoy'],{malfoy:{name:'드레이코 말포이'}},
+  {potions:{label:'지하 교실'}},'potions');
+assert.match(oldRecall,/드레이코 말포이.*지하 교실.*짧게 입을 맞췄다/);
+assert.match(oldRecall,/오늘도 같은 자리에서 기다릴게/);
+assert.doesNotMatch(oldRecall,/플레이어의 추측|아직 나오지 않은 약속|다른 사람에게 한 약속/);
 assert.match(world.context(freeTalk),/성공 확정 아님/);
 assert.equal(world.finish(freeTalk),null,'intent alone must wait for a scene result');
 const reported='교수는 트롤이 있는 복도의 위치를 전달받고 다른 교직원에게 대응을 요청했다.';

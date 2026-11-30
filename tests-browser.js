@@ -1721,6 +1721,37 @@ async function hogwartsSchoolYearCheck(ctx) {
   });
 }
 
+async function hogwartsEncounterRecallCheck(ctx){
+  const {page,net}=ctx;
+  await check(ctx,'Hogwarts restores the current characters past encounter from the older backlog',async()=>{
+    await page.evaluate(()=>{
+      const save=JSON.parse(JSON.stringify(currentSavePayload()));
+      const hp=save.gameState.hogwarts;
+      Object.assign(hp,{date:'1991-09-25',slot:1,house:'그리핀도르',scene:PandoraHogwartsScenes.createState(),
+        world:PandoraHogwartsWorld.createState(),canon:null});
+      const line={char_id:'malfoy',speaker:'드레이코 말포이',text:'과제는 가져왔어?',bgFile:'potions'};
+      PandoraHogwartsWorld.commitSocialTurn(hp,'potions',{dialogue:[line]},'말포이에게 다가온다.',11,CHARACTERS);
+      hp.scene.lastLocation='potions';hp.visuals={version:1,background:'potions',outfits:{},cg:null};
+      save.gameState.location='지하 마법약 교실';save.gameState.time=PandoraHogwartsTime.display(hp);save.gameState.event=null;
+      save.gameState.metChars={malfoy:{name:'드레이코 말포이',intimacy:10,relationship:'만남'}};
+      save.lastBg='potions';save.turnCount=11;
+      save.gameHistory=[{role:'assistant',content:JSON.stringify({background:'potions',dialogue:[line],choices:['과제를 건넨다.']})}];
+      save.dialogueLog=[{...line,text:'과제는 지난번처럼 여기 두고 가.'},
+        {char_id:null,speaker:'나레이터',text:'두 사람은 작별하기 전에 짧게 입을 맞췄다.',bgFile:'potions'},
+        {isPlayer:true,bgFile:'potions',text:'며칠 뒤 교실로 들어간다.'},line];
+      restoreAndReplay(save,false);
+    });
+    await drainDialogue(page);
+    await enterText(page,'말포이, 과제를 가져왔어.');
+    await page.waitForFunction(()=>gameHistory.at(-1)?.role==='assistant'&&gameHistory.at(-2)?.content.includes('과제를 가져왔어'));
+    const prompt=net.prompts.findLast(item=>item.kind==='main').messages.at(-1).content;
+    assert.match(prompt,/드레이코 말포이\(malfoy\).*짧게 입을 맞췄다/);
+    assert.match(prompt,/신뢰·경계 수치 변화 기록 없음/);
+    assert.doesNotMatch(prompt,/유저 행동으로 쌓인 인상: 아직 초면/);
+    await drainDialogue(page);
+  });
+}
+
 async function hogwartsSocialCheck(ctx){
   const {page,net}=ctx;
   await check(ctx,'Hogwarts legacy slot keeps a library conversation, meets Padma before Halloween and restores the appointment',async()=>{
@@ -2067,7 +2098,7 @@ async function hogwartsLooksCheck(ctx){
       const hogwartsCtx = await createFixturePage(origin, mobile, {
         freeMode: true, integrated: true, reply: hogwartsArtReply, capturePrompts: true
       });
-      try { await libraryNavigationCheck(hogwartsCtx); await hogwartsArtCheck(hogwartsCtx); await hogwartsLooksCheck(hogwartsCtx); await appUpdateChecks(hogwartsCtx); await hogwartsSlotBackgroundCheck(hogwartsCtx); await hogwartsSchoolYearCheck(hogwartsCtx); await hogwartsSocialCheck(hogwartsCtx); }
+      try { await libraryNavigationCheck(hogwartsCtx); await hogwartsArtCheck(hogwartsCtx); await hogwartsLooksCheck(hogwartsCtx); await appUpdateChecks(hogwartsCtx); await hogwartsSlotBackgroundCheck(hogwartsCtx); await hogwartsSchoolYearCheck(hogwartsCtx); await hogwartsSocialCheck(hogwartsCtx); await hogwartsEncounterRecallCheck(hogwartsCtx); }
       finally { await hogwartsCtx.context.close(); }
       const hogwartsRPCtx=await createFixturePage(origin,mobile,{freeMode:true,reply:hogwartsArtReply,capturePrompts:true});
       try{await hogwartsRPCheck(hogwartsRPCtx);}

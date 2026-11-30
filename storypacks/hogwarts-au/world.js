@@ -840,6 +840,51 @@
     if (st.active) { const e=getEvent(st.active.id,st); return e?{mode:'active',title:e.title,choice:st.active.choice}:null; }
     return {mode:'idle'};
   }
+  function encounterRecall(log,cast,cards,rooms,room){
+    if(!Array.isArray(log)||!cast?.length)return '';
+    const important=/약속|비밀|거절|사과|입맞춤|입술을\s*맞|입을\s*맞|키스|선을\s*그/;
+    const groups=[];
+    let group=null;
+    for(const line of log){
+      if(line?.isPlayer||line?.isPlayerLine){group=null;continue;}
+      if(line?.pending||!line?.bgFile||typeof line.text!=='string'||!line.text.trim())continue;
+      if(!group||group.bg!==line.bgFile){
+        group={bg:line.bgFile,lines:[]};groups.push(group);
+      }
+      group.lines.push(line);
+    }
+    const rows=[];
+    for(const id of cast.slice(0,6)){
+      if(!Object.hasOwn(cards,id))continue;
+      const candidates=[];
+      for(let i=groups.length-1;i>=0;i--){
+        const {bg,lines}=groups[i],own=lines.filter(line=>line.char_id===id);
+        if(!own.length)continue;
+        const solo=lines.every(line=>!line.char_id||line.char_id===id);
+        const moment=lines.find(line=>important.test(line.text)&&(line.char_id===id||
+          (solo&&!line.char_id&&line.speaker==='나레이터')));
+        const quote=moment||own.at(-1);
+        candidates.push({bg,quote,moment:!!moment});
+      }
+      const remembered=candidates.find(item=>item.moment&&item.bg===room)||
+        candidates.find(item=>item.moment)||candidates[0];
+      if(!remembered)continue;
+      const recent=candidates.find(item=>item!==remembered&&item.bg===room)||candidates.find(item=>item!==remembered);
+      const excerpts=[remembered,recent].filter(Boolean).map(({bg,quote})=>{
+        const text=quote.text.replace(/\s+/g,' ').trim();
+        const offset=Math.max(0,text.search(important)-60);
+        return '['+(rooms[bg]?.label||bg)+'] '+(offset?'…':'')+text.slice(offset,offset+180)+
+          (text.length>offset+180?'…':'');
+      });
+      rows.push('- '+cards[id].name+'('+id+'): '+[...new Set(excerpts)].join(' / '));
+    }
+    if(!rows.length)return '';
+    return '\n## 현재 인물과 나눈 이전 장면의 기록\n'+rows.join('\n')+'\n'
+      +'각 기록은 해당 인물과 플레이어가 이미 대화한 장면이다. 첫 만남처럼 되돌리지 않는다. '
+      +'그 장면에 직접 참여한 인물만 자기 경험을 기억하며, 발언·예정·거절을 성립한 합의로 바꾸지 않는다. '
+      +'이전 친밀한 행동이나 사적인 약속이 지금의 의사나 감정을 대신하지 않는다. '
+      +'경계하거나 화를 낼 때도 그 순간의 원인과 그동안의 관계가 이어지도록 한다.\n';
+  }
   function context(st) {
     ensure(st);
     const recent=st.publicConsequences.slice(-10);
@@ -849,7 +894,7 @@
       ' / 현장 밖: '+r.offscreen).join('\n');
     const active=st.active&&getEvent(st.active.id,st);
     return '\n\n## 호그와트 개인 세계선(실제 확정된 플레이 기록; 대사에 메타 상태 표기 금지)\n'
-      +'- 유저 행동으로 쌓인 인상: '+(ties||'아직 초면')+'\n'
+      +'- 유저 행동으로 쌓인 인상: '+(ties||'신뢰·경계 수치 변화 기록 없음')+'\n'
       +'- 관계/분기 확정: '+JSON.stringify(st.agency)+'\n'
       +(st.appointments?.length?'합의한 약속(당사자만 알고 있음): '+st.appointments.map(p=>p.id+' '+p.date+' '+(p.anyTime?'시간 미정':['아침','오후','저녁','밤'][p.slot])+' '+places[p.place]+' '+p.name+' “'+p.quote+'”').join(' / ')+'\n':'')
       +'- 최근 사건과 독립적인 NPC 행동:\n'+(last||'- 아직 없음')+'\n'
@@ -905,6 +950,6 @@
     return {title,narration:note,canonStatus:known||'unverified'};
   }
   function titleFor(id){ const e=getEvent(id,{decisions:[]});return e&&e.title; }
-  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,ending,
+  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,
     isNext,isFinish,fastChoice,titleFor,EVENTS:EVENTS.map(x=>({...x,options:x.options.map(y=>({...y}))}))});
 });
