@@ -982,6 +982,12 @@ function hogwartsArtReply(kind, user = '', body = {}) {
       dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:turn.endsWith('칭찬한다.')?'그렇게 말하니 쑥스럽네.':({hair_tie:'이렇게 하면 머리가 덜 걸리겠지.',cheek_pull:'이 정도면 조금 웃기지 않아?',resting:'여긴 생각보다 조용하네.'}[scene]||'잠깐 이대로 있자.'),emotion}],
       state_update:{},choices:[],chronicle:[]};
   }
+  if(user.includes('[연속 키스 검증]')){
+    if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
+    return {narration:'당신과 말포이의 입술이 조심스럽게 맞닿았다.',
+      dialogue:[{speaker:'드레이코 말포이',char_id:'malfoy',text:'잠깐, 눈부터 감아 봐.',emotion:'normal'}],
+      cg:null,background:'slytherin_dormitory',state_update:{},choices:[],chronicle:[]};
+  }
   if(user.includes('[친밀 장면 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
     const turn=user.slice(user.lastIndexOf('[친밀 장면 검증]'));
@@ -2348,6 +2354,48 @@ async function hogwartsLooksCheck(ctx){
       assert(await image.isVisible());
       assert.equal(await page.evaluate(()=>dialogueLog.findLast(row=>!row.isPlayer).cg),'pansy/bath_'+pose);
     }
+  });
+  await check(ctx,'Hogwarts Malfoy kiss plays three ordered images through taps and history',async()=>{
+    await page.evaluate(()=>{
+      gameState.hogwarts.scene.lastLocation='slytherin_dormitory';
+      setBg('slytherin_dormitory');
+      window._kissCGCalls=[];
+      window._kissOriginalCG=showEventCG;
+      showEventCG=name=>{if(name!==currentCG)window._kissCGCalls.push(name);return window._kissOriginalCG(name);};
+    });
+    await enterText(page,'[연속 키스 검증] 말포이와 입맞춘다.');
+    await page.waitForFunction(()=>currentCG==='malfoy/pov_kiss'&&!window._stream);
+    const stages=[['pov_kiss','approach'],['kiss_before','before'],['kiss_contact','contact']];
+    for(const [key,file] of stages){
+      for(let i=0;i<24&&await page.evaluate(()=>currentCG)!=='malfoy/'+key;i++){
+        await page.evaluate(()=>navNext());
+        await page.waitForTimeout(80);
+      }
+      assert.equal(await page.evaluate(()=>currentCG),'malfoy/'+key);
+      const image=page.locator('#eventCG');
+      assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/malfoy/kiss_'+file+'_v1.webp');
+      await image.evaluate(element=>element.decode());
+      assert(await image.isVisible());
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('eventCG')).opacity==='1');
+      assert.equal(await page.locator('#charLayer').evaluate(layer=>getComputedStyle(layer).opacity),'0');
+      await page.screenshot({path:path.join(ARTIFACTS,'malfoy-kiss-'+file+'-'+(ctx.mobile?'mobile':'desktop')+'.jpg'),type:'jpeg',quality:90});
+    }
+    assert.deepEqual(await page.evaluate(()=>window._kissCGCalls),stages.map(([key])=>'malfoy/'+key));
+    await page.evaluate(()=>historyBack());
+    assert.equal(await page.evaluate(()=>currentCG),'malfoy/kiss_before');
+    await page.evaluate(()=>exitHistory());
+    assert.equal(await page.evaluate(()=>currentCG),'malfoy/kiss_contact');
+    await drainDialogue(page);
+    const shown=await page.evaluate(()=>dialogueLog.filter(row=>STORY.eventCGs['malfoy/pov_kiss'].sequence.some(frame=>frame.text===row.text)).map(row=>row.cg));
+    assert.deepEqual(shown.slice(-3),stages.map(([key])=>'malfoy/'+key));
+    await page.evaluate(()=>{
+      autoSave();
+      const save=JSON.parse(bulkGet(saveKeyFor(STORY.id)));
+      restoreAndReplay(save,false);
+    });
+    await drainDialogue(page);
+    assert.equal(await page.evaluate(()=>currentCG),'malfoy/kiss_contact');
+    await page.evaluate(()=>{showEventCG=window._kissOriginalCG;delete window._kissOriginalCG;});
   });
   await check(ctx,'Hogwarts pending per-line wardrobe survives restore and legacy saves infer a ballroom look',async()=>{
     const result=await page.evaluate(()=>{

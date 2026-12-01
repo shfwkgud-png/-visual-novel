@@ -118,6 +118,14 @@
     }
     return next;
   }
+  function sequence(key,scenes){
+    const entry=own(scenes,key)?scenes[key]:null;
+    if(entry?.kind!=='kiss'||!Array.isArray(entry.sequence)) return [];
+    return entry.sequence.filter(frame=>url(frame.cg,scenes)).map(frame=>({
+      speaker:'나레이터',char_id:null,onstage:[entry.actor],emotion:'normal',
+      text:frame.text,kissFrame:frame.cg,
+    }));
+  }
   function line(previous,dialogue,characters,scenes){
     const prior=object(previous),outfits=snapshot(prior.outfits,characters);
     const id=dialogue?.char_id,key=dialogue?.outfit;
@@ -125,8 +133,17 @@
     const next={version:1,background:prior.background||null,outfits,cg:url(prior.cg,scenes)?prior.cg:null};
     if(prior.dormDate) next.dormDate=prior.dormDate;
     if(next.cg){
+      const current=scenes[next.cg],root=current.parent||next.cg;
+      const frames=scenes[root]?.sequence;
+      if(Array.isArray(frames)){
+        const from=frames.findIndex(frame=>frame.cg===next.cg);
+        const to=frames.findIndex(frame=>frame.cg===dialogue?.kissFrame);
+        if(to>=0&&(to===from||to===from+1)&&url(dialogue.kissFrame,scenes,characters)) next.cg=dialogue.kissFrame;
+      }
+    }
+    if(next.cg){
       const entry=scenes[next.cg];
-      if(entry.kind!=='story'&&(!sameFace(entry,characters)||(entry.kind!=='kiss'&&entry.outfit!==(outfits[entry.actor]||'default')))) next.cg=null;
+      if(entry.kind!=='story'&&(!sameFace(entry,characters)||(!['kiss','kiss_frame'].includes(entry.kind)&&entry.outfit!==(outfits[entry.actor]||'default')))) next.cg=null;
     }
     return next;
   }
@@ -137,7 +154,7 @@
     const storyArt=Object.entries(scenes||{}).filter(([key,e])=>e.kind==='story'&&key!=='story/sorting_hat'&&e.years.includes(year)&&url(key,scenes,characters))
       .map(([key,e])=>key+' ('+e.setting+(e.backgrounds.includes('*')?'':' / 배경 '+e.backgrounds.join(', '))+')');
     const available=Object.entries(scenes||{}).filter(([key,e])=>inScene(e.actor)&&url(key,scenes)&&sameFace(e,characters));
-    const pictures=available.filter(([,e])=>!['adult','bath','dorm','kiss'].includes(e.kind))
+    const pictures=available.filter(([,e])=>!['adult','bath','dorm','kiss','kiss_frame'].includes(e.kind))
       .map(([key,e])=>key+'('+e.kind+','+e.outfit+(e.setting?'; '+e.setting:'')+')');
     const baths=available.filter(([,e])=>e.kind==='bath').map(([key])=>key);
     const dorms=available.filter(([,e])=>e.kind==='dorm').map(([key])=>key);
@@ -162,5 +179,5 @@
       +'비행 CG는 실제 빗자루 탑승 장면에서만, 해당 인물의 quidditch 의상과 visuals.action="flying"을 함께 쓴다. 삽화의 복장과 현재 복장을 일치시킨다. 장면이 끝나면 cg=null. visuals는 표시 메타데이터이므로 NPC가 말로 설명하지 않는다.\n'
       +'현재 착장: '+JSON.stringify(Object.fromEntries(Object.entries(snapshot(state?.outfits,characters)).filter(([id])=>inScene(id))));
   }
-  return {snapshot,sprite,url,acceptCG,scene,line,prompt};
+  return {snapshot,sprite,url,acceptCG,scene,line,sequence,prompt};
 });

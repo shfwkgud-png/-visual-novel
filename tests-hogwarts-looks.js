@@ -199,6 +199,20 @@ assert.equal(artScene({...action,narration:'당신과 그녀의 입술이 맞닿
 assert.equal(artScene({...action,narration:'당신이 그녀의 손등에 입을 맞췄다.'}).cg,null);
 assert.equal(artScene({dialogue:[{speaker:'나레이터',onstage:['malfoy'],text:'당신의 입술이 그녀의 발등에 닿았다.'}]}).cg,'malfoy/dorm_seated');
 assert.equal(artScene({narration:'너는 그녀의 입술에 키스했다.'},'slytherin_dormitory',before,['malfoy']).cg,'malfoy/pov_kiss');
+const kissSteps=L.sequence('malfoy/pov_kiss',story.eventCGs);
+assert.deepEqual(Array.from(kissSteps,step=>step.kissFrame),['malfoy/pov_kiss','malfoy/kiss_before','malfoy/kiss_contact']);
+let playing=artScene({narration:'당신과 그녀의 입술이 맞닿았다.',dialogue:[{char_id:'malfoy'}]});
+assert.equal(L.line(playing,kissSteps[2],story.characters,story.eventCGs).cg,'malfoy/pov_kiss','no skipping the middle frame');
+for(const step of kissSteps){
+  playing=L.line(playing,step,story.characters,story.eventCGs);
+  assert.equal(playing.cg,step.kissFrame);
+  assert(fs.existsSync(L.url(playing.cg,story.eventCGs,story.characters)));
+  assert.equal(L.line(JSON.parse(JSON.stringify(playing)),{char_id:'malfoy'},story.characters,story.eventCGs).cg,step.kissFrame);
+}
+assert.equal(L.line(playing,kissSteps[0],story.characters,story.eventCGs).cg,'malfoy/kiss_contact','no replay by a later dialogue');
+assert.equal(L.sequence('hermione/pov_kiss',story.eventCGs).length,0);
+assert.equal(artScene({},'library',playing).cg,null);
+assert(!adultPrompt.includes('malfoy/kiss_before'),'internal sequence frames are not model-selectable');
 const storyArt=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='story');
 assert.equal(storyArt.length,19);
 assert.deepEqual([...new Set(storyArt.flatMap(([,entry])=>entry.years))].sort(),[1,2,3,4,5,6,7]);

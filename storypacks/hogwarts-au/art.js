@@ -430,6 +430,22 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
   }
 }
 
+{
+  const scenes=window.PANDORA_HOGWARTS_ART.eventCGs;
+  const kiss=scenes['malfoy/pov_kiss'];
+  kiss.url='sd_samples/cg/hogwarts/malfoy/kiss_approach_v1.webp';
+  kiss.sequence=[
+    {cg:'malfoy/pov_kiss',text:'말포이가 고개를 조금 기울이며 당신 쪽으로 다가온다.'},
+    {cg:'malfoy/kiss_before',text:'거리가 좁혀지고, 말포이의 입술이 바로 앞에서 잠깐 머문다.'},
+    {cg:'malfoy/kiss_contact',text:'말포이가 눈을 감는다. 두 사람의 입술이 조심스럽게 맞닿는다.'},
+  ];
+  for(const stage of ['before','contact']) scenes['malfoy/kiss_'+stage]={
+    actor:'malfoy',kind:'kiss_frame',parent:'malfoy/pov_kiss',portrait:kiss.portrait,
+    setting:stage==='before'?'입맞추기 직전':'입술이 맞닿는 순간',
+    url:'sd_samples/cg/hogwarts/malfoy/kiss_'+stage+'_v1.webp',
+  };
+}
+
 for (const [id, years, rooms, setting] of [
   ["sorting_hat", [1], "great_hall", "기숙사 배정식"],
   ["philosophers_stone", [1], "mirror_vault", "거울이 돌을 건네 실제로 붉은 돌이 보일 때"],
