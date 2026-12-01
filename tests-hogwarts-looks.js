@@ -116,7 +116,7 @@ for(const scene of ['hair_tie','cheek_pull','resting']){
   assert.equal(entry.url,q+'pansy/'+scene+'_v2.webp');
   assert(fs.existsSync(entry.url));
   const frame={cg:key,dialogue:[{char_id:null,onstage:['pansy']}],visuals:{action:'adult',cgPartner:'player',cgMoment:momentByScene[scene]}};
-  assert.equal(L.scene(before,frame,'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,key);
+  assert.equal(L.scene(before,frame,'courtyard',story.characters,story.eventCGs,[],{slot:1}).cg,key);
   assert.equal(L.scene(before,{...frame,visuals:{...frame.visuals,cgMoment:'during_deep'}},'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,null);
 }
 assert(pansyPrompt.includes('pansy/hairline'));
@@ -128,6 +128,7 @@ assert(adultPrompt.includes('/hair_tie=상대가 머리를 묶는 순간'));
 assert(adultPrompt.includes('/cheek_pull=머리를 묶은 뒤, 헤어라인 전'));
 assert(adultPrompt.includes('cgMoment="after_hair_tie"'));
 assert(adultPrompt.includes('cgMoment="before_bed"'));
+assert(adultPrompt.includes('이 네 컷에는 장소나 시간대 제한이 없으며'));
 assert(!adultPrompt.split('\n').find(line=>line.startsWith('성인용 CG는')).includes('cgConsent'));
 const bathEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='bath');
 assert.equal(bathEntries.length,45);

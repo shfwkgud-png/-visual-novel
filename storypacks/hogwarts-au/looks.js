@@ -165,7 +165,7 @@
       +(localAdultKeys.length?'추가 장면 CG: '+localAdultKeys.join(' · ')+'\n':'')
       +'cg는 위의 정확한 키 또는 null이다. 함께 춤·데이트·손잡기 같은 친밀한 순간이 유저와 실제로 성립한 때에만 romance 그림을 쓴다. visuals.cgPartner="player", visuals.cgConsent="mutual"를 함께 적는다. NPC끼리의 동행·춤에는 유저 시점 CG를 쓰지 않는다. 호감 점수만으로 관계·동의를 확정하지 않는다. 기존 배우자·파트너·가족 관계를 임의로 지우지 않으며, 실제 RP에서 달라진 관계가 있다면 그 경위를 따른다. 현장에 없거나 이미 죽은 인물을 삽화 때문에 등장시키지 않는다.\n'
       +(adultIds.length||localAdultKeys.length?'성인용 CG는 이 성인 AU에서 플레이어와 해당 인물이 함께하는 실제 성인 장면에서만 쓴다. visuals.action="adult"과 visuals.cgPartner="player"를 함께 적는다. /deepthroat와 /facial은 해당 행위가 실제로 진행될 때만 고른다. 해당하지 않는 장면에서는 cg=null이다.\n':'')
-      +(localAdultKeys.length?'추가 컷의 정확한 순서: /hair_tie=상대가 머리를 묶는 순간(visuals.cgMoment="before_deep"), /cheek_pull=머리를 묶은 뒤, 헤어라인 전 볼을 살짝 당기고 입을 보여주는 순간(visuals.cgMoment="after_hair_tie"), /hairline=딥 진행 중 플레이어가 상대의 머리카락을 누르는 순간(visuals.cgMoment="during_deep"). /resting=방 안에서 플레이어와 둘이 함께 있는 베드 장면 직전(visuals.cgMoment="before_bed")은 별개다. 이 순간이 실제 서사에 없으면 해당 CG를 쓰지 않는다. 이 네 컷 외에는 cgMoment를 쓰지 않는다.\n':'')
+      +(localAdultKeys.length?'추가 컷의 정확한 순서: /hair_tie=상대가 머리를 묶는 순간(visuals.cgMoment="before_deep"), /cheek_pull=머리를 묶은 뒤, 헤어라인 전 볼을 살짝 당기고 입을 보여주는 순간(visuals.cgMoment="after_hair_tie"), /hairline=딥 진행 중 플레이어가 상대의 머리카락을 누르는 순간(visuals.cgMoment="during_deep"). /resting=플레이어와 함께 있는 베드 장면 직전(visuals.cgMoment="before_bed")은 별개다. 이 네 컷에는 장소나 시간대 제한이 없으며 실제 서사에 등장한 순간에 고른다. 이 네 컷 외에는 cgMoment를 쓰지 않는다.\n':'')
       +'비행 CG는 실제 빗자루 탑승 장면에서만, 해당 인물의 quidditch 의상과 visuals.action="flying"을 함께 쓴다. 삽화의 복장과 현재 복장을 일치시킨다. 장면이 끝나면 cg=null. visuals는 표시 메타데이터이므로 NPC가 말로 설명하지 않는다.\n'
       +'현재 착장: '+JSON.stringify(Object.fromEntries(Object.entries(snapshot(state?.outfits,characters)).filter(([id])=>inScene(id))));
   }
