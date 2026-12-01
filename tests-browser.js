@@ -972,12 +972,12 @@ function hogwartsArtReply(kind, user = '', body = {}) {
         visuals:{action:'bathing'},dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:'여긴 조용하네.',emotion:'normal'}],
         state_update:{},choices:[],chronicle:[]};
     }
-    const scene=turn.includes('이마')?'hairline':turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('다리')?'dorm_seated':turn.includes('침대')?'resting':null;
+    const scene=turn.includes('이마')?'hairline':turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('발을 내민')?'dorm_seated':turn.includes('침대')?'resting':null;
     const moment={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed',hairline:'during_deep'}[scene];
     const emotion=turn.includes('칭찬')?'shy':turn.includes('여운')?'pleasure':turn.includes('슬픔')?'sad':turn.includes('아픔')?'pain':'normal';
     const narration=turn.includes('입술')?'당신과 팬시의 입술이 잠시 맞닿았다.':
-      ({hair_tie:'팬시가 고무줄로 짧은 머리를 반쯤 묶는다.',cheek_pull:'팬시가 손끝으로 볼을 살짝 당긴다.',resting:'팬시가 침대에 기대 누워 조용히 쉰다.',dorm_seated:'팬시가 다리를 꼬고 침대 가장자리에 앉는다.'}[scene]||'팬시의 표정이 달라진다.');
-    return {narration,background:'slytherin_dormitory',cg:scene?'pansy/'+scene:null,mood:'calm',
+      ({hair_tie:'팬시가 고무줄로 짧은 머리를 반쯤 묶는다.',cheek_pull:'팬시가 손끝으로 볼을 살짝 당긴다.',resting:'팬시가 침대에 기대 누워 조용히 쉰다.',dorm_seated:'팬시가 신발을 벗고 발을 내민다.'}[scene]||'팬시의 표정이 달라진다.');
+    return {narration,background:scene==='dorm_seated'?'library':'slytherin_dormitory',cg:scene?'pansy/'+scene:null,mood:'calm',
       visuals:scene==='dorm_seated'?{action:'dorm_seated',cgPartner:'player'}:scene?{action:'adult',cgPartner:'player',cgMoment:moment}:null,
       dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:turn.endsWith('칭찬한다.')?'그렇게 말하니 쑥스럽네.':({hair_tie:'이렇게 하면 머리가 덜 걸리겠지.',cheek_pull:'이 정도면 조금 웃기지 않아?',resting:'여긴 생각보다 조용하네.'}[scene]||'잠깐 이대로 있자.'),emotion}],
       state_update:{},choices:[],chronicle:[]};
@@ -2329,8 +2329,9 @@ async function hogwartsLooksCheck(ctx){
       ['팬시가 볼을 살짝 당긴다.','cheek_pull'],
       ['팬시가 이마를 가까이하고 눈을 들어 바라본다.','hairline'],
       ['팬시가 침대에 기대어 쉰다.','resting'],
-      ['팬시가 다리를 꼬고 침대 가장자리에 앉는다.','dorm_seated'],
+      ['팬시가 도서관에서 신발을 벗고 발을 내민다.','dorm_seated'],
     ]){
+      if(asset==='dorm_seated')await page.evaluate(()=>{gameState.hogwarts.slot=1;gameState.hogwarts.scene.lastLocation='library';setBg('library');});
       await enterText(page,'[팬시 에셋 검증] '+input);
       await drainDialogue(page);
       const image=page.locator(portrait?'#sprite_pansy':'#eventCG');
