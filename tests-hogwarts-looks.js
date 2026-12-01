@@ -87,11 +87,11 @@ vm.runInNewContext(fs.readFileSync('./storypacks/hogwarts-au/art.js','utf8'),san
 vm.runInNewContext(fs.readFileSync('./storypacks/hogwarts-au/story.js','utf8'),sandbox);
 const story=sandbox.window.PANDORA_HOGWARTS_STORY;
 const privateEntries=Object.entries(story.eventCGs).filter(([,e])=>e.kind==='adult');
-assert.equal(privateEntries.length,161);
+assert.equal(privateEntries.length,162);
 assert.equal(new Set(privateEntries.map(([,e])=>e.actor)).size,43);
 assert(privateEntries.every(([key,e])=>L.url(key,story.eventCGs,story.characters)===e.url));
 const momentByScene={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed',hairline:'during_deep'};
-for(const actor of 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa'.split(' ')){
+for(const actor of 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'.split(' ')){
   for(const [scene,moment] of Object.entries(momentByScene)){
     const key=actor+'/'+scene,entry=story.eventCGs[key];
     assert.equal(entry.kind,'adult',key);
@@ -119,7 +119,7 @@ for(const scene of ['hair_tie','cheek_pull','resting']){
   assert.equal(L.scene(before,frame,'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,key);
   assert.equal(L.scene(before,{...frame,visuals:{...frame.visuals,cgMoment:'during_deep'}},'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,null);
 }
-assert(!pansyPrompt.includes('pansy/hairline'));
+assert(pansyPrompt.includes('pansy/hairline'));
 assert.equal(L.sprite(story.characters.pansy,'sad','default'),p+'pansy/2d/4_sadness_v1.webp');
 assert.equal(L.sprite(story.characters.pansy,'pain','default'),p+'pansy/2d/6_pain_v1.webp');
 assert.equal(story.eventCGs['pansy/pov_kiss'].url,q+'pansy/pov_kiss_v2.webp');

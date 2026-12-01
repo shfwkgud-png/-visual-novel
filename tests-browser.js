@@ -972,8 +972,8 @@ function hogwartsArtReply(kind, user = '', body = {}) {
         visuals:{action:'bathing'},dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:'여긴 조용하네.',emotion:'normal'}],
         state_update:{},choices:[],chronicle:[]};
     }
-    const scene=turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('다리')?'dorm_seated':turn.includes('침대')?'resting':null;
-    const moment={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed'}[scene];
+    const scene=turn.includes('이마')?'hairline':turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('다리')?'dorm_seated':turn.includes('침대')?'resting':null;
+    const moment={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed',hairline:'during_deep'}[scene];
     const emotion=turn.includes('칭찬')?'shy':turn.includes('여운')?'pleasure':turn.includes('슬픔')?'sad':turn.includes('아픔')?'pain':'normal';
     const narration=turn.includes('입술')?'당신과 팬시의 입술이 잠시 맞닿았다.':
       ({hair_tie:'팬시가 고무줄로 짧은 머리를 반쯤 묶는다.',cheek_pull:'팬시가 손끝으로 볼을 살짝 당긴다.',resting:'팬시가 침대에 기대 누워 조용히 쉰다.',dorm_seated:'팬시가 다리를 꼬고 침대 가장자리에 앉는다.'}[scene]||'팬시의 표정이 달라진다.');
@@ -2321,6 +2321,7 @@ async function hogwartsLooksCheck(ctx){
       ['팬시의 입술에 입맞춘다.','pov_kiss'],
       ['팬시가 짧은 머리를 묶는다.','hair_tie'],
       ['팬시가 볼을 살짝 당긴다.','cheek_pull'],
+      ['팬시가 이마를 가까이하고 눈을 들어 바라본다.','hairline'],
       ['팬시가 침대에 기대어 쉰다.','resting'],
       ['팬시가 다리를 꼬고 침대 가장자리에 앉는다.','dorm_seated'],
     ]){
