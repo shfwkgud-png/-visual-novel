@@ -155,6 +155,33 @@ for(const [key,entry] of dormEntries){
   assert.equal(select(select(finished,{},'corridor')).cg,key,'allow a new dorm visit');
 }
 assert(adultPrompt.includes('visuals.action="dorm_seated"'));
+assert(adultPrompt.includes('visuals.action="foot_kiss"'));
+assert(adultPrompt.includes('visuals.action="pov_kiss"'));
+const shyIds=new Set([...dormEntries.map(([,entry])=>entry.actor),'parvati']);
+const kissEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='kiss');
+assert.deepEqual(new Set(kissEntries.map(([,entry])=>entry.actor)),shyIds);
+for(const [key,entry] of kissEntries){
+  const c=story.characters[entry.actor];
+  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+'/2d/9_shy_v1.webp');
+  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+'/2d/10_pleasure_v1.webp');
+  const data={cg:key,visuals:{action:'pov_kiss',cgPartner:'player'},dialogue:[{speaker:'나레이터',onstage:[entry.actor]}]};
+  assert.equal(L.scene(before,data,'corridor',story.characters,story.eventCGs,[]).cg,key);
+  assert.equal(L.scene(before,{...data,dialogue:[]},'corridor',story.characters,story.eventCGs,[]).cg,null);
+  assert.equal(L.line(L.scene(before,data,'corridor',story.characters,story.eventCGs,[]),{char_id:entry.actor},story.characters,story.eventCGs).cg,key);
+}
+const artScene=(data,bg='slytherin_dormitory',prior=before,ids=[])=>L.scene(prior,data,bg,story.characters,story.eventCGs,ids,{date:'1993-11-09',slot:1});
+const action={narration:'당신이 그녀의 발등에 입을 맞췄다.',dialogue:[{char_id:'malfoy'}]};
+const once=artScene(action);
+assert.equal(once.cg,'malfoy/dorm_seated');
+assert.equal(artScene(action,'slytherin_dormitory',{...once,dormDate:'1993-11-09',cg:null}).cg,'malfoy/dorm_seated');
+assert.equal(artScene(action,'library').cg,null);
+assert.equal(artScene(action,'gryffindor_dormitory').cg,null);
+assert.equal(artScene({...action,narration:'당신은 발에 입을 맞추려다 멈췄다.'}).cg,null);
+assert.equal(artScene({...action,dialogue:[{char_id:'malfoy'},{char_id:'narcissa'}]}).cg,null);
+assert.equal(artScene({...action,narration:'당신과 그녀의 입술이 맞닿았다.'}).cg,'malfoy/pov_kiss');
+assert.equal(artScene({...action,narration:'당신이 그녀의 손등에 입을 맞췄다.'}).cg,null);
+assert.equal(artScene({dialogue:[{speaker:'나레이터',onstage:['malfoy'],text:'당신의 입술이 그녀의 발등에 닿았다.'}]}).cg,'malfoy/dorm_seated');
+assert.equal(artScene({narration:'너는 그녀의 입술에 키스했다.'},'slytherin_dormitory',before,['malfoy']).cg,'malfoy/pov_kiss');
 const storyArt=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='story');
 assert.equal(storyArt.length,19);
 assert.deepEqual([...new Set(storyArt.flatMap(([,entry])=>entry.years))].sort(),[1,2,3,4,5,6,7]);

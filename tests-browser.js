@@ -963,6 +963,18 @@ function hogwartsArtReply(kind, user = '', body = {}) {
       {speaker:'고일',char_id:null,text:'거기 비었어.'}
     ],background:'corridor',cg:null};
   }
+  if(user.includes('[친밀 장면 검증]')){
+    if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
+    const turn=user.slice(user.lastIndexOf('[친밀 장면 검증]'));
+    const foot=turn.includes('발등'), cheek=turn.includes('뺨'), blush=turn.includes('칭찬'), pleasure=turn.includes('여운');
+    const narration=foot?'당신이 상대의 발등에 입을 맞췄다.':cheek?'너는 그녀의 뺨에 입을 맞췄다.':
+      blush?'네 말에 상대는 쑥스러운 듯 시선을 내렸다.':pleasure?'헤르미온느는 눈을 감고 잠깐 웃었다.':'당신과 그녀의 입술이 맞닿았다.';
+    const line=blush?'그렇게 말하니 조금 부끄럽네.':pleasure?'이 순간을 기억하고 싶어.':cheek?'그녀가 고개를 살짝 기울였다.':'헤르미온느가 손을 조용히 내렸다.';
+    return {narration,background:'gryffindor_dormitory',cg:null,mood:'calm',
+      dialogue:pleasure?[{speaker:'나레이터',char_id:null,onstage:['hermione'],text:'그녀가 웃으며 잠시 눈을 감는다.',emotion:'pleasure'}]:
+        [{speaker:'헤르미온느',char_id:'hermione',text:line,emotion:blush?'shy':'normal'}],
+      state_update:{},choices:[],chronicle:[]};
+  }
   if(user.includes('[의상 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
     const npc=user.slice(user.lastIndexOf('[의상 검증]')).includes('헤르미온느가 크룸과 춤춘다.');
@@ -2188,6 +2200,36 @@ async function hogwartsLooksCheck(ctx){
       assert.equal(await page.evaluate(()=>dialogueLog.findLast(d=>!d.isPlayer).cg),id+'/dance');
       if(['malfoy','crabbe','goyle','lavender','romilda'].includes(id))
         await page.screenshot({path:path.join(ARTIFACTS,'hogwarts-'+id+'-dance-'+(ctx.mobile?'mobile':'desktop')+'.jpg'),type:'jpeg',quality:100});
+    }
+  });
+  await check(ctx,'Hogwarts typed scenes show the correct kiss CG or reaction sprite without provider CG metadata',async()=>{
+    await page.evaluate(()=>{
+      gameState.hogwarts.scene.lastLocation='gryffindor_dormitory';
+      gameState.hogwarts.slot=1;
+      setBg('gryffindor_dormitory');
+    });
+    for(const [input,expected,emotion] of [
+      ['헤르미온느에게 칭찬을 건넨다.',null,'9_shy_v1'],
+      ['둘만의 순간의 여운을 즐긴다.',null,'10_pleasure_v1'],
+      ['헤르미온느의 입술에 입맞춘다.','pov_kiss'],
+      ['헤르미온느의 뺨에 입맞춘다.',null],
+      ['헤르미온느의 발등에 입맞춘다.','dorm_seated'],
+    ]){
+      await enterText(page,'[친밀 장면 검증] '+input);
+      await drainDialogue(page);
+      assert.equal(await page.evaluate(()=>currentCG),expected?'hermione/'+expected:null,input);
+      if(emotion){
+        const sprite=page.locator('#sprite_hermione');
+        assert.equal(await sprite.getAttribute('src'),'sd_samples/characters/hogwarts/hermione/2d/'+emotion+'.webp');
+        await sprite.evaluate(image=>image.decode());
+      }
+      if(expected){
+        const image=page.locator('#eventCG');
+        assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/hermione/'+expected+'_v1.webp');
+        await image.evaluate(element=>element.decode());
+        assert(await image.isVisible());
+        assert.equal(await page.evaluate(()=>dialogueLog.findLast(row=>!row.isPlayer).cg),'hermione/'+expected);
+      }
     }
   });
   await check(ctx,'Hogwarts pending per-line wardrobe survives restore and legacy saves infer a ballroom look',async()=>{

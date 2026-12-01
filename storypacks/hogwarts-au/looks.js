@@ -39,6 +39,31 @@
   function sameFace(entry,characters){
     return idOK(entry?.actor)&&own(characters,entry.actor)&&characters[entry.actor]?.img===entry.portrait;
   }
+  const encounterScenes={pov_kiss:'pov_kiss',foot_kiss:'dorm_seated'};
+  function encounterCG(data,scenes,activeIds){
+    const visuals=object(data.visuals);
+    const lines=Array.isArray(data.dialogue)?data.dialogue:[];
+    const onstage=new Set(lines.flatMap(line=>[line?.char_id,...(Array.isArray(line?.onstage)?line.onstage:[])]).filter(idOK));
+    if(!onstage.size&&Array.isArray(activeIds)) for(const id of activeIds) if(idOK(id)) onstage.add(id);
+    let action=visuals.cgPartner==='player'&&own(encounterScenes,visuals.action)?visuals.action:null;
+    if(!action){
+      if(onstage.size!==1||visuals.cgPartner&&visuals.cgPartner!=='player') return data;
+      const narrations=[data.narration,...lines.filter(line=>!line?.char_id&&line?.speaker==='나레이터').map(line=>line.text)];
+      const beats=narrations.filter(text=>typeof text==='string').join('\n').split(/[.!?。…\n]/);
+      const contact=beats.find(text=>
+        /키스\s*(?:했|한다|하자|했다|를\s*(?:건넸|받았|했다))|입을\s*맞(?:췄|춘다|추었|추자)|입맞춤을\s*(?:했다|나눴|건넸)|입술.{0,14}(?:맞닿|포개|겹쳤|닿았다|닿자)/u.test(text)&&
+        !/거절|피하|물러|않[았는]|려다|려던|기억|상상|작별인사로/u.test(text));
+      if(!contact) return data;
+      if(/발(?:등|바닥|끝|가락)?(?:에|으로|을|에다| 위에| 위로)/u.test(contact)) action='foot_kiss';
+      else if(/입술|입을\s*맞|입맞춤|키스/u.test(contact)&&!/이마|뺨|손등|손목|목덜미|발/u.test(contact)) action='pov_kiss';
+      else return data;
+    }
+    const selected=own(scenes,data.cg)?scenes[data.cg].actor:null;
+    const actor=onstage.has(selected)?selected:onstage.size===1?[...onstage][0]:null;
+    const key=actor+'/'+encounterScenes[action];
+    if(!actor||!own(scenes,key)) return data;
+    return {...data,cg:key,visuals:{...visuals,action,cgPartner:'player'}};
+  }
   function acceptCG(data,state,characters,scenes,activeIds,clock){
     const key=typeof data?.cg==='string'?data.cg:null;
     if(!key||!url(key,scenes)) return null;
@@ -48,13 +73,15 @@
       return entry.backgrounds.includes('*')||entry.backgrounds.includes(state.background)?key:null;
     }
     if(!sameFace(entry,characters)) return null;
-    const present=new Set(entry.kind!=='dorm'&&Array.isArray(activeIds)?activeIds:[]);
+    const footKiss=entry.kind==='dorm'&&visuals.action==='foot_kiss';
+    const present=new Set((entry.kind!=='dorm'||footKiss)&&Array.isArray(activeIds)?activeIds:[]);
     for(const line of Array.isArray(data.dialogue)?data.dialogue:[]){
       if(idOK(line?.char_id)) present.add(line.char_id);
-      if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm')&&Array.isArray(line?.onstage))
+      if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm'||entry.kind==='kiss')&&Array.isArray(line?.onstage))
         for(const actor of line.onstage) if(idOK(actor)) present.add(actor);
     }
     if(!present.has(entry.actor)) return null;
+    if(entry.kind==='kiss') return visuals.action==='pov_kiss'&&visuals.cgPartner==='player'?key:null;
     const outfit=state.outfits[entry.actor]||'default';
     if(entry.outfit!==outfit) return null;
     if(entry.kind==='romance'){
@@ -67,8 +94,8 @@
     }else if(entry.kind==='bath'){
       if(state.background!=='prefects_bathroom'||visuals.action!=='bathing') return null;
     }else if(entry.kind==='dorm'){
-      if(present.size!==1||visuals.action!=='dorm_seated'||visuals.cgPartner!=='player') return null;
-      if((clock?.slot!==2&&clock?.slot!==3)||!dormBackground.test(state.background)) return null;
+      if(visuals.cgPartner!=='player'||!dormBackground.test(state.background)) return null;
+      if(!footKiss&&(present.size!==1||visuals.action!=='dorm_seated'||(clock?.slot!==2&&clock?.slot!==3))) return null;
       if(entry.background!=='dormitory'&&entry.background!==state.background) return null;
     }else return null;
     return key;
@@ -82,9 +109,10 @@
     for(const [id,key] of Object.entries(snapshot(object(data?.visuals).outfits,characters))) outfits[id]=key;
     const next={version:1,background:bg,outfits,cg:null};
     if(!changed&&prior.dormDate&&prior.dormDate===clock?.date) next.dormDate=prior.dormDate;
+    const response=encounterCG(data||{},scenes,activeIds);
     next.cg=clock?.sorting&&bg==='great_hall'&&url('story/sorting_hat',scenes,characters)
-      ?'story/sorting_hat':acceptCG(data||{},next,characters,scenes,activeIds,clock);
-    if(next.cg&&scenes[next.cg].kind==='dorm'){
+      ?'story/sorting_hat':acceptCG(response,next,characters,scenes,activeIds,clock);
+    if(next.cg&&scenes[next.cg].kind==='dorm'&&response.visuals?.action!=='foot_kiss'){
       if(next.dormDate&&next.cg!==prior.cg) next.cg=null;
       else next.dormDate=clock.date;
     }
@@ -98,7 +126,7 @@
     if(prior.dormDate) next.dormDate=prior.dormDate;
     if(next.cg){
       const entry=scenes[next.cg];
-      if(entry.kind!=='story'&&(!sameFace(entry,characters)||entry.outfit!==(outfits[entry.actor]||'default'))) next.cg=null;
+      if(entry.kind!=='story'&&(!sameFace(entry,characters)||(entry.kind!=='kiss'&&entry.outfit!==(outfits[entry.actor]||'default')))) next.cg=null;
     }
     return next;
   }
@@ -109,20 +137,22 @@
     const storyArt=Object.entries(scenes||{}).filter(([key,e])=>e.kind==='story'&&key!=='story/sorting_hat'&&e.years.includes(year)&&url(key,scenes,characters))
       .map(([key,e])=>key+' ('+e.setting+(e.backgrounds.includes('*')?'':' / 배경 '+e.backgrounds.join(', '))+')');
     const available=Object.entries(scenes||{}).filter(([key,e])=>inScene(e.actor)&&url(key,scenes)&&sameFace(e,characters));
-    const pictures=available.filter(([,e])=>e.kind!=='adult'&&e.kind!=='bath'&&e.kind!=='dorm')
+    const pictures=available.filter(([,e])=>!['adult','bath','dorm','kiss'].includes(e.kind))
       .map(([key,e])=>key+'('+e.kind+','+e.outfit+(e.setting?'; '+e.setting:'')+')');
     const baths=available.filter(([,e])=>e.kind==='bath').map(([key])=>key);
     const dorms=available.filter(([,e])=>e.kind==='dorm').map(([key])=>key);
+    const kisses=available.filter(([,e])=>e.kind==='kiss').map(([key])=>key);
     const adultIds=[...new Set(available.filter(([key,e])=>e.kind==='adult'&&/\/(deepthroat|facial)$/.test(key)).map(([,e])=>e.actor))];
     const localAdultIds=[...new Set(available.filter(([,e])=>e.kind==='adult'&&e.moment).map(([,e])=>e.actor))];
-    if(!actors&&!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultIds.length&&!storyArt.length) return '';
+    if(!actors&&!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultIds.length&&!storyArt.length&&!kisses.length) return '';
     return '\n\n## 호그와트 장면 의상·유저 시점 삽화\n'
       +'현장 인물이 하는 말은 dialogue에 화자별로 쓴다. 크래브=crabbe, 고일=goyle. 플레이어가 말을 건 상대는 자기 말투로 직접 답한다. 말없이 모습을 보이는 행동은 dialogue에 {"speaker":"나레이터","char_id":null,"onstage":["인물ID"],"text":"눈앞의 행동"} 형식으로 넣는다. onstage에는 이 순간 화면에 보일 한두 인물만 적는다. 다른 장소의 일이나 대화 중 언급한 사람은 빼고, 같은 행동을 narration에 중복하지 않는다.\n'
       +'실제 현재 장면에 맞는 그림만 고른다. 의상은 dialogue 항목의 outfit에 default/yule/quidditch를 넣고, 복장이 바뀌는 응답에는 visuals.outfits에도 char_id별로 적는다. yule=무도회 예복, quidditch=참가 선수의 경기복이다. 관중을 경기복으로 갈아입히지 않는다. 없는 의상·CG 키는 만들지 않는다.\n'
       +'의상 목록: '+looks.join(' · ')+'\n'
       +'CG 목록: '+pictures.join(' · ')+'\n'
+      +(kisses.length?'1인칭 입술 키스 CG: '+kisses.join(' · ')+'\n플레이어와 현장 인물이 실제로 입술에 입맞추는 순간에 해당 키와 visuals.action="pov_kiss", visuals.cgPartner="player"를 쓴다. 입맞춤을 말로 제안하거나 상대가 물러나면 표시하지 않는다. 발이나 손등에 하는 입맞춤에는 이 컷을 쓰지 않는다. 대상이 말하지 않으면 해당 장면의 onstage에 넣는다. 해당 인물이 부끄러워 시선을 피할 때 emotion="shy", 편안한 설렘이나 기분 좋은 여운이 얼굴에 나타날 때 emotion="pleasure"로 쓴다. 말없는 표정은 나레이터 dialogue의 emotion에 쓰고 onstage에 그 인물 한 명만 넣는다.\n':'')
       +(storyArt.length?'소품·크리처 그림: '+storyArt.join(' · ')+'\n플레이어가 물건이나 크리처를 직접 보는 순간에만 해당 cg 키와 visuals.action="story_reveal"을 넣는다. 소문이나 과거 이야기에서 언급한 경우, 멀리 있거나 이미 가려진 경우에는 쓰지 않는다. 그림을 쓰려고 발견이나 등장을 앞당기지 않는다. 퍽스(fawkes), 아라고그(aragog), 벅빅(buckbeak), 디멘터(dementors), 나기니(nagini)는 실제로 눈앞에 나타났을 때 onstage에 넣을 수 있다.\n':'')
-      +(dorms.length?'기숙사 침실 CG: '+dorms.join(' · ')+'\n저녁이나 밤에 기숙사 침실에서 둘이 대화하던 중, 상대가 실제로 침대 가장자리에 살짝 기대어 앉아 플레이어를 내려다보는 순간에만 해당 키와 visuals.action="dorm_seated", visuals.cgPartner="player"를 넣는다. 해당 인물이 대사 또는 onstage에 있어야 한다. 공용실과 다른 인물이 함께 있는 장면에는 쓰지 않는다. 이 그림을 보여주려고 장면이나 자세를 새로 만들지는 않는다.\n':'')
+      +(dorms.length?'기숙사 침실 CG: '+dorms.join(' · ')+'\n저녁이나 밤에 기숙사 침실에서 둘이 대화하던 중, 상대가 실제로 침대 가장자리에 살짝 기대어 앉아 플레이어를 내려다보는 순간에만 해당 키와 visuals.action="dorm_seated", visuals.cgPartner="player"를 넣는다. 해당 인물이 대사 또는 onstage에 있어야 한다. 공용실과 다른 인물이 함께 있는 장면에는 쓰지 않는다. 발에 실제로 입을 맞췄을 때에는 같은 /dorm_seated 키에 visuals.action="foot_kiss", visuals.cgPartner="player"를 쓴다. 이때는 낮이나 같은 방문에서 이미 표시된 경우도 가능하다. 대상이 말하지 않으면 onstage에 넣는다.\n':'')
       +(baths.length?'반장 욕실 CG: '+baths.join(' · ')+'\n반장 욕실(prefects_bathroom)에서 대상 인물이 실제로 욕조에 들어가 있는 때만 visuals.action="bathing"과 함께 해당 CG를 고른다. /bath_reclining은 옆으로 기대 앉은 자세, /bath_witcher는 양팔을 욕조 양쪽에 걸치고 다리를 앞으로 뻗은 자세, /bath_manga는 두 손을 머리 뒤에 받친 자세다. 현재 자세에 해당하는 컷이 없으면 cg=null이다.\n':'')
       +(adultIds.length?'성인용 CG: '+adultIds.map(id=>id+'/deepthroat, '+id+'/facial').join(' · ')+'\n':'')
       +(localAdultIds.length?'추가 성인용 CG 대상: '+localAdultIds.join(', ')+' (각 인물의 /hair_tie, /cheek_pull, /resting, /hairline)\n':'')

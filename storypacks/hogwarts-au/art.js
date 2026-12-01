@@ -415,6 +415,16 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
       };
     }
   }
+  for (const actor of Object.values(dorms).join(' ').split(' ').concat('parvati')) {
+    const sprite = art.sprites[actor];
+    sprite.shy = '9_shy_v1';
+    sprite.pleasure = '10_pleasure_v1';
+    art.eventCGs[actor + '/pov_kiss'] = {
+      actor, kind: 'kiss', setting: '플레이어 시점에서 실제로 입술에 입맞추는 순간',
+      portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + sprite.normal + '.webp',
+      url: 'sd_samples/cg/hogwarts/' + actor + '/pov_kiss_v1.webp',
+    };
+  }
 }
 
 for (const [id, years, rooms, setting] of [

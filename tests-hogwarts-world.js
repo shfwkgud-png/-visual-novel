@@ -277,15 +277,15 @@ const portraitBackgrounds=new Set(Object.values(pack.customBgs).map(entry=>entry
 const portraits=new Set(Object.values(pack.characters).flatMap(card=>Object.values(card.emoImgs||{})));
 assert.equal(backgrounds.size,92);
 assert.equal(portraitBackgrounds.size,92);
-assert.equal(portraits.size,282);
+assert.equal(portraits.size,310);
 const outfits=new Set(Object.values(pack.characters).flatMap(card=>Object.values(card.outfits||{}).flatMap(Object.values)));
 const eventCGs=new Set(Object.values(pack.eventCGs).map(entry=>entry.url));
 const localEventCGs=[...eventCGs].filter(url=>url.startsWith('sd_samples/'));
 const privateEventCGs=[...eventCGs].filter(url=>url.startsWith('r2:'));
 assert.equal(outfits.size,41);
-assert.equal(localEventCGs.length,233);
+assert.equal(localEventCGs.length,252);
 assert.equal(privateEventCGs.length,86);
-assert.equal(eventCGs.size,319);
+assert.equal(eventCGs.size,338);
 for(const url of privateEventCGs) assert.match(url,/^r2:nsfw_hogwarts_[a-z0-9_]+_(deepthroat|facial)$/);
 for(const entry of Object.values(pack.eventCGs)) assert.equal(typeof entry.setting,'string');
 const danceStudents='alicia angelina cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta millicent padma pansy parvati penelope romilda susan'.split(' ');
@@ -315,7 +315,8 @@ for(const id of ['romilda','alecto']){
 for (const [key, entry] of Object.entries(pack.customBgs)) {
   assert.equal(entry.portraitUrl, entry.url.replace(/\.webp$/, '_portrait.webp'), key);
 }
-for (const id of ['harry','ron','hermione','crabbe','goyle']) assert.equal(Object.keys(pack.characters[id].emoImgs).length,6);
+for (const id of ['harry','ron','hermione','crabbe','goyle'])
+  assert.equal(Object.keys(pack.characters[id].emoImgs).length,['harry','ron'].includes(id)?6:7);
 for (const url of [...backgrounds,...portraitBackgrounds,...portraits,...outfits,...localEventCGs]) {
   assert.match(url,/^sd_samples\/(backgrounds|characters|cg)\/hogwarts\/[a-z0-9_/]+\.webp$/);
   const bytes=fs.readFileSync(path.join(__dirname,url));
@@ -344,8 +345,9 @@ assert.equal(activeGenerated.size,180);
 for(const [id,version,count] of [['harry','v5',6],['percy','v2',3],['snape','v3',6],['crabbe','v4',6],['goyle','v4',6]]){
   const card=pack.characters[id];
   assert.equal(card.img,`sd_samples/characters/hogwarts/${id}/2d/1_neutral_${version}.webp`);
-  assert.equal(new Set(Object.values(card.emoImgs)).size,count,id);
-  for(const sprite of Object.values(card.emoImgs)) assert(activeGenerated.has(sprite),sprite);
+  const legacy=Object.values(card.emoImgs).filter(url=>!/\/(?:9_shy|10_pleasure)_v1\.webp$/.test(url));
+  assert.equal(new Set(legacy).size,count-(card.emoImgs.shy?1:0),id);
+  for(const sprite of legacy) assert(activeGenerated.has(sprite),sprite);
 }
 for(const id of ['crabbe','goyle']){
   const card=pack.characters[id];
