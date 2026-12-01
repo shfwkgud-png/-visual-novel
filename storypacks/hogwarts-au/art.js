@@ -362,7 +362,7 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
     ['hair_tie', '성인 장면에서 딥 직전, 머리를 묶는 순간', 'before_deep', 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'],
     ['cheek_pull', '머리를 묶은 뒤 헤어라인 장면 직전, 볼을 살짝 당기고 입을 보여주는 순간', 'after_hair_tie', 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'],
     ['hairline', '딥 진행 중 플레이어가 상대의 머리카락을 누르는 순간', 'during_deep', 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'],
-    ['resting', '방 안에서 플레이어와 둘이 함께 있는 베드 장면 직전', 'before_bed', 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'],
+    ['resting', '플레이어와 함께 있는 베드 장면 직전', 'before_bed', 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'],
   ];
   const hairlineVersions = { malfoy: 'v4', cho: 'v7', maxime: 'v6' };
   for (const [scene, setting, moment, actors] of scenes) {
@@ -401,24 +401,17 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
 
 {
   const art = window.PANDORA_HOGWARTS_ART;
-  const dorms = {
-    gryffindor_dormitory: 'alicia ginny hermione katie lavender',
-    hufflepuff_dormitory: 'hannah',
-    ravenclaw_dormitory: 'cho luna marietta',
-    slytherin_dormitory: 'crabbe daphne goyle malfoy pansy',
-    dormitory: 'bellatrix fleur maxime myrtle narcissa',
-  };
-  for (const [background, actors] of Object.entries(dorms)) {
-    for (const actor of actors.split(' ')) {
-      art.eventCGs[actor + '/dorm_seated'] = {
-        actor, background, kind: 'dorm', outfit: 'default',
-        setting: '저녁이나 밤의 기숙사 침실에서 침대 가장자리에 앉아 플레이어를 내려다보며 대화하는 순간',
-        portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + art.sprites[actor].normal + '.webp',
-        url: 'sd_samples/cg/hogwarts/' + actor + '/dorm_seated_v1.webp',
-      };
-    }
+  const seatedActors = ('alicia ginny hermione katie lavender hannah cho luna marietta ' +
+    'crabbe daphne goyle malfoy pansy bellatrix fleur maxime myrtle narcissa').split(' ');
+  for (const actor of seatedActors) {
+    art.eventCGs[actor + '/dorm_seated'] = {
+      actor, kind: 'dorm', outfit: 'default',
+      setting: '교복 차림으로 앉아 신발을 벗은 발을 플레이어에게 내미는 순간',
+      portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + art.sprites[actor].normal + '.webp',
+      url: 'sd_samples/cg/hogwarts/' + actor + '/dorm_seated_v1.webp',
+    };
   }
-  for (const actor of Object.values(dorms).join(' ').split(' ').concat('parvati')) {
+  for (const actor of seatedActors.concat('parvati')) {
     const sprite = art.sprites[actor];
     sprite.shy = '9_shy_v2';
     sprite.pleasure = '10_pleasure_v3';

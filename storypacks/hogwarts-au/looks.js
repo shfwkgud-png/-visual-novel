@@ -11,7 +11,6 @@
   const idOK=id=>typeof id==='string'&&/^[a-z][a-z0-9_]*$/.test(id);
   const outfitOK=(card,key)=>key==='default'||(['yule','quidditch'].includes(key)&&own(card?.outfits,key));
   const spritePath=url=>typeof url==='string'&&/^sd_samples\/characters\/hogwarts\/[a-z0-9_/]+\.webp$/.test(url);
-  const dormBackground=/^(?:gryffindor_|hufflepuff_|ravenclaw_|slytherin_)?dormitory$/;
   const cgPath=(url,key)=>typeof url==='string'&&(
     /^sd_samples\/cg\/hogwarts\/[a-z0-9_/]+\.webp$/.test(url)||
     (/^[a-z][a-z0-9_]*\/(deepthroat|facial)$/.test(key)&&url===`r2:nsfw_hogwarts_${key.replace('/','_')}`)
@@ -39,7 +38,7 @@
   function sameFace(entry,characters){
     return idOK(entry?.actor)&&own(characters,entry.actor)&&characters[entry.actor]?.img===entry.portrait;
   }
-  const encounterScenes={pov_kiss:'pov_kiss',foot_kiss:'dorm_seated'};
+  const encounterScenes={pov_kiss:'pov_kiss',foot_kiss:'dorm_seated',dorm_seated:'dorm_seated'};
   function encounterCG(data,scenes,activeIds){
     const visuals=object(data.visuals);
     const lines=Array.isArray(data.dialogue)?data.dialogue:[];
@@ -73,8 +72,7 @@
       return entry.backgrounds.includes('*')||entry.backgrounds.includes(state.background)?key:null;
     }
     if(!sameFace(entry,characters)) return null;
-    const footKiss=entry.kind==='dorm'&&visuals.action==='foot_kiss';
-    const present=new Set((entry.kind!=='dorm'||footKiss)&&Array.isArray(activeIds)?activeIds:[]);
+    const present=new Set(Array.isArray(activeIds)?activeIds:[]);
     for(const line of Array.isArray(data.dialogue)?data.dialogue:[]){
       if(idOK(line?.char_id)) present.add(line.char_id);
       if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm'||entry.kind==='kiss')&&Array.isArray(line?.onstage))
@@ -94,9 +92,7 @@
     }else if(entry.kind==='bath'){
       if(state.background!=='prefects_bathroom'||visuals.action!=='bathing') return null;
     }else if(entry.kind==='dorm'){
-      if(visuals.cgPartner!=='player'||!dormBackground.test(state.background)) return null;
-      if(!footKiss&&(present.size!==1||visuals.action!=='dorm_seated'||(clock?.slot!==2&&clock?.slot!==3))) return null;
-      if(entry.background!=='dormitory'&&entry.background!==state.background) return null;
+      if(visuals.cgPartner!=='player'||!['dorm_seated','foot_kiss'].includes(visuals.action)) return null;
     }else return null;
     return key;
   }
@@ -108,14 +104,9 @@
       for(const id of Object.keys(characters||{})) if(own(characters[id]?.outfits,'yule')) outfits[id]='yule';
     for(const [id,key] of Object.entries(snapshot(object(data?.visuals).outfits,characters))) outfits[id]=key;
     const next={version:1,background:bg,outfits,cg:null};
-    if(!changed&&prior.dormDate&&prior.dormDate===clock?.date) next.dormDate=prior.dormDate;
     const response=encounterCG(data||{},scenes,activeIds);
     next.cg=clock?.sorting&&bg==='great_hall'&&url('story/sorting_hat',scenes,characters)
       ?'story/sorting_hat':acceptCG(response,next,characters,scenes,activeIds,clock);
-    if(next.cg&&scenes[next.cg].kind==='dorm'&&response.visuals?.action!=='foot_kiss'){
-      if(next.dormDate&&next.cg!==prior.cg) next.cg=null;
-      else next.dormDate=clock.date;
-    }
     return next;
   }
   function sequence(key,scenes){
@@ -131,7 +122,6 @@
     const id=dialogue?.char_id,key=dialogue?.outfit;
     if(idOK(id)&&own(characters,id)&&outfitOK(characters[id],key)) outfits[id]=key;
     const next={version:1,background:prior.background||null,outfits,cg:url(prior.cg,scenes)?prior.cg:null};
-    if(prior.dormDate) next.dormDate=prior.dormDate;
     if(next.cg){
       const current=scenes[next.cg],root=current.parent||next.cg;
       const frames=scenes[root]?.sequence;
@@ -169,13 +159,13 @@
       +'CG 목록: '+pictures.join(' · ')+'\n'
       +(kisses.length?'1인칭 입술 키스 CG: '+kisses.join(' · ')+'\n플레이어와 현장 인물이 실제로 입술에 입맞추는 순간에 해당 키와 visuals.action="pov_kiss", visuals.cgPartner="player"를 쓴다. 입맞춤을 말로 제안하거나 상대가 물러나면 표시하지 않는다. 발이나 손등에 하는 입맞춤에는 이 컷을 쓰지 않는다. 대상이 말하지 않으면 해당 장면의 onstage에 넣는다. 해당 인물이 부끄러워 볼을 붉히고 시선을 피할 때 emotion="shy", 강한 감정을 겪은 뒤 눈과 몸에 힘이 풀리고 볼이 달아오르는 순간에 emotion="pleasure"를 쓴다. 가벼운 기쁨이나 미소에는 emotion="smile"을 쓴다. 말없는 표정은 나레이터 dialogue의 emotion에 쓰고 onstage에 그 인물 한 명만 넣는다.\n':'')
       +(storyArt.length?'소품·크리처 그림: '+storyArt.join(' · ')+'\n플레이어가 물건이나 크리처를 직접 보는 순간에만 해당 cg 키와 visuals.action="story_reveal"을 넣는다. 소문이나 과거 이야기에서 언급한 경우, 멀리 있거나 이미 가려진 경우에는 쓰지 않는다. 그림을 쓰려고 발견이나 등장을 앞당기지 않는다. 퍽스(fawkes), 아라고그(aragog), 벅빅(buckbeak), 디멘터(dementors), 나기니(nagini)는 실제로 눈앞에 나타났을 때 onstage에 넣을 수 있다.\n':'')
-      +(dorms.length?'기숙사 침실 CG: '+dorms.join(' · ')+'\n저녁이나 밤에 기숙사 침실에서 둘이 대화하던 중, 상대가 실제로 침대 가장자리에 살짝 기대어 앉아 플레이어를 내려다보는 순간에만 해당 키와 visuals.action="dorm_seated", visuals.cgPartner="player"를 넣는다. 해당 인물이 대사 또는 onstage에 있어야 한다. 공용실과 다른 인물이 함께 있는 장면에는 쓰지 않는다. 발에 실제로 입을 맞췄을 때에는 같은 /dorm_seated 키에 visuals.action="foot_kiss", visuals.cgPartner="player"를 쓴다. 이때는 낮이나 같은 방문에서 이미 표시된 경우도 가능하다. 대상이 말하지 않으면 onstage에 넣는다.\n':'')
+      +(dorms.length?'교복 차림 발 내미는 CG: '+dorms.join(' · ')+'\n교복 차림의 인물이 앉아서 신발을 벗은 발을 플레이어에게 내미는 행동이 실제로 일어났을 때 해당 키와 visuals.action="dorm_seated", visuals.cgPartner="player"를 쓴다. 장소와 시간대에 관계없이 다른 인물과 함께 있는 장면에서도 해당 인물의 컷을 고른다. 발에 실제로 입을 맞췄을 때에는 같은 키에 visuals.action="foot_kiss", visuals.cgPartner="player"를 쓴다. 대상이 말하지 않으면 onstage에 넣는다.\n':'')
       +(baths.length?'반장 욕실 CG: '+baths.join(' · ')+'\n반장 욕실(prefects_bathroom)에서 대상 인물이 실제로 욕조에 들어가 있는 때만 visuals.action="bathing"과 함께 해당 CG를 고른다. /bath_reclining은 옆으로 기대 앉은 자세, /bath_witcher는 양팔을 욕조 양쪽에 걸치고 다리를 앞으로 뻗은 자세, /bath_manga는 두 손을 머리 뒤에 받친 자세다. 현재 자세에 해당하는 컷이 없으면 cg=null이다.\n':'')
       +(adultIds.length?'성인용 CG: '+adultIds.map(id=>id+'/deepthroat, '+id+'/facial').join(' · ')+'\n':'')
       +(localAdultKeys.length?'추가 장면 CG: '+localAdultKeys.join(' · ')+'\n':'')
       +'cg는 위의 정확한 키 또는 null이다. 함께 춤·데이트·손잡기 같은 친밀한 순간이 유저와 실제로 성립한 때에만 romance 그림을 쓴다. visuals.cgPartner="player", visuals.cgConsent="mutual"를 함께 적는다. NPC끼리의 동행·춤에는 유저 시점 CG를 쓰지 않는다. 호감 점수만으로 관계·동의를 확정하지 않는다. 기존 배우자·파트너·가족 관계를 임의로 지우지 않으며, 실제 RP에서 달라진 관계가 있다면 그 경위를 따른다. 현장에 없거나 이미 죽은 인물을 삽화 때문에 등장시키지 않는다.\n'
       +(adultIds.length||localAdultKeys.length?'성인용 CG는 이 성인 AU에서 플레이어와 해당 인물이 함께하는 실제 성인 장면에서만 쓴다. visuals.action="adult"과 visuals.cgPartner="player"를 함께 적는다. /deepthroat와 /facial은 해당 행위가 실제로 진행될 때만 고른다. 해당하지 않는 장면에서는 cg=null이다.\n':'')
-      +(localAdultKeys.length?'추가 컷의 정확한 순서: /hair_tie=상대가 머리를 묶는 순간(visuals.cgMoment="before_deep"), /cheek_pull=머리를 묶은 뒤, 헤어라인 전 볼을 살짝 당기고 입을 보여주는 순간(visuals.cgMoment="after_hair_tie"), /hairline=딥 진행 중 플레이어가 상대의 머리카락을 누르는 순간(visuals.cgMoment="during_deep"). /resting=방 안에서 플레이어와 둘이 함께 있는 베드 장면 직전(visuals.cgMoment="before_bed")은 별개다. 이 순간이 실제 서사에 없으면 해당 CG를 쓰지 않는다. 이 네 컷 외에는 cgMoment를 쓰지 않는다.\n':'')
+      +(localAdultKeys.length?'추가 컷의 정확한 순서: /hair_tie=상대가 머리를 묶는 순간(visuals.cgMoment="before_deep"), /cheek_pull=머리를 묶은 뒤, 헤어라인 전 볼을 살짝 당기고 입을 보여주는 순간(visuals.cgMoment="after_hair_tie"), /hairline=딥 진행 중 플레이어가 상대의 머리카락을 누르는 순간(visuals.cgMoment="during_deep"). /resting=플레이어와 함께 있는 베드 장면 직전(visuals.cgMoment="before_bed")은 별개다. 이 네 컷에는 장소나 시간대 제한이 없으며 실제 서사에 등장한 순간에 고른다. 이 네 컷 외에는 cgMoment를 쓰지 않는다.\n':'')
       +'비행 CG는 실제 빗자루 탑승 장면에서만, 해당 인물의 quidditch 의상과 visuals.action="flying"을 함께 쓴다. 삽화의 복장과 현재 복장을 일치시킨다. 장면이 끝나면 cg=null. visuals는 표시 메타데이터이므로 NPC가 말로 설명하지 않는다.\n'
       +'현재 착장: '+JSON.stringify(Object.fromEntries(Object.entries(snapshot(state?.outfits,characters)).filter(([id])=>inScene(id))));
   }
