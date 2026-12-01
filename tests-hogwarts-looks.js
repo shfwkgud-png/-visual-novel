@@ -122,7 +122,7 @@ for(const scene of ['hair_tie','cheek_pull','resting']){
 assert(pansyPrompt.includes('pansy/hairline'));
 assert.equal(L.sprite(story.characters.pansy,'sad','default'),p+'pansy/2d/4_sadness_v1.webp');
 assert.equal(L.sprite(story.characters.pansy,'pain','default'),p+'pansy/2d/6_pain_v1.webp');
-assert.equal(story.eventCGs['pansy/pov_kiss'].url,q+'pansy/pov_kiss_v2.webp');
+assert.equal(story.eventCGs['pansy/pov_kiss'].url,q+'pansy/kiss_approach_v1.webp');
 assert(adultPrompt.includes('malfoy/hairline'));
 assert(adultPrompt.includes('/hair_tie=상대가 머리를 묶는 순간'));
 assert(adultPrompt.includes('/cheek_pull=머리를 묶은 뒤, 헤어라인 전'));
@@ -209,7 +209,19 @@ for(const step of kissSteps){
   assert.equal(L.line(JSON.parse(JSON.stringify(playing)),{char_id:'malfoy'},story.characters,story.eventCGs).cg,step.kissFrame);
 }
 assert.equal(L.line(playing,kissSteps[0],story.characters,story.eventCGs).cg,'malfoy/kiss_contact','no replay by a later dialogue');
-assert.equal(L.sequence('hermione/pov_kiss',story.eventCGs).length,0);
+for(const [key,entry] of kissEntries){
+  const steps=L.sequence(key,story.eventCGs);
+  assert.equal(steps.length,3,key);
+  const expected=[key,entry.actor+'/kiss_before',entry.actor+'/kiss_contact'];
+  let state=L.scene(before,{cg:key,dialogue:[{char_id:entry.actor}],visuals:{action:'pov_kiss',cgPartner:'player'}},'library',story.characters,story.eventCGs,[]);
+  for(let i=0;i<steps.length;i++){
+    state=L.line(state,steps[i],story.characters,story.eventCGs);
+    assert.equal(state.cg,expected[i],key);
+    const asset=L.url(state.cg,story.eventCGs,story.characters);
+    assert(fs.existsSync(asset),asset);
+    assert.equal(story.eventCGs[state.cg].portrait,story.characters[entry.actor].img);
+  }
+}
 assert.equal(artScene({},'library',playing).cg,null);
 assert(!adultPrompt.includes('malfoy/kiss_before'),'internal sequence frames are not model-selectable');
 const storyArt=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='story');

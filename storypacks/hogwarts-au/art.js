@@ -425,18 +425,20 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
 
 {
   const scenes=window.PANDORA_HOGWARTS_ART.eventCGs;
-  const kiss=scenes['malfoy/pov_kiss'];
-  kiss.url='sd_samples/cg/hogwarts/malfoy/kiss_approach_v1.webp';
-  kiss.sequence=[
-    {cg:'malfoy/pov_kiss',text:'말포이가 고개를 조금 기울이며 당신 쪽으로 다가온다.'},
-    {cg:'malfoy/kiss_before',text:'거리가 좁혀지고, 말포이의 입술이 바로 앞에서 잠깐 머문다.'},
-    {cg:'malfoy/kiss_contact',text:'말포이가 눈을 감는다. 두 사람의 입술이 조심스럽게 맞닿는다.'},
-  ];
-  for(const stage of ['before','contact']) scenes['malfoy/kiss_'+stage]={
-    actor:'malfoy',kind:'kiss_frame',parent:'malfoy/pov_kiss',portrait:kiss.portrait,
-    setting:stage==='before'?'입맞추기 직전':'입술이 맞닿는 순간',
-    url:'sd_samples/cg/hogwarts/malfoy/kiss_'+stage+'_v1.webp',
-  };
+  for(const [key,kiss] of Object.entries(scenes).filter(([,entry])=>entry.kind==='kiss')){
+    const actor=kiss.actor;
+    kiss.url='sd_samples/cg/hogwarts/'+actor+'/kiss_approach_v1.webp';
+    kiss.sequence=[
+      {cg:key,text:'그녀가 고개를 조금 기울이며 당신 쪽으로 다가온다.'},
+      {cg:actor+'/kiss_before',text:'거리가 좁혀지고, 그녀의 입술이 바로 앞에서 잠깐 머문다.'},
+      {cg:actor+'/kiss_contact',text:'그녀가 눈을 감는다. 두 사람의 입술이 조심스럽게 맞닿는다.'},
+    ];
+    for(const stage of ['before','contact']) scenes[actor+'/kiss_'+stage]={
+      actor,kind:'kiss_frame',parent:key,portrait:kiss.portrait,
+      setting:stage==='before'?'입맞추기 직전':'입술이 맞닿는 순간',
+      url:'sd_samples/cg/hogwarts/'+actor+'/kiss_'+stage+'_v1.webp',
+    };
+  }
 }
 
 for (const [id, years, rooms, setting] of [

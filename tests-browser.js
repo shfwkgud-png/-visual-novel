@@ -2296,7 +2296,7 @@ async function hogwartsLooksCheck(ctx){
     ]){
       await enterText(page,'[친밀 장면 검증] '+input);
       await drainDialogue(page);
-      assert.equal(await page.evaluate(()=>currentCG),expected?'hermione/'+expected:null,input);
+      assert.equal(await page.evaluate(()=>currentCG),expected?'hermione/'+(expected==='pov_kiss'?'kiss_contact':expected):null,input);
       if(emotion){
         const sprite=page.locator('#sprite_hermione');
         assert.equal(await sprite.getAttribute('src'),'sd_samples/characters/hogwarts/hermione/2d/'+emotion+'.webp');
@@ -2310,10 +2310,10 @@ async function hogwartsLooksCheck(ctx){
       }
       if(expected){
         const image=page.locator('#eventCG');
-        assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/hermione/'+expected+'_v1.webp');
+        assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/hermione/'+(expected==='pov_kiss'?'kiss_contact':expected)+'_v1.webp');
         await image.evaluate(element=>element.decode());
         assert(await image.isVisible());
-        assert.equal(await page.evaluate(()=>dialogueLog.findLast(row=>!row.isPlayer).cg),'hermione/'+expected);
+        assert.equal(await page.evaluate(()=>dialogueLog.findLast(row=>!row.isPlayer).cg),'hermione/'+(expected==='pov_kiss'?'kiss_contact':expected));
       }
     }
   });
@@ -2337,7 +2337,7 @@ async function hogwartsLooksCheck(ctx){
       const image=page.locator(portrait?'#sprite_pansy':'#eventCG');
       assert.equal(await image.getAttribute('src'),portrait
         ?'sd_samples/characters/hogwarts/pansy/2d/'+asset+'.webp'
-        :'sd_samples/cg/hogwarts/pansy/'+asset+(asset==='dorm_seated'?'_v1':'_v2')+'.webp',input);
+        :'sd_samples/cg/hogwarts/pansy/'+(asset==='pov_kiss'?'kiss_contact_v1':asset+(asset==='dorm_seated'?'_v1':'_v2'))+'.webp',input);
       await image.evaluate(el=>el.decode());
       assert(await image.isVisible());
     }
@@ -2397,6 +2397,39 @@ async function hogwartsLooksCheck(ctx){
     await drainDialogue(page);
     assert.equal(await page.evaluate(()=>currentCG),'malfoy/kiss_contact');
     await page.evaluate(()=>{showEventCG=window._kissOriginalCG;delete window._kissOriginalCG;});
+  });
+  await check(ctx,'Hogwarts women each play their own ordered three-frame kiss',async()=>{
+    const ids=await page.evaluate(()=>Object.values(STORY.eventCGs).filter(entry=>entry.kind==='kiss').map(entry=>entry.actor));
+    assert.equal(ids.length,20);
+    for(const id of ids){
+      await page.evaluate(id=>{
+        document.querySelectorAll('#choiceBox').forEach(element=>element.remove());
+        inputMode=false;inputBar.style.display='none';waitingForTap=false;
+        const reply={narration:'',cg:id+'/pov_kiss',background:'library',choices:null,state_update:null,
+          visuals:{action:'pov_kiss',cgPartner:'player',outfits:{[id]:'default'}},
+          dialogue:[{char_id:id,speaker:CHARACTERS[id].name,emotion:'normal',text:'잠깐, 가까이 와 봐.'}]};
+        gameHistory.push({role:'assistant',content:JSON.stringify(reply)});
+        processResponse(reply,[id]);
+      },id);
+      for(const stage of ['pov_kiss','kiss_before','kiss_contact']){
+        for(let attempt=0;attempt<20&&await page.evaluate(()=>currentCG)!==id+'/'+stage;attempt++){
+          await page.evaluate(()=>navNext());await page.waitForTimeout(60);
+        }
+        assert.equal(await page.evaluate(()=>currentCG),id+'/'+stage);
+        const expected=await page.evaluate(key=>STORY.eventCGs[key].url,id+'/'+stage);
+        const image=page.locator('#eventCG');
+        assert.equal(await image.getAttribute('src'),expected);
+        const dimensions=await image.evaluate(async element=>{await element.decode();return [element.naturalWidth,element.naturalHeight];});
+        assert(dimensions[0]>=800&&dimensions[1]>dimensions[0],id+'/'+stage);
+        assert.equal(await page.locator('#charLayer').evaluate(layer=>getComputedStyle(layer).opacity),'0');
+      }
+      await page.evaluate(()=>historyBack());
+      assert.equal(await page.evaluate(()=>currentCG),id+'/kiss_before');
+      await page.evaluate(()=>exitHistory());
+      assert.equal(await page.evaluate(()=>currentCG),id+'/kiss_contact');
+      await drainDialogue(page);
+      console.log('PASS '+id+' approach → before → contact, history restored');
+    }
   });
   await check(ctx,'Hogwarts pending per-line wardrobe survives restore and legacy saves infer a ballroom look',async()=>{
     const result=await page.evaluate(()=>{
