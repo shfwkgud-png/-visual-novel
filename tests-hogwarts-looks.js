@@ -113,13 +113,16 @@ const pansyPrompt=L.prompt(story.characters,story.eventCGs,before,3,new Set(['pa
 for(const scene of ['hair_tie','cheek_pull','resting']){
   const key='pansy/'+scene,entry=story.eventCGs[key];
   assert(pansyPrompt.includes(key));
-  assert.equal(entry.url,q+'pansy/'+scene+'_v1.webp');
+  assert.equal(entry.url,q+'pansy/'+scene+'_v2.webp');
   assert(fs.existsSync(entry.url));
   const frame={cg:key,dialogue:[{char_id:null,onstage:['pansy']}],visuals:{action:'adult',cgPartner:'player',cgMoment:momentByScene[scene]}};
   assert.equal(L.scene(before,frame,'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,key);
   assert.equal(L.scene(before,{...frame,visuals:{...frame.visuals,cgMoment:'during_deep'}},'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,null);
 }
 assert(!pansyPrompt.includes('pansy/hairline'));
+assert.equal(L.sprite(story.characters.pansy,'sad','default'),p+'pansy/2d/4_sadness_v1.webp');
+assert.equal(L.sprite(story.characters.pansy,'pain','default'),p+'pansy/2d/6_pain_v1.webp');
+assert.equal(story.eventCGs['pansy/pov_kiss'].url,q+'pansy/pov_kiss_v2.webp');
 assert(adultPrompt.includes('malfoy/hairline'));
 assert(adultPrompt.includes('/hair_tie=상대가 머리를 묶는 순간'));
 assert(adultPrompt.includes('/cheek_pull=머리를 묶은 뒤, 헤어라인 전'));
@@ -142,7 +145,7 @@ for(const [key,entry] of bathEntries){
 assert(adultPrompt.includes('visuals.action="bathing"'));
 assert(!adultPrompt.includes('luna/bath_manga'));
 const dormEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='dorm');
-assert.equal(dormEntries.length,18);
+assert.equal(dormEntries.length,19);
 const evening={date:'1991-09-05',slot:2};
 for(const [key,entry] of dormEntries){
   const room=entry.background==='dormitory'?'gryffindor_dormitory':entry.background;
@@ -168,7 +171,7 @@ for(const [key,entry] of dormEntries){
 assert(adultPrompt.includes('visuals.action="dorm_seated"'));
 assert(adultPrompt.includes('visuals.action="foot_kiss"'));
 assert(adultPrompt.includes('visuals.action="pov_kiss"'));
-const shyIds=new Set([...dormEntries.map(([,entry])=>entry.actor),'parvati','pansy']);
+const shyIds=new Set([...dormEntries.map(([,entry])=>entry.actor),'parvati']);
 const kissEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='kiss');
 assert.deepEqual(new Set(kissEntries.map(([,entry])=>entry.actor)),shyIds);
 for(const [key,entry] of kissEntries){

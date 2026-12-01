@@ -966,13 +966,13 @@ function hogwartsArtReply(kind, user = '', body = {}) {
   if(user.includes('[팬시 에셋 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
     const turn=user.slice(user.lastIndexOf('[팬시 에셋 검증]'));
-    const scene=turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('침대')?'resting':null;
+    const scene=turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('다리')?'dorm_seated':turn.includes('침대')?'resting':null;
     const moment={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed'}[scene];
-    const emotion=turn.includes('칭찬')?'shy':turn.includes('여운')?'pleasure':'normal';
+    const emotion=turn.includes('칭찬')?'shy':turn.includes('여운')?'pleasure':turn.includes('슬픔')?'sad':turn.includes('아픔')?'pain':'normal';
     const narration=turn.includes('입술')?'당신과 팬시의 입술이 잠시 맞닿았다.':
-      ({hair_tie:'팬시가 고무줄로 짧은 머리를 반쯤 묶는다.',cheek_pull:'팬시가 손끝으로 볼을 살짝 당긴다.',resting:'팬시가 침대 가장자리에 앉아 조용히 쉰다.'}[scene]||'팬시의 표정이 달라진다.');
+      ({hair_tie:'팬시가 고무줄로 짧은 머리를 반쯤 묶는다.',cheek_pull:'팬시가 손끝으로 볼을 살짝 당긴다.',resting:'팬시가 침대에 기대 누워 조용히 쉰다.',dorm_seated:'팬시가 다리를 꼬고 침대 가장자리에 앉는다.'}[scene]||'팬시의 표정이 달라진다.');
     return {narration,background:'slytherin_dormitory',cg:scene?'pansy/'+scene:null,mood:'calm',
-      visuals:scene?{action:'adult',cgPartner:'player',cgMoment:moment}:null,
+      visuals:scene==='dorm_seated'?{action:'dorm_seated',cgPartner:'player'}:scene?{action:'adult',cgPartner:'player',cgMoment:moment}:null,
       dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:turn.endsWith('칭찬한다.')?'그렇게 말하니 쑥스럽네.':({hair_tie:'이렇게 하면 머리가 덜 걸리겠지.',cheek_pull:'이 정도면 조금 웃기지 않아?',resting:'여긴 생각보다 조용하네.'}[scene]||'잠깐 이대로 있자.'),emotion}],
       state_update:{},choices:[],chronicle:[]};
   }
@@ -2305,22 +2305,25 @@ async function hogwartsLooksCheck(ctx){
       }
     }
   });
-  await check(ctx,'Hogwarts Pansy portraits and four scene images load from typed turns',async()=>{
-    await page.evaluate(()=>{gameState.hogwarts.scene.lastLocation='slytherin_dormitory';setBg('slytherin_dormitory');});
+  await check(ctx,'Hogwarts Pansy portraits and five scene images load from typed turns',async()=>{
+    await page.evaluate(()=>{gameState.hogwarts.slot=2;gameState.hogwarts.scene.lastLocation='slytherin_dormitory';setBg('slytherin_dormitory');});
     for(const [input,asset,portrait] of [
       ['팬시를 칭찬한다.','9_shy_v2',true],
       ['팬시가 여운을 느낀다.','10_pleasure_v3',true],
+      ['팬시가 슬픔을 느낀다.','4_sadness_v1',true],
+      ['팬시가 아픔을 느낀다.','6_pain_v1',true],
       ['팬시의 입술에 입맞춘다.','pov_kiss'],
       ['팬시가 짧은 머리를 묶는다.','hair_tie'],
       ['팬시가 볼을 살짝 당긴다.','cheek_pull'],
-      ['팬시가 침대 가장자리에 앉는다.','resting'],
+      ['팬시가 침대에 기대어 쉰다.','resting'],
+      ['팬시가 다리를 꼬고 침대 가장자리에 앉는다.','dorm_seated'],
     ]){
       await enterText(page,'[팬시 에셋 검증] '+input);
       await drainDialogue(page);
       const image=page.locator(portrait?'#sprite_pansy':'#eventCG');
       assert.equal(await image.getAttribute('src'),portrait
         ?'sd_samples/characters/hogwarts/pansy/2d/'+asset+'.webp'
-        :'sd_samples/cg/hogwarts/pansy/'+asset+'_v1.webp',input);
+        :'sd_samples/cg/hogwarts/pansy/'+asset+(asset==='dorm_seated'?'_v1':'_v2')+'.webp',input);
       await image.evaluate(el=>el.decode());
       assert(await image.isVisible());
     }

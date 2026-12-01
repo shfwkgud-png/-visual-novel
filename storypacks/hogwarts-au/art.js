@@ -185,7 +185,7 @@ window.PANDORA_HOGWARTS_ART = {
     "neville": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger","sad":"4_sadness","pleasure":"5_pleasure","pain":"6_pain"},
     "ollivander": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger"},
     "padma": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger"},
-    "pansy": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger"},
+    "pansy": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger","sad":"4_sadness_v1","pain":"6_pain_v1"},
     "parvati": {"normal":"1_neutral","smile":"2_joy","angry":"3_anger"},
     "peeves": {"normal":"1_neutral"},
     "penelope": {"normal":"1_neutral"},
@@ -367,7 +367,10 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
   const hairlineVersions = { malfoy: 'v4', cho: 'v7', maxime: 'v6' };
   for (const [scene, setting, moment, actors] of scenes) {
     for (const actor of actors.split(' ')) {
-      const version = scene === 'hairline' ? (hairlineVersions[actor] || 'v2') : actor === 'malfoy' && scene === 'resting' ? 'v4' : actor === 'malfoy' && scene === 'cheek_pull' ? 'v3' : 'v1';
+      const version = scene === 'hairline' ? (hairlineVersions[actor] || 'v2')
+        : actor === 'pansy' ? 'v2'
+        : actor === 'malfoy' && scene === 'resting' ? 'v4'
+        : actor === 'malfoy' && scene === 'cheek_pull' ? 'v3' : 'v1';
       art.eventCGs[actor + '/' + scene] = {
         actor, setting, moment, kind: 'adult', outfit: 'default',
         portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + art.sprites[actor].normal + '.webp',
@@ -402,7 +405,7 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
     gryffindor_dormitory: 'alicia ginny hermione katie lavender',
     hufflepuff_dormitory: 'hannah',
     ravenclaw_dormitory: 'cho luna marietta',
-    slytherin_dormitory: 'crabbe daphne goyle malfoy',
+    slytherin_dormitory: 'crabbe daphne goyle malfoy pansy',
     dormitory: 'bellatrix fleur maxime myrtle narcissa',
   };
   for (const [background, actors] of Object.entries(dorms)) {
@@ -415,14 +418,14 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
       };
     }
   }
-  for (const actor of Object.values(dorms).join(' ').split(' ').concat('parvati','pansy')) {
+  for (const actor of Object.values(dorms).join(' ').split(' ').concat('parvati')) {
     const sprite = art.sprites[actor];
     sprite.shy = '9_shy_v2';
     sprite.pleasure = '10_pleasure_v3';
     art.eventCGs[actor + '/pov_kiss'] = {
       actor, kind: 'kiss', setting: '플레이어 시점에서 실제로 입술에 입맞추는 순간',
       portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + sprite.normal + '.webp',
-      url: 'sd_samples/cg/hogwarts/' + actor + '/pov_kiss_v1.webp',
+      url: 'sd_samples/cg/hogwarts/' + actor + '/pov_kiss_' + (actor === 'pansy' ? 'v2' : 'v1') + '.webp',
     };
   }
 }
