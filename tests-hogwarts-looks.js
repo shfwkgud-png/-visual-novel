@@ -139,6 +139,7 @@ for(const [key,entry] of bathEntries){
   const sample={cg:key,dialogue:[{char_id:null,onstage:[entry.actor]}],visuals:{action:'bathing'}};
   assert.equal(L.url(key,story.eventCGs,story.characters),entry.url,key);
   assert(fs.existsSync(entry.url),key+' asset missing');
+  if(entry.actor==='pansy') assert.equal(entry.url,q+key+'_v2.webp');
   assert.equal(L.scene(before,sample,'prefects_bathroom',story.characters,story.eventCGs,[]).cg,key);
   assert.equal(L.scene(before,sample,'library',story.characters,story.eventCGs,[]).cg,null);
   assert.equal(L.scene(before,{...sample,visuals:{}},'prefects_bathroom',story.characters,story.eventCGs,[]).cg,null);

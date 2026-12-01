@@ -2342,7 +2342,7 @@ async function hogwartsLooksCheck(ctx){
       await enterText(page,'[팬시 에셋 검증] '+input);
       await drainDialogue(page);
       const image=page.locator('#eventCG');
-      assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/pansy/bath_'+pose+'_v1.webp',input);
+      assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/pansy/bath_'+pose+'_v2.webp',input);
       await image.evaluate(el=>el.decode());
       assert(await image.isVisible());
       assert.equal(await page.evaluate(()=>dialogueLog.findLast(row=>!row.isPlayer).cg),'pansy/bath_'+pose);

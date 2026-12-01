@@ -393,7 +393,7 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
       art.eventCGs[actor + '/' + scene] = {
         actor, setting, kind: 'bath', outfit: 'default',
         portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/' + art.sprites[actor].normal + '.webp',
-        url: 'sd_samples/cg/hogwarts/' + actor + '/' + scene + '_v1.webp',
+        url: 'sd_samples/cg/hogwarts/' + actor + '/' + scene + (actor === 'pansy' ? '_v2' : '_v1') + '.webp',
       };
     }
   }
