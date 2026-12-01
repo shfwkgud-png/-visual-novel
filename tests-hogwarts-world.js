@@ -345,7 +345,7 @@ assert.equal(activeGenerated.size,180);
 for(const [id,version,count] of [['harry','v5',6],['percy','v2',3],['snape','v3',6],['crabbe','v4',6],['goyle','v4',6]]){
   const card=pack.characters[id];
   assert.equal(card.img,`sd_samples/characters/hogwarts/${id}/2d/1_neutral_${version}.webp`);
-  const legacy=Object.values(card.emoImgs).filter(url=>!/\/(?:9_shy|10_pleasure)_v1\.webp$/.test(url));
+  const legacy=Object.values(card.emoImgs).filter(url=>!/\/(?:9_shy_v2|10_pleasure_v3)\.webp$/.test(url));
   assert.equal(new Set(legacy).size,count-(card.emoImgs.shy?1:0),id);
   for(const sprite of legacy) assert(activeGenerated.has(sprite),sprite);
 }

@@ -162,8 +162,8 @@ const kissEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==
 assert.deepEqual(new Set(kissEntries.map(([,entry])=>entry.actor)),shyIds);
 for(const [key,entry] of kissEntries){
   const c=story.characters[entry.actor];
-  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+'/2d/9_shy_v1.webp');
-  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+'/2d/10_pleasure_v1.webp');
+  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+'/2d/9_shy_v2.webp');
+  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+'/2d/10_pleasure_v3.webp');
   const data={cg:key,visuals:{action:'pov_kiss',cgPartner:'player'},dialogue:[{speaker:'나레이터',onstage:[entry.actor]}]};
   assert.equal(L.scene(before,data,'corridor',story.characters,story.eventCGs,[]).cg,key);
   assert.equal(L.scene(before,{...data,dialogue:[]},'corridor',story.characters,story.eventCGs,[]).cg,null);

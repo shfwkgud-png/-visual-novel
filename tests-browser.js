@@ -2209,8 +2209,8 @@ async function hogwartsLooksCheck(ctx){
       setBg('gryffindor_dormitory');
     });
     for(const [input,expected,emotion] of [
-      ['헤르미온느에게 칭찬을 건넨다.',null,'9_shy_v1'],
-      ['둘만의 순간의 여운을 즐긴다.',null,'10_pleasure_v1'],
+      ['헤르미온느에게 칭찬을 건넨다.',null,'9_shy_v2'],
+      ['둘만의 순간의 여운을 즐긴다.',null,'10_pleasure_v3'],
       ['헤르미온느의 입술에 입맞춘다.','pov_kiss'],
       ['헤르미온느의 뺨에 입맞춘다.',null],
       ['헤르미온느의 발등에 입맞춘다.','dorm_seated'],
@@ -2221,7 +2221,13 @@ async function hogwartsLooksCheck(ctx){
       if(emotion){
         const sprite=page.locator('#sprite_hermione');
         assert.equal(await sprite.getAttribute('src'),'sd_samples/characters/hogwarts/hermione/2d/'+emotion+'.webp');
-        await sprite.evaluate(image=>image.decode());
+        const framing=await sprite.evaluate(async image=>{
+          const neutral=new Image();
+          neutral.src=CHARACTERS.hermione.img;
+          await Promise.all([image.decode(),neutral.decode()]);
+          return [[image.naturalWidth,image.naturalHeight],[neutral.naturalWidth,neutral.naturalHeight]];
+        });
+        assert.deepEqual(framing[0],framing[1]);
       }
       if(expected){
         const image=page.locator('#eventCG');
