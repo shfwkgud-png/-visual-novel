@@ -33,6 +33,7 @@ const spectators=L.scene(before,{},'quidditch',chars,scenes,['harry','ron']);
 assert.deepEqual(spectators.outfits,{},'a pitch backdrop never dresses spectators as players');
 const flight={cg:'harry/flying',dialogue:[{char_id:'harry'}],visuals:{outfits:{harry:'quidditch'},action:'flying'}};
 assert.equal(L.scene(before,flight,'quidditch',chars,scenes,[]).cg,'harry/flying');
+assert.equal(L.scene(before,flight,'hogwarts_grounds',chars,scenes,[]).cg,'harry/flying');
 assert.equal(L.scene(before,{...flight,visuals:{outfits:{harry:'quidditch'}}},'quidditch',chars,scenes,[]).cg,null);
 assert.equal(L.scene(before,{...flight,dialogue:[]},'quidditch',chars,scenes,[]).cg,null);
 const date={cg:'hermione/together',dialogue:[{char_id:'hermione'}],visuals:{cgPartner:'player',cgConsent:'mutual'}};
@@ -46,6 +47,8 @@ assert.equal(L.scene(before,{...date,cg:'unknown/together'},'library',chars,scen
 const dance={...date,cg:'hermione/dance'};
 const danceScene=L.scene(before,dance,'ballroom',chars,scenes,[]);
 assert.equal(danceScene.cg,'hermione/dance');
+const danceOutside={...dance,visuals:{...dance.visuals,outfits:{hermione:'yule'}}};
+assert.equal(L.scene(before,danceOutside,'courtyard',chars,scenes,[]).cg,'hermione/dance');
 assert.equal(L.scene(before,dance,'library',chars,scenes,[]).cg,null,'a gown CG cannot cover a uniform scene');
 const changed=L.line(danceScene,{char_id:'hermione',outfit:'default'},chars,scenes);
 assert.equal(changed.outfits.hermione,'default');
@@ -242,6 +245,11 @@ for(const [key,entry] of storyArt){
 }
 const firstYearArt=L.prompt(story.characters,story.eventCGs,before,1);
 const libraryArt=L.prompt(story.characters,story.eventCGs,before,1,new Set(['hermione']));
+assert(libraryArt.includes('일반 인물 CG는 인물, 행동, 복장이 맞으면 장소나 시간대와 관계없이'));
+for(const [id,year] of [['riddle_diary',2],['time_turner',3],['golden_egg',4],['slytherin_locket',5],['cave_decoy_locket',6]]){
+  const key='story/'+id,reveal={cg:key,visuals:{action:'story_reveal'}};
+  assert.equal(L.scene(before,reveal,'slytherin_dormitory',story.characters,story.eventCGs,[],{year}).cg,key);
+}
 assert(libraryArt.includes('hermione/dance'));
 assert(!libraryArt.includes('malfoy/dance'));
 assert(libraryArt.includes('story/philosophers_stone'),'a global story illustration does not need a present actor');

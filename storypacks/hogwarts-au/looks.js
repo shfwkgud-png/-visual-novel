@@ -155,6 +155,7 @@
     return '\n\n## 호그와트 장면 의상·유저 시점 삽화\n'
       +'현장 인물이 하는 말은 dialogue에 화자별로 쓴다. 크래브=crabbe, 고일=goyle. 플레이어가 말을 건 상대는 자기 말투로 직접 답한다. 말없이 모습을 보이는 행동은 dialogue에 {"speaker":"나레이터","char_id":null,"onstage":["인물ID"],"text":"눈앞의 행동"} 형식으로 넣는다. onstage에는 이 순간 화면에 보일 한두 인물만 적는다. 다른 장소의 일이나 대화 중 언급한 사람은 빼고, 같은 행동을 narration에 중복하지 않는다.\n'
       +'실제 현재 장면에 맞는 그림만 고른다. 의상은 dialogue 항목의 outfit에 default/yule/quidditch를 넣고, 복장이 바뀌는 응답에는 visuals.outfits에도 char_id별로 적는다. yule=무도회 예복, quidditch=참가 선수의 경기복이다. 관중을 경기복으로 갈아입히지 않는다. 없는 의상·CG 키는 만들지 않는다.\n'
+      +'일반 인물 CG는 인물, 행동, 복장이 맞으면 장소나 시간대와 관계없이 고른다. CG 설명의 장소명은 그림이 그려진 배경을 설명한다. 목욕이나 특정 장소의 스토리 이벤트처럼 장소가 표시 조건인 컷에는 아래에 해당 조건을 따로 적는다.\n'
       +'의상 목록: '+looks.join(' · ')+'\n'
       +'CG 목록: '+pictures.join(' · ')+'\n'
       +(kisses.length?'1인칭 입술 키스 CG: '+kisses.join(' · ')+'\n플레이어와 현장 인물이 실제로 입술에 입맞추는 순간에 해당 키와 visuals.action="pov_kiss", visuals.cgPartner="player"를 쓴다. 입맞춤을 말로 제안하거나 상대가 물러나면 표시하지 않는다. 발이나 손등에 하는 입맞춤에는 이 컷을 쓰지 않는다. 대상이 말하지 않으면 해당 장면의 onstage에 넣는다. 해당 인물이 부끄러워 볼을 붉히고 시선을 피할 때 emotion="shy", 강한 감정을 겪은 뒤 눈과 몸에 힘이 풀리고 볼이 달아오르는 순간에 emotion="pleasure"를 쓴다. 가벼운 기쁨이나 미소에는 emotion="smile"을 쓴다. 말없는 표정은 나레이터 dialogue의 emotion에 쓰고 onstage에 그 인물 한 명만 넣는다.\n':'')
