@@ -130,7 +130,9 @@ assert(adultPrompt.includes('cgMoment="after_hair_tie"'));
 assert(adultPrompt.includes('cgMoment="before_bed"'));
 assert(!adultPrompt.split('\n').find(line=>line.startsWith('성인용 CG는')).includes('cgConsent'));
 const bathEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='bath');
-assert.equal(bathEntries.length,42);
+assert.equal(bathEntries.length,45);
+assert.deepEqual(bathEntries.filter(([,entry])=>entry.actor==='pansy').map(([key])=>key),
+  ['pansy/bath_reclining','pansy/bath_witcher','pansy/bath_manga']);
 assert.deepEqual(bathEntries.filter(([,entry])=>entry.actor==='luna').map(([key])=>key),['luna/bath_reclining']);
 assert.equal(story.eventCGs['crabbe/bath_witcher'],undefined);
 for(const [key,entry] of bathEntries){

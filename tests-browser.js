@@ -966,6 +966,12 @@ function hogwartsArtReply(kind, user = '', body = {}) {
   if(user.includes('[팬시 에셋 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
     const turn=user.slice(user.lastIndexOf('[팬시 에셋 검증]'));
+    if(turn.includes('욕조')){
+      const pose=turn.includes('머리 뒤')?'manga':turn.includes('양쪽')?'witcher':'reclining';
+      return {narration:turn,background:'prefects_bathroom',cg:'pansy/bath_'+pose,mood:'calm',
+        visuals:{action:'bathing'},dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:'여긴 조용하네.',emotion:'normal'}],
+        state_update:{},choices:[],chronicle:[]};
+    }
     const scene=turn.includes('머리')?'hair_tie':turn.includes('볼')?'cheek_pull':turn.includes('다리')?'dorm_seated':turn.includes('침대')?'resting':null;
     const moment={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed'}[scene];
     const emotion=turn.includes('칭찬')?'shy':turn.includes('여운')?'pleasure':turn.includes('슬픔')?'sad':turn.includes('아픔')?'pain':'normal';
@@ -2305,7 +2311,7 @@ async function hogwartsLooksCheck(ctx){
       }
     }
   });
-  await check(ctx,'Hogwarts Pansy portraits and five scene images load from typed turns',async()=>{
+  await check(ctx,'Hogwarts Pansy portraits, scene images and three bath poses load from typed turns',async()=>{
     await page.evaluate(()=>{gameState.hogwarts.slot=2;gameState.hogwarts.scene.lastLocation='slytherin_dormitory';setBg('slytherin_dormitory');});
     for(const [input,asset,portrait] of [
       ['팬시를 칭찬한다.','9_shy_v2',true],
@@ -2326,6 +2332,20 @@ async function hogwartsLooksCheck(ctx){
         :'sd_samples/cg/hogwarts/pansy/'+asset+(asset==='dorm_seated'?'_v1':'_v2')+'.webp',input);
       await image.evaluate(el=>el.decode());
       assert(await image.isVisible());
+    }
+    await page.evaluate(()=>{gameState.hogwarts.scene.lastLocation='prefects_bathroom';setBg('prefects_bathroom');});
+    for(const [pose,input] of [
+      ['reclining','팬시가 욕조에서 옆으로 기댄다.'],
+      ['witcher','팬시가 욕조 양쪽에 팔을 걸친다.'],
+      ['manga','팬시가 욕조에서 두 손을 머리 뒤에 받친다.'],
+    ]){
+      await enterText(page,'[팬시 에셋 검증] '+input);
+      await drainDialogue(page);
+      const image=page.locator('#eventCG');
+      assert.equal(await image.getAttribute('src'),'sd_samples/cg/hogwarts/pansy/bath_'+pose+'_v1.webp',input);
+      await image.evaluate(el=>el.decode());
+      assert(await image.isVisible());
+      assert.equal(await page.evaluate(()=>dialogueLog.findLast(row=>!row.isPlayer).cg),'pansy/bath_'+pose);
     }
   });
   await check(ctx,'Hogwarts pending per-line wardrobe survives restore and legacy saves infer a ballroom look',async()=>{
