@@ -87,7 +87,7 @@ vm.runInNewContext(fs.readFileSync('./storypacks/hogwarts-au/art.js','utf8'),san
 vm.runInNewContext(fs.readFileSync('./storypacks/hogwarts-au/story.js','utf8'),sandbox);
 const story=sandbox.window.PANDORA_HOGWARTS_STORY;
 const privateEntries=Object.entries(story.eventCGs).filter(([,e])=>e.kind==='adult');
-assert.equal(privateEntries.length,158);
+assert.equal(privateEntries.length,161);
 assert.equal(new Set(privateEntries.map(([,e])=>e.actor)).size,43);
 assert(privateEntries.every(([key,e])=>L.url(key,story.eventCGs,story.characters)===e.url));
 const momentByScene={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed',hairline:'during_deep'};
@@ -109,7 +109,18 @@ for(const actor of 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah 
 assert.equal(story.eventCGs['malfoy/resting'].url,q+'malfoy/resting_v4.webp');
 assert.equal(story.eventCGs['malfoy/cheek_pull'].url,q+'malfoy/cheek_pull_v3.webp');
 const adultPrompt=L.prompt(story.characters,story.eventCGs,before);
-assert(adultPrompt.includes('/hair_tie, /cheek_pull, /resting, /hairline'));
+const pansyPrompt=L.prompt(story.characters,story.eventCGs,before,3,new Set(['pansy']));
+for(const scene of ['hair_tie','cheek_pull','resting']){
+  const key='pansy/'+scene,entry=story.eventCGs[key];
+  assert(pansyPrompt.includes(key));
+  assert.equal(entry.url,q+'pansy/'+scene+'_v1.webp');
+  assert(fs.existsSync(entry.url));
+  const frame={cg:key,dialogue:[{char_id:null,onstage:['pansy']}],visuals:{action:'adult',cgPartner:'player',cgMoment:momentByScene[scene]}};
+  assert.equal(L.scene(before,frame,'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,key);
+  assert.equal(L.scene(before,{...frame,visuals:{...frame.visuals,cgMoment:'during_deep'}},'slytherin_dormitory',story.characters,story.eventCGs,[]).cg,null);
+}
+assert(!pansyPrompt.includes('pansy/hairline'));
+assert(adultPrompt.includes('malfoy/hairline'));
 assert(adultPrompt.includes('/hair_tie=상대가 머리를 묶는 순간'));
 assert(adultPrompt.includes('/cheek_pull=머리를 묶은 뒤, 헤어라인 전'));
 assert(adultPrompt.includes('cgMoment="after_hair_tie"'));
@@ -157,7 +168,7 @@ for(const [key,entry] of dormEntries){
 assert(adultPrompt.includes('visuals.action="dorm_seated"'));
 assert(adultPrompt.includes('visuals.action="foot_kiss"'));
 assert(adultPrompt.includes('visuals.action="pov_kiss"'));
-const shyIds=new Set([...dormEntries.map(([,entry])=>entry.actor),'parvati']);
+const shyIds=new Set([...dormEntries.map(([,entry])=>entry.actor),'parvati','pansy']);
 const kissEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='kiss');
 assert.deepEqual(new Set(kissEntries.map(([,entry])=>entry.actor)),shyIds);
 for(const [key,entry] of kissEntries){
