@@ -982,6 +982,13 @@ function hogwartsArtReply(kind, user = '', body = {}) {
       dialogue:[{char_id:'hermione',speaker:'헤르미온느',emotion:'smile',text:npc?'난 크룸과 춤추러 갈게.':'좋아. 이번 곡은 너랑 출게.'}],
       visuals:{cgPartner:npc?'krum':'player',cgConsent:'mutual'},mood:null};
   }
+
+  if(input.endsWith('침실의 밤을 보내고 눈을 뜬다.')){
+    const narration='침실 문틈으로 새어 들어오는 대연회장의 웅성거림과 함께, 침대 머리맡에서 부스스 일어난 론이 눈을 비비며 기지개를 켠다. 1991년 9월 26일 목요일, 새로운 하루의 장막이 열린다.';
+    return kind==='main'
+      ? {narration,background:'gryffindor_dormitory',dialogue:[]}
+      : {state_update:{},choices:['아침 식사를 하러 간다.'],chronicle:[]};
+  }
   if(input.endsWith('플리트윅 교수의 오후 수업을 마친다.')){
     const narration='오후 마법 수업이 끝났다. 학생들이 양피지를 챙긴다.';
     const text='다음 수업에 뵙죠!';
@@ -1687,6 +1694,53 @@ async function hogwartsArtCheck(ctx) {
   });
 }
 
+async function hogwartsDatedDawnCheck(ctx) {
+  const {page}=ctx;
+  await check(ctx,'Hogwarts commits the reported weekday dawn and repairs a stalled saved clock on reload',async()=>{
+    await page.locator('[onclick="openStoryDetail(\'hogwarts\')"]:visible').first().click();
+    await page.locator('#detailNewBtn').click();
+    await waitForStoryChoice(page,'스토리 모드');
+    await page.locator('#choiceBox .choice-btn').filter({hasText:'스토리 모드'}).click();
+    await page.waitForFunction(()=>window._startPhase==='setup');
+    await page.evaluate(()=>{
+      const save=JSON.parse(JSON.stringify(currentSavePayload()));
+      const hp=save.gameState.hogwarts;
+      Object.assign(hp,{date:'1991-09-25',slot:3,house:'그리핀도르',world:PandoraHogwartsWorld.createState(),
+        scene:PandoraHogwartsScenes.createState()});
+      hp.scene.arrivalCompleted=true;
+      hp.scene.lastLocation='gryffindor_dormitory';
+      save.startPhase='playing';
+      save.lastBg='gryffindor_dormitory';
+      save.gameState.location='그리핀도르 침실';
+      save.gameState.event=null;
+      save.gameHistory=[];
+      save.dialogueLog=[];
+      restoreAndReplay(save,false);
+    });
+    assert.match(await page.locator('#sceneBanner').textContent(),/9월 25일 밤/);
+    await enterText(page,'침실의 밤을 보내고 눈을 뜬다.');
+    await drainDialogue(page);
+    await page.waitForFunction(()=>gameHistory.at(-1)?._stateExtract?.status==='applied');
+    assert.match(await page.locator('#sceneBanner').textContent(),/9월 26일 아침/);
+    await flushLocalSave(page);
+    const day=await page.evaluate(()=>{
+      const save=JSON.parse(bulkGet(saveKeyFor(STORY.id)));
+      const committed=save.gameState.hogwarts.date;
+      Object.assign(save.gameState.hogwarts,{date:'1991-09-25',slot:3});
+      restoreAndReplay(save,false);
+      return committed;
+    });
+    assert.equal(day,'1991-09-26');
+    await drainDialogue(page);
+    assert.match(await page.locator('#sceneBanner').textContent(),/9월 26일 아침/);
+    await page.evaluate(()=>historyBack());
+    assert.match(await page.locator('#sceneBanner').textContent(),/현재 플레이 · 1991년 9월 26일 아침/);
+    await page.evaluate(()=>exitHistory());
+    assert.doesNotMatch(await page.locator('#sceneBanner').textContent(),/현재 플레이/);
+    assert.equal(await page.evaluate(()=>gameState.hogwarts.date),'1991-09-26');
+  });
+}
+
 async function hogwartsSlotBackgroundCheck(ctx) {
   const {page, context} = ctx;
   await check(ctx, 'Hogwarts slot one restores its recorded room and preserves the slot', async () => {
@@ -2287,6 +2341,9 @@ async function hogwartsLooksCheck(ctx){
       const hogwartsRPCtx=await createFixturePage(origin,mobile,{freeMode:true,reply:hogwartsArtReply,capturePrompts:true});
       try{await hogwartsRPCheck(hogwartsRPCtx);}
       finally{await hogwartsRPCtx.context.close();}
+      const dateCtx=await createFixturePage(origin,mobile,{freeMode:true,reply:hogwartsArtReply});
+      try{await hogwartsDatedDawnCheck(dateCtx);}
+      finally{await dateCtx.context.close();}
       const ctx = await createFixturePage(origin, mobile);
       try { await playthrough(ctx); }
       finally { await ctx.context.close(); }

@@ -76,6 +76,42 @@ for(const text of ['저녁 수업이 시작됐던 기억이 떠올랐다.','저�
   t.syncNarratedPeriod(lateClock,text);
   assert.equal(lateClock.slot,1);
 }
+
+const reportedDawn='침실 문틈으로 새어 들어오는 대연회장의 웅성거림과 함께, 침대 머리맡에서 부스스 일어난 론이 눈을 비비며 기지개를 켠다. 1991년 9월 26일 목요일, 새로운 하루의 장막이 열린다.';
+const night={...t.createState(),house:'그리핀도르',date:'1991-09-25',slot:3};
+const declared={...night};
+assert(t.readSceneTime(declared,'1991-09-26 아침',passage(1,reportedDawn,{narration:reportedDawn})));
+assert.equal(declared.date,'1991-09-26');
+assert.equal(declared.slot,0);
+const inferred={...night};
+t.syncNarratedPeriod(inferred,reportedDawn);
+assert.equal(inferred.date,night.date,'initial rendering does not commit the next day');
+t.syncNarratedPeriod(inferred,reportedDawn,true);
+assert.deepEqual([inferred.date,inferred.slot],['1991-09-26',0]);
+const onceDawn=inferred.transitions;
+t.syncNarratedPeriod(inferred,reportedDawn,true);
+assert.equal(inferred.transitions,onceDawn);
+for(const text of ['1991년 9월 26일 목요일 아침, 교수와 만나기로 했다.',
+  '교수가 “1991년 9월 26일 목요일, 새로운 하루의 장막이 열린다.”라고 책에서 읽었다.',
+  '1991년 9월 27일 금요일, 새로운 하루의 장막이 열린다.']){
+  const state={...night};
+  t.syncNarratedPeriod(state,t.clockNarration({narration:text}),true);
+  assert.deepEqual(state,night,'no advance on plans, quotes or a date more than one day away');
+}
+const nextTurn=(narration,status)=>[
+  {role:'user',content:'기숙사에서 잠든다.'},
+  {role:'assistant',content:JSON.stringify({narration,state_update:{}}),
+    _turnBefore:{state:{hogwarts:{...night}}},...(status?{_stateExtract:{status}}:{})}
+];
+const oldHistory=[...nextTurn(reportedDawn,'applied'),...nextTurn('론과 대화했다.','applied')];
+delete oldHistory[1]._turnBefore;
+const recovered={...night};
+assert(t.recoverDatedDay(recovered,oldHistory));
+assert.deepEqual([recovered.date,recovered.slot],['1991-09-26',0]);
+assert.equal(t.recoverDatedDay(recovered,oldHistory),false);
+assert.equal(t.recoverDatedDay({...night},nextTurn(reportedDawn,'pending')),false);
+assert.equal(t.recoverDatedDay({...night},nextTurn('이튿날 아침, 찻잔을 마신다.','applied')),false);
+assert.equal(t.recoverDatedDay({...night},nextTurn('9월 26일 목요일 아침, 잠에서 깨어났다.','applied')),false);
 const arrival='이튿날 아침, 학생들이 교실에 들어섰다.';
 const midnight={...afterClass,date:'1991-09-30',slot:3};
 t.syncNarratedPeriod(midnight,arrival);

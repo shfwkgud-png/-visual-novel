@@ -115,10 +115,43 @@
     return narration.split(/[.!?。！？\n]+/).map(s=>s.trim()).filter(s=>s &&
       !/내일|모레|어제|지난날|예정|계획|약속|떠올|회상|상상|기억|기다리|생각했|생각이다|기로\s*(?:했|한)|거라고|것이다|않았|않는|아니었/.test(s));
   }
+  function dayHeading(target) {
+    const [year,month,day]=target.split('-').map(Number);
+    return new RegExp('^(?:'+year+'년\\s*)?'+month+'월\\s*'+day+'일(?:\\s*[월화수목금토일]요일)?'
+      +'(?:\\s*(새벽|아침|오전|정오|점심|오후|저녁|밤))?\\s*(?:[,—]\\s*(.*)|$)');
+  }
+  function datedPeriod(lines,target) {
+    const heading=dayHeading(target);
+    for(const line of lines){
+      const match=heading.exec(line);
+      if(match?.[1])return periods[match[1]];
+      if(match && /^(?:새로운|새)\s*하루(?:의\s*(?:장막|막))?(?:이|가)\s*(?:열린다|열렸다|시작된다|시작됐다|시작되었다|밝았다|밝는다)/.test(match[2]||''))return 0;
+    }
+    return null;
+  }
+  function recoverDatedDay(state,history) {
+    if(!valid(state)||!state.house||state.slot!==3||history?.at(-1)?.role!=='assistant')return false;
+    const matchesNight=clock=>valid(clock)&&clock.house===state.house&&clock.date===state.date&&clock.slot===state.slot;
+    if(!matchesNight(history.at(-1)._turnBefore?.state?.hogwarts))return false;
+    const target=nextDays(state.date,1), year=target.slice(0,4)+'년';
+    for(let i=history.length-1;i>0;i--){
+      const entry=history[i];
+      if(entry.role!=='assistant')continue;
+      const before=entry._turnBefore?.state?.hogwarts;
+      if(history[i-1]?.role!=='user'||(before&&!matchesNight(before))||
+        (entry._stateExtract&&entry._stateExtract.status!=='applied'))break;
+      let answer;
+      try{answer=JSON.parse(entry.content);}catch{break;}
+      if(!answer?.state_update)break;
+      // Older saved answers have no clock checkpoint, so only a full absolute date can repair them.
+      const slot=datedPeriod(clockLines(clockNarration(answer)).filter(line=>line.startsWith(year)),target);
+      if(slot!==null)return moveToScene(state,target,slot).advanced;
+    }
+    return false;
+  }
   function crossedMidnight(narration,target) {
-    const [,month,day]=target.split('-').map(Number);
-    const datedHeading=new RegExp('^(?:'+target.slice(0,4)+'년\\s*)?'+month+'월\\s*'+day+'일(?:\\s*(?:새벽|아침|오전|점심|오후|저녁|밤))?\\s*(?:[,—]|$)');
-    return clockLines(narration).some(s=>datedHeading.test(s) ||
+    const heading=dayHeading(target);
+    return clockLines(narration).some(s=>heading.test(s) ||
       /(?:다음\s*날|이튿날)\s*(?:아침|새벽)?이?\s*(?:밝았|밝는다|되었|됐다|되자|되니|찾아왔)/.test(s) ||
       /^(?:다음\s*날|이튿날)\s*(?:아침|오전|오후|저녁|밤|새벽)?\s*(?:[,—]|$)/.test(s) ||
       /(?:다음\s*날|이튿날|밤을\s*새|하룻밤을?\s*(?:보내|보낸)|잠(?:을\s*청한|든)\s*(?:뒤|후)).{0,55}(?:눈을\s*(?:떴|뜬다)|일어났|깨어났|맞았다|도착했다|들어섰다|시작됐다)/.test(s) ||
@@ -129,9 +162,10 @@
     const tomorrow=nextDays(state.date,1);
     const lines=clockLines(narration);
     if(crossedMidnight(narration,tomorrow)){
-      // A relative next-day heading is applied only by the saved turn's single commit.
+      // A new day is applied only by the saved turn's single commit.
       const heading=lines.map(s=>/^(?:다음\s*날|이튿날)\s*(새벽|아침|오전|정오|점심|오후|저녁|밤)\s*(?:[,—]|$)/.exec(s)).find(Boolean);
-      if(commit && heading)moveToScene(state,tomorrow,periods[heading[1]]);
+      const slot=heading?periods[heading[1]]:datedPeriod(lines,tomorrow);
+      if(commit && slot!==null)moveToScene(state,tomorrow,slot);
       return;
     }
     // A scene heading or an actual lesson establishes the period even when the recorder omitted time.
@@ -273,6 +307,6 @@
       +'- 시간 건너뛰기가 선택되면 그 사이의 원작 사건을 무조건 주인공이 직접 목격한 것으로 만들지 마라. 공개 소식과 개인 지식은 구분한다.\n'
       +'- 시계가 현재 학년을 결정한다. 원작의 과거와 미래 비밀은 현재 날짜에 맞춰 숨겨라.\n';
   }
-  return Object.freeze({createState,valid,display,afternoonRecovery,resumeAfternoon,clockNarration,syncNarratedPeriod,readSceneTime,studyYear,phase,advance,moveToScene,chooseHouse,
+  return Object.freeze({createState,valid,display,afternoonRecovery,resumeAfternoon,recoverDatedDay,clockNarration,syncNarratedPeriod,readSceneTime,studyYear,phase,advance,moveToScene,chooseHouse,
     actionCode,possibleActions,context,HOUSE_OPTIONS:HOUSE_OPTIONS.slice(),END,FINAL_BATTLE});
 });
