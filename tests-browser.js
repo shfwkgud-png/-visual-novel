@@ -945,6 +945,12 @@ async function longSessionChecks(ctx) {
 const HOGWARTS_CAPTURE_SCENE='루핀은 결박된 페티그루의 지팡이를 회수했다. 도주를 막은 일행은 목격 증거와 함께 그를 마법부 경비대에 인계했다.';
 function hogwartsArtReply(kind, user = '', body = {}) {
   const input=/\[플레이어 입력\] ([\s\S]*?)\n\[본편 응답/.exec(user)?.[1]||user;
+  if(input.endsWith('프레드, 그렇게 진행해.')){
+    return kind==='main'
+      ? {background:'great_hall',narration:'프레드가 웃는다.',dialogue:[{char_id:'fred',speaker:'프레드 위즐리',text:'하하! 바로 그 추진력이지! 미적미적 간만 보다간 퍼시 녀석이 냄새 맡고 기숙사 복도 통금 빗장을 세 개나 걸어 잠글 텐데 말이야. 오늘 밤 벽감에 파이어위스키 플라스크랑 빈 방 약도, 확실하게 챙겨둘 테니까 아주 제대로 판을 벌여봐라. 대신 내기 잊지 마.'}],
+        choices:['식사를 마친다.'],state_update:{},chronicle:[]}
+      : {state_update:{},choices:['식사를 마친다.'],chronicle:[]};
+  }
   if(input.endsWith('안뜰에서 도서관으로 간다.')){
     if(kind==='main')return {background:'library',narration:'도서관 문을 열고 안으로 들어간다. 드레이코 말포이, 그는 책장을 넘긴다.',dialogue:[
       {char_id:'hermione',speaker:'헤르미온느',text:'어둠의 마법 방어술은 내일 화요일 오전이야. 수요일엔 약초학이랑 천문학이 배정되어 있잖아.'}
@@ -1966,6 +1972,46 @@ async function hogwartsEncounterRecallCheck(ctx){
   });
 }
 
+async function hogwartsPickupCheck(ctx) {
+  const {page}=ctx;
+  await check(ctx,'Hogwarts schedules Fred’s spoken pickup and restores it from the latest saved answer',async()=>{
+    await page.locator('[onclick="openStoryDetail(\'hogwarts\')"]:visible').first().click();
+    await page.locator('#detailNewBtn').click();
+    await waitForStoryChoice(page,'스토리 모드');
+    await page.locator('#choiceBox .choice-btn').filter({hasText:'스토리 모드'}).click();
+    await page.waitForFunction(()=>window._startPhase==='setup');
+    await page.evaluate(()=>{
+      const save=JSON.parse(JSON.stringify(currentSavePayload()));
+      const hp=save.gameState.hogwarts;
+      Object.assign(hp,{date:'1991-09-26',slot:1,house:'그리핀도르',world:PandoraHogwartsWorld.createState(),
+        scene:PandoraHogwartsScenes.createState()});
+      hp.scene.arrivalCompleted=true;
+      save.startPhase='playing';
+      save.lastBg='great_hall';
+      save.gameHistory=[];save.dialogueLog=[];
+      restoreAndReplay(save,false);
+    });
+    await enterText(page,'프레드, 그렇게 진행해.');
+    await drainDialogue(page);
+    await page.waitForFunction(()=>gameState.hogwarts.world.appointments?.length===1);
+    await flushLocalSave(page);
+    await page.evaluate(()=>{
+      const save=JSON.parse(bulkGet(saveKeyFor(STORY.id)));
+      if(save.gameState.hogwarts.world.appointments?.[0]?.actor!=='fred')throw new Error('pickup was not saved');
+      delete save.gameState.hogwarts.world.appointments;
+      restoreAndReplay(save,false);
+    });
+    await drainDialogue(page);
+    await page.locator('#sceneBanner .hwOpen').click();
+    const day=page.locator('#hwDays button[aria-label^="1991-09-26"]');
+    assert.equal(await day.locator('.hwDots .meeting').count(),1);
+    const detail=page.locator('#hwDateDetail');
+    assert.match(await detail.innerText(),/약속 · 밤/);
+    assert.match(await detail.innerText(),/복도 벽감 물건 수령 · 프레드 위즐리/);
+    assert(await detail.getByRole('button',{name:/프레드 위즐리 일정으로 이동/}).isVisible());
+  });
+}
+
 async function hogwartsSocialCheck(ctx){
   const {page,net}=ctx;
   await check(ctx,'Hogwarts legacy slot keeps a library conversation, meets Padma before Halloween and restores the appointment',async()=>{
@@ -2480,6 +2526,9 @@ async function hogwartsLooksCheck(ctx){
       const hogwartsRPCtx=await createFixturePage(origin,mobile,{freeMode:true,reply:hogwartsArtReply,capturePrompts:true});
       try{await hogwartsRPCheck(hogwartsRPCtx);}
       finally{await hogwartsRPCtx.context.close();}
+      const pickupCtx=await createFixturePage(origin,mobile,{freeMode:true,integrated:true,reply:hogwartsArtReply});
+      try{await hogwartsPickupCheck(pickupCtx);}
+      finally{await pickupCtx.context.close();}
       const dateCtx=await createFixturePage(origin,mobile,{freeMode:true,reply:hogwartsArtReply});
       try{await hogwartsDatedDawnCheck(dateCtx);}
       finally{await dateCtx.context.close();}

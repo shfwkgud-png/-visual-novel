@@ -225,9 +225,10 @@
     '슬리데린':['daphne','millicent','pansy','blaise','theodore','goyle','crabbe','malfoy'],
     '후플푸프':['hannah','susan','justin','ernie']
   };
-  const places = {library:'도서관',classroom:'교실',potions:'마법약 교실',hogwarts_courtyard:'안뜰',great_hall:'대연회장',quidditch:'퀴디치 경기장'};
+  const places = {library:'도서관',classroom:'교실',potions:'마법약 교실',hogwarts_courtyard:'안뜰',great_hall:'대연회장',quidditch:'퀴디치 경기장',corridor:'복도'};
   function meetingPlace(text) {
-    return Object.keys(places).sort((a,b)=>places[b].length-places[a].length).find(key=>text.includes(places[key]));
+    return Object.keys(places).sort((a,b)=>places[b].length-places[a].length).find(key=>text.includes(places[key]))
+      || (/벽감/.test(text)?'corridor':undefined);
   }
   function meetingSlot(text) {
     if(/밤|야간/.test(text))return 3;
@@ -346,8 +347,9 @@
       const prior=previousOffer?.actor===actor?previousOffer.text:'';
       if(/[?？]|할래|어때/.test(line.text)&&socialDate(line.text,hp.date)&&meetingPlace(line.text))
         world.conversation.offer={actor,text:line.text.slice(0,240)};
-      const note=line.appointment||{};
-      if(note.playerQuote!==undefined && (typeof note.playerQuote!=='string'||!note.playerQuote.trim()||!userText.includes(note.playerQuote)))continue;
+      const candidate=line.appointment||{};
+      const quote=candidate.playerQuote;
+      const note=quote===undefined||(typeof quote==='string'&&quote.trim()&&userText.includes(quote))?candidate:{};
       const playerQuote=note.playerQuote||userText;
       const priorPlans=known.filter(p=>p.actor===actor&&![world.active?.id,world.pending?.id].includes(p.id));
       if(!note.close&&priorPlans.length===1&&
@@ -361,9 +363,17 @@
         if(old && ![world.active?.id,world.pending?.id].includes(old.id) && /취소|다음에|돌려|반납|고마워|받았/.test(line.text))known.splice(known.indexOf(old),1);
         continue;
       }
-      if(/거절|못\s*(가|만나)|안\s*(가|갈|만나)|싫어|취소/.test(userText+' '+line.text)||!/만나|보자|볼래|빌|돌려|반납|연습|가자|같이|좋아|그래|약속|갈게|알겠|그러자|^응/.test(playerQuote))continue;
-      if(/[?？]|할래|어때/.test(line.text)||!/만나|보자|갈게|기다릴게|가져올게|돌려줄게|연습하자|하자|좋아|그러자|약속/.test(line.text))continue;
-      const evidence=[line.text,playerQuote,prior].filter(Boolean);
+      if(/거절|못\s*(가|만나)|안\s*(가|갈|만나)|싫어|취소/.test(userText+' '+line.text))continue;
+      const handoff=line.text.replace(/“[^”]*”|"[^"]*"|‘[^’]*’/g,'').match(/[^.!?？\n]+[.!?？]?/g)?.find(sentence=>
+        !/[?？]|만약|아마|된다면|시간이\s*되면|(?:못|안)\s*(?:챙겨|준비해|놔|놓|남겨)/.test(sentence)&&
+        /(?:(?:챙겨|준비해|놓아|놔|남겨|숨겨|넣어)\s*둘\s*(?:테니|게|거야)|(?:놓|남기|숨기|두)(?:을)?\s*(?:게|겠|테니)|(?:놓고|두고)\s*갈게)/.test(sentence));
+      if(handoff){
+        if(/(?:하지|놓지|두지|챙기지)\s*마/.test(userText))continue;
+      }else{
+        if(!/만나|보자|볼래|빌|돌려|반납|연습|가자|같이|좋아|그래|약속|갈게|알겠|그러자|^응/.test(playerQuote))continue;
+        if(/[?？]|할래|어때/.test(line.text)||!/만나|보자|거기서\s*봐|갈게|기다리고\s*있을게|기다릴게|가져올게|돌려줄게|연습하자|하자|좋아|그러자|약속/.test(line.text))continue;
+      }
+      const evidence=[handoff||line.text,playerQuote,prior].filter(Boolean);
       const place=evidence.map(meetingPlace).find(Boolean);
       const date=evidence.map(t=>socialDate(t,hp.date)).find(Boolean);
       // An agreed day without a time is an all-day errand. Same-day vague
@@ -374,14 +384,31 @@
       if(known.some(p=>p.actor===actor&&p.date===date&&p.slot===slot&&p.place===place))continue;
       const id='meeting_'+turn+'_'+actor;
       if(known.some(p=>p.id===id)||world.finished[id])continue;
-      known.push({id,actor,name:cards[actor].name,date,slot,anyTime:agreedSlot==null,place,quote:(prior||playerQuote).slice(0,120)+' / '+line.text.slice(0,120)});
+      known.push({id,actor,name:cards[actor].name,date,slot,anyTime:agreedSlot==null,place,
+        ...(handoff?{handoff:true}:{}),quote:(prior||playerQuote).slice(0,120)+' / '+(handoff||line.text).trim().slice(0,120)});
     }
     if(known.length||world.appointments)world.appointments=known;
   }
+  function restoreLatestAppointments(hp,before,bg,data,userText,turn,cards) {
+    if(!valid(hp.world)||!valid(before.world)||hp.date!==before.date||hp.slot!==before.slot)return;
+    const scratch={...hp,world:{...hp.world,seenAt:null,conversation:before.world.conversation}};
+    commitSocialTurn(scratch,bg,data,userText,turn,cards);
+    const known=hp.world.appointments||[];
+    const restored=(scratch.world.appointments||[]).filter(p=>p.id==='meeting_'+turn+'_'+p.actor&&
+      !hp.world.calendarPassed?.includes(p.id)&&!known.some(old=>old.id===p.id));
+    if(restored.length)hp.world.appointments=known.concat(restored);
+  }
+  function appointmentPlace(p) {
+    return p.handoff && p.place==='corridor' && p.quote.includes('벽감') ? '복도 벽감' : places[p.place];
+  }
   function meetingEvent(p) {
+    const place=appointmentPlace(p);
+    const intro=p.handoff
+      ? place+'에 도착했다. '+p.name+'이 남겨두기로 한 물건이 있는지 확인할 수 있다. 당사자의 현장 참석이나 물건을 받은 결과는 자동 확정하지 않는다.'
+      : place+'에 약속 상대인 '+p.name+'도 도착했다.';
     return {id:p.id,year:Number(p.date.slice(0,4))-(p.date.slice(5,7)>='09'?1990:1991),date:p.date,slot:p.slot,
-      kind:'person',title:places[p.place]+' 약속 · '+p.name,actors:[p.actor],background:p.place,
-      intro:places[p.place]+'에 약속 상대인 '+p.name+'도 도착했다. 지난 대화: “'+p.quote+'”',
+      kind:'person',title:place+(p.handoff?' 물건 수령':' 약속')+' · '+p.name,actors:p.handoff?[]:[p.actor],background:p.place,
+      intro:intro+' 지난 대화: “'+p.quote+'”',
       options:[]};
   }
   const errands={
@@ -916,7 +943,7 @@
       +'- 관계/분기 확정: '+JSON.stringify(st.agency)+'\n'
       +'- 연대기·요약·나레이터 서술은 GM용 전체 상황이다. NPC의 대사·행동과 지식 갱신은 그 인물의 실제 목격·전달·발견 범위를 따른다. '
       +'함께 있던 장면에서 나온 약속은 기억하되, 헤어진 뒤 상대가 혼자 한 일의 결과나 장소를 미리 단정하지 않는다.\n'
-      +(st.appointments?.length?'합의한 약속(당사자만 알고 있음): '+st.appointments.map(p=>p.id+' '+p.date+' '+(p.anyTime?'시간 미정':['아침','오후','저녁','밤'][p.slot])+' '+places[p.place]+' '+p.name+' “'+p.quote+'”').join(' / ')+'\n':'')
+      +(st.appointments?.length?'합의한 약속(당사자만 알고 있음): '+st.appointments.map(p=>p.id+' '+p.date+' '+(p.anyTime?'시간 미정':['아침','오후','저녁','밤'][p.slot])+' '+appointmentPlace(p)+' '+p.name+' “'+p.quote+'”').join(' / ')+'\n':'')
       +'- 최근 사건과 독립적인 NPC 행동:\n'+(last||'- 아직 없음')+'\n'
       +(active?'- 진행 중인 장면: '+active.title+' / 플레이어의 현재 대화와 행동에서 이어간다.\n':'')
       +(st.active?.outcome?'- 이 장면에서 이미 확인된 실제 결과: '+st.active.outcome.summary+'\n':'')
@@ -980,6 +1007,6 @@
     if(!st.decisions.some(item=>item.id===battle.id))st.decisions.push({id:battle.id,...record});
   }
   function titleFor(id){ const e=getEvent(id,{decisions:[]});return e&&e.title; }
-  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
+  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,restoreLatestAppointments,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
     isNext,isFinish,fastChoice,titleFor,EVENTS:EVENTS.map(x=>({...x,options:x.options.map(y=>({...y}))}))});
 });

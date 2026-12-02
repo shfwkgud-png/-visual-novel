@@ -233,6 +233,34 @@ world.commitSocialTurn(social,'library',{dialogue:[{char_id:'hermione',text:'안
 assert.equal(world.nextEvent(social.world,social.date,social.slot,null,false,social.house).id,appt.id);
 assert.equal(world.calendarDestination(social,social.date,appt.id).slot,2);
 
+const pickupClock={...clock.createState(),house:'그리핀도르',world:world.createState(),date:'1991-09-26',slot:1};
+const fredCards={fred:{name:'프레드 위즐리'}};
+const fredLine={char_id:'fred',text:'하하! 바로 그 추진력이지! 미적미적 간만 보다간 퍼시 녀석이 냄새 맡고 기숙사 복도 통금 빗장을 세 개나 걸어 잠글 텐데 말이야. 오늘 밤 벽감에 파이어위스키 플라스크랑 빈 방 약도, 확실하게 챙겨둘 테니까 아주 제대로 판을 벌여봐라. 대신 내기 잊지 마.'};
+const fredReply={dialogue:[{...fredLine,appointment:{playerQuote:'모델이 지어낸 인용'}}]};
+const beforePickup=structuredClone(pickupClock);
+world.commitSocialTurn(pickupClock,'great_hall',fredReply,'그렇게 진행해.',12,fredCards);
+const pickup=world.calendarEvents(pickupClock).find(p=>p.category==='약속');
+assert.deepEqual([pickup.date,pickup.slot,pickup.title],['1991-09-26',3,'복도 벽감 물건 수령 · 프레드 위즐리']);
+const routeToPickup=world.calendarDestination(pickupClock,pickup.date,pickup.id);
+assert.equal(routeToPickup.background,'corridor');
+assert.deepEqual(routeToPickup.actors,[]);
+assert.match(routeToPickup.intro,/물건이 있는지 확인/);
+world.restoreLatestAppointments(beforePickup,structuredClone(beforePickup),'great_hall',fredReply,'그렇게 진행해.',12,fredCards);
+world.restoreLatestAppointments(beforePickup,structuredClone(beforePickup),'great_hall',fredReply,'그렇게 진행해.',12,fredCards);
+assert.equal(beforePickup.world.appointments.length,1);
+assert.equal(beforePickup.world.conversation,undefined);
+for(const [player,text] of [
+  ['그래.','오늘 밤 벽감에 약도를 챙겨둘까?'],
+  ['그래.','시간이 되면 오늘 밤 벽감에 약도를 챙겨둘 테니 가져가.'],
+  ['벽감에 놓지 마.',fredLine.text],
+  ['그래.','만약 시간이 되면 오늘 밤 벽감에 약도를 챙겨둘게.'],
+  ['좋아.','다음에 약도를 챙겨둘게.'],
+  ['그래.','오늘 밤 같이 하자.']
+]) {
+  const hp={...pickupClock,world:world.createState()};
+  world.commitSocialTurn(hp,'great_hall',{dialogue:[{char_id:'fred',text}]},player,13,fredCards);
+  assert.equal(hp.world.appointments?.length||0,0,text);
+}
 const afterBattle={...social,date:'1998-06-30',world:world.createState()};
 world.recoverMissedFinale(afterBattle);world.recoverMissedFinale(afterBattle);
 assert.equal(afterBattle.world.decisions.length,1);
