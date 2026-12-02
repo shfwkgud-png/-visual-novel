@@ -83,7 +83,7 @@ window.PandoraHogwartsCalendar = (() => {
         action.className='hwTravel'; detail.append(action);
       }
       for(const e of selected){
-        detail.append(label(e.category+' · '+slots[e.slot]+(e.done?' · 완료':''),'small'),label(e.title,'h4'));
+        detail.append(label(e.category+' · '+(e.anyTime?'시간 미정':slots[e.slot])+(e.done?' · 완료':''),'small'),label(e.title,'h4'));
         if(e.available)destination(e);
       }
       if(!selected.length){

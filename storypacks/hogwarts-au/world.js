@@ -226,14 +226,19 @@
     '후플푸프':['hannah','susan','justin','ernie']
   };
   const places = {library:'도서관',classroom:'교실',potions:'마법약 교실',hogwarts_courtyard:'안뜰',great_hall:'대연회장',quidditch:'퀴디치 경기장',corridor:'복도'};
+  const meetingPlaces={...places,astronomy:'천문탑',hagrid_hut:'해그리드의 오두막',
+    gryffindor_common_room:'그리핀도르 공용실',slytherin_common_room:'슬리데린 공용실',
+    ravenclaw_common_room:'레번클로 공용실',hufflepuff_common_room:'후플푸프 공용실'};
+  const meetingPlaceIds=Object.keys(meetingPlaces).sort((a,b)=>meetingPlaces[b].length-meetingPlaces[a].length);
   function meetingPlace(text) {
-    return Object.keys(places).sort((a,b)=>places[b].length-places[a].length).find(key=>text.includes(places[key]))
+    if(/해그리드(?:의)?\s*오두막/.test(text))return 'hagrid_hut';
+    return meetingPlaceIds.find(key=>text.includes(meetingPlaces[key]))
       || (/벽감/.test(text)?'corridor':undefined);
   }
   function meetingSlot(text) {
     if(/밤|야간/.test(text))return 3;
-    if(/저녁/.test(text))return 2;
-    if(/오후|점심|방과\s*후|수업\s*후/.test(text))return 1;
+    if(/저녁|방과\s*후/.test(text))return 2;
+    if(/오후|점심|수업\s*후/.test(text))return 1;
     if(/아침|오전/.test(text))return 0;
     return null;
   }
@@ -319,13 +324,14 @@
     }
     if(/모레/.test(text))return dayISO(today,2);
     if(/내일/.test(text))return dayISO(today,1);
+    if(/오늘|이따/.test(text))return today;
     const week=/(다음\s*주\s*)?([일월화수목금토])요일/.exec(text);
     if(week){
       const now=(new Date(today+'T12:00:00Z').getUTCDay()+6)%7, target='월화수목금토일'.indexOf(week[2]);
       return dayISO(today,week[1]?7-now+target:(target-now+7)%7||7);
     }
     if(/다음\s*주/.test(text))return dayISO(today,7);
-    return /오늘|이따/.test(text)?today:null;
+    return null;
   }
   function commitSocialTurn(hp,bg,data,userText,turn,cards) {
     const world=hp.world;
@@ -333,9 +339,14 @@
     const lines=(Array.isArray(data.dialogue)?data.dialogue:[]).filter(x=>x&&typeof x.text==='string');
     const actors=[...new Set(lines.flatMap(x=>[x.char_id,...(Array.isArray(x.onstage)?x.onstage:[])]))].filter(id=>Object.hasOwn(cards,id));
     const key=socialKey(hp,bg);
-    const previousOffer=world.conversation?.key===key?world.conversation.offer:null;
-    const previousActors=world.conversation?.key===key?world.conversation.actors:[];
-    world.conversation={key,actors:(actors.length?actors:previousActors).slice(-7)};
+    const previous=world.conversation?.key===key?world.conversation:null;
+    const priorOffers={...previous?.offers};
+    if(Object.hasOwn(cards,previous?.offer?.actor) && !Object.hasOwn(priorOffers,previous.offer.actor))
+      priorOffers[previous.offer.actor]=previous.offer.text;
+    const offerActors=Object.keys(priorOffers);
+    const addressed=offerActors.length?directAddress(String(userText||''),cards):[];
+    const offers={...priorOffers};
+    world.conversation={key,actors:(actors.length?actors:previous?.actors||[]).slice(-7)};
     const period=hp.date+'/'+hp.slot;
     if(world.seenAt?.period!==period)world.seenAt={period,rooms:{}};
     for(const id of actors)world.seenAt.rooms[id]=bg;
@@ -344,34 +355,40 @@
     for(const line of lines){
       const actor=line.char_id;
       if(!Object.hasOwn(cards,actor)||typeof userText!=='string'||userText.startsWith('['))continue;
-      const prior=previousOffer?.actor===actor?previousOffer.text:'';
-      if(/[?？]|할래|어때/.test(line.text)&&socialDate(line.text,hp.date)&&meetingPlace(line.text))
-        world.conversation.offer={actor,text:line.text.slice(0,240)};
+      const prior=addressed.includes(actor)||(!addressed.length&&offerActors.length===1)?priorOffers[actor]:'';
+      if(/할래|볼래|만날래|만날까|모일까|어때|만나자|하자|보자/.test(line.text)&&socialDate(line.text,hp.date)&&meetingPlace(line.text))
+        offers[actor]=line.text.slice(0,240);
       const candidate=line.appointment||{};
       const quote=candidate.playerQuote;
       const note=quote===undefined||(typeof quote==='string'&&quote.trim()&&userText.includes(quote))?candidate:{};
       const playerQuote=note.playerQuote||userText;
       const priorPlans=known.filter(p=>p.actor===actor&&![world.active?.id,world.pending?.id].includes(p.id));
+      const keep=/취소(?:하|되)지\s*(?:마|않|말)|취소\s*안/.test(playerQuote);
       if(!note.close&&priorPlans.length===1&&
-          ((/약속.{0,12}취소|약속.{0,12}못\s*가/.test(playerQuote)&&/알겠|취소|다음에/.test(line.text))||
+          ((!keep&&/약속.{0,12}취소|약속.{0,12}못\s*가/.test(playerQuote)&&/알겠|취소|다음에/.test(line.text))||
            (/책.{0,16}(돌려|반납)/.test(playerQuote)&&/고마워|받았/.test(line.text)&&/책/.test(priorPlans[0].quote)))){
         known.splice(known.indexOf(priorPlans[0]),1);
         continue;
       }
       if(note.close){
         const old=known.find(p=>p.id===note.close&&p.actor===actor);
-        if(old && ![world.active?.id,world.pending?.id].includes(old.id) && /취소|다음에|돌려|반납|고마워|받았/.test(line.text))known.splice(known.indexOf(old),1);
+        if(!keep && old && ![world.active?.id,world.pending?.id].includes(old.id) && /취소|다음에|돌려|반납|고마워|받았/.test(line.text))known.splice(known.indexOf(old),1);
         continue;
       }
-      if(/거절|못\s*(가|만나)|안\s*(가|갈|만나)|싫어|취소/.test(userText+' '+line.text))continue;
+      if(!keep&&/거절|못\s*(가|만나)|안\s*(가|갈|만나)|싫어|취소/.test(userText+' '+line.text)){
+        delete offers[actor];
+        continue;
+      }
+      if(keep)continue;
       const handoff=line.text.replace(/“[^”]*”|"[^"]*"|‘[^’]*’/g,'').match(/[^.!?？\n]+[.!?？]?/g)?.find(sentence=>
         !/[?？]|만약|아마|된다면|시간이\s*되면|(?:못|안)\s*(?:챙겨|준비해|놔|놓|남겨)/.test(sentence)&&
         /(?:(?:챙겨|준비해|놓아|놔|남겨|숨겨|넣어)\s*둘\s*(?:테니|게|거야)|(?:놓|남기|숨기|두)(?:을)?\s*(?:게|겠|테니)|(?:놓고|두고)\s*갈게)/.test(sentence));
       if(handoff){
         if(/(?:하지|놓지|두지|챙기지)\s*마/.test(userText))continue;
       }else{
-        if(!/만나|보자|볼래|빌|돌려|반납|연습|가자|같이|좋아|그래|약속|갈게|알겠|그러자|^응/.test(playerQuote))continue;
-        if(/[?？]|할래|어때/.test(line.text)||!/만나|보자|거기서\s*봐|갈게|기다리고\s*있을게|기다릴게|가져올게|돌려줄게|연습하자|하자|좋아|그러자|약속/.test(line.text))continue;
+        if(!/만나|보자|볼래|빌|돌려|반납|연습|가자|같이|좋아|그래|약속|갈게|알겠|그러자|하자|^응/.test(playerQuote.trim()))continue;
+        if(/[?？]|할래|어때|만약|아마|시간이\s*되면/.test(line.text)||
+           !/만나|보자|(?:거기서|그때)\s*봐|갈게|기다리고\s*있을게|기다릴게|가져올게|돌려줄게|하자|좋아|그러자|약속/.test(line.text))continue;
       }
       const evidence=[handoff||line.text,playerQuote,prior].filter(Boolean);
       const place=evidence.map(meetingPlace).find(Boolean);
@@ -381,6 +398,7 @@
       const agreedSlot=evidence.map(meetingSlot).find(Number.isInteger);
       const slot=agreedSlot??(date>hp.date?1:null);
       if(!place||slot==null||!date||date>'1998-06-30'||dayGap(hp.date,date)>90||date<hp.date||(date===hp.date&&slot<=hp.slot))continue;
+      delete offers[actor];
       if(known.some(p=>p.actor===actor&&p.date===date&&p.slot===slot&&p.place===place))continue;
       const id='meeting_'+turn+'_'+actor;
       if(known.some(p=>p.id===id)||world.finished[id])continue;
@@ -388,6 +406,7 @@
         ...(handoff?{handoff:true}:{}),quote:(prior||playerQuote).slice(0,120)+' / '+(handoff||line.text).trim().slice(0,120)});
     }
     if(known.length||world.appointments)world.appointments=known;
+    if(Object.keys(offers).length)world.conversation.offers=offers;
   }
   function restoreLatestAppointments(hp,before,bg,data,userText,turn,cards) {
     if(!valid(hp.world)||!valid(before.world)||hp.date!==before.date||hp.slot!==before.slot)return;
@@ -399,7 +418,7 @@
     if(restored.length)hp.world.appointments=known.concat(restored);
   }
   function appointmentPlace(p) {
-    return p.handoff && p.place==='corridor' && p.quote.includes('벽감') ? '복도 벽감' : places[p.place];
+    return p.handoff && p.place==='corridor' && p.quote.includes('벽감') ? '복도 벽감' : meetingPlaces[p.place];
   }
   function meetingEvent(p) {
     const place=appointmentPlace(p);
@@ -612,7 +631,7 @@
       const done=!!st.finished[ev.id], isMeeting=category==='약속';
       const missed=ev.date<hp.date || (isMeeting && ev.date===hp.date && ev.slot<hp.slot && !ev.anyTime);
       rows.push({id:ev.id,date:ev.date,slot:ev.slot,title:calendarTitles[ev.id]||ev.title,
-        category,order,done,available:!done&&!missed&&ev.id!==st.pending?.id&&ev.id!==st.active?.id});
+        category,order,done,anyTime:!!ev.anyTime,available:!done&&!missed&&ev.id!==st.pending?.id&&ev.id!==st.active?.id});
     }
     for(const ev of EVENTS){
       const linked=CHAPTER_CATALOG?.byMajor[ev.id]?.[0];

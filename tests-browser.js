@@ -945,6 +945,18 @@ async function longSessionChecks(ctx) {
 const HOGWARTS_CAPTURE_SCENE='루핀은 결박된 페티그루의 지팡이를 회수했다. 도주를 막은 일행은 목격 증거와 함께 그를 마법부 경비대에 인계했다.';
 function hogwartsArtReply(kind, user = '', body = {}) {
   const input=/\[플레이어 입력\] ([\s\S]*?)\n\[본편 응답/.exec(user)?.[1]||user;
+  if(input.endsWith('해리, 론, 주말에 시간 있어?')){
+    return {background:'great_hall',dialogue:[
+      {char_id:'harry',speaker:'해리 포터',text:'모레 밤 천문탑에서 모일까?'},
+      {char_id:'ron',speaker:'론 위즐리',text:'내일 도서관에서 그 책을 같이 볼래?'}
+    ],choices:['생각해 본다.'],state_update:{}};
+  }
+  if(input.endsWith('해리, 좋아. 그때 보자.')||input.endsWith('론, 좋아. 그때 보자.')){
+    const harry=input.endsWith('해리, 좋아. 그때 보자.');
+    return {background:'great_hall',dialogue:[
+      {char_id:harry?'harry':'ron',speaker:harry?'해리 포터':'론 위즐리',text:'그래, 그때 봐.'}
+    ],choices:['다른 이야기를 꺼낸다.'],state_update:{}};
+  }
   if(input.endsWith('프레드, 그렇게 진행해.')){
     return kind==='main'
       ? {background:'great_hall',narration:'프레드가 웃는다.',dialogue:[{char_id:'fred',speaker:'프레드 위즐리',text:'하하! 바로 그 추진력이지! 미적미적 간만 보다간 퍼시 녀석이 냄새 맡고 기숙사 복도 통금 빗장을 세 개나 걸어 잠글 텐데 말이야. 오늘 밤 벽감에 파이어위스키 플라스크랑 빈 방 약도, 확실하게 챙겨둘 테니까 아주 제대로 판을 벌여봐라. 대신 내기 잊지 마.'}],
@@ -2009,6 +2021,26 @@ async function hogwartsPickupCheck(ctx) {
     assert.match(await detail.innerText(),/약속 · 밤/);
     assert.match(await detail.innerText(),/복도 벽감 물건 수령 · 프레드 위즐리/);
     assert(await detail.getByRole('button',{name:/프레드 위즐리 일정으로 이동/}).isVisible());
+  });
+  await check(ctx,'Hogwarts calendar separates two accepted plans and labels a time still to be agreed',async()=>{
+    await page.getByRole('button',{name:'달력 닫기'}).click();
+    await enterText(page,'해리, 론, 주말에 시간 있어?');
+    await drainDialogue(page);
+    assert.equal(await page.evaluate(()=>gameState.hogwarts.world.appointments.length),1);
+    await enterText(page,'해리, 좋아. 그때 보자.');
+    await drainDialogue(page);
+    assert.equal(await page.evaluate(()=>gameState.hogwarts.world.appointments.length),2);
+    await enterText(page,'론, 좋아. 그때 보자.');
+    await drainDialogue(page);
+    assert.equal(await page.evaluate(()=>gameState.hogwarts.world.appointments.length),3);
+    await flushLocalSave(page);
+    await page.locator('#sceneBanner .hwOpen').click();
+    await page.locator('#hwDays button[aria-label^="1991-09-27"]').click();
+    const detail=page.locator('#hwDateDetail');
+    assert.match(await detail.innerText(),/약속 · 시간 미정[\s\S]*도서관 약속 · 론 위즐리/);
+    await page.locator('#hwDays button[aria-label^="1991-09-28"]').click();
+    assert.match(await detail.innerText(),/약속 · 밤[\s\S]*천문탑 약속 · 해리 포터/);
+    assert(await detail.getByRole('button',{name:/해리 포터 일정으로 이동/}).isVisible());
   });
 }
 

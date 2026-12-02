@@ -261,6 +261,52 @@ for(const [player,text] of [
   world.commitSocialTurn(hp,'great_hall',{dialogue:[{char_id:'fred',text}]},player,13,fredCards);
   assert.equal(hp.world.appointments?.length||0,0,text);
 }
+const meetingCards={...cards,ron:{name:'론 위즐리'},harry:{name:'해리 포터'}};
+const meetingState=()=>({...pickupClock,world:world.createState()});
+const reply=(char_id,text)=>({char_id,text});
+function speak(hp,turn,input,...dialogue) {
+  world.commitSocialTurn(hp,'great_hall',{dialogue},input,turn,meetingCards);
+}
+const schedule=hp=>world.calendarEvents(hp).filter(row=>row.category==='약속')
+  .map(row=>[row.date,row.slot,row.anyTime,row.title]);
+for(const [actor,input,text,date,slot,anyTime,title] of [
+  ['hermione','내일 오후 도서관에서 공부하자.','좋아. 내일 오후 도서관에서 보자.','1991-09-27',1,false,'도서관'],
+  ['hermione','오늘 목요일 저녁 도서관에서 보자.','좋아. 오늘 목요일 저녁 도서관에서 보자.','1991-09-26',2,false,'도서관'],
+  ['harry','내일 방과 후 퀴디치 경기장에서 연습하자.','좋아. 내일 방과 후 퀴디치 경기장에서 연습하자.','1991-09-27',2,false,'퀴디치 경기장'],
+  ['harry','모레 밤 천문탑에서 만나자.','좋아. 모레 밤 천문탑에서 보자.','1991-09-28',3,false,'천문탑'],
+  ['ron','다음 주 월요일 해그리드 오두막에서 만나자.','좋아. 다음 주 월요일 해그리드 오두막에서 보자.','1991-09-30',1,true,'해그리드의 오두막'],
+  ['ron','내일 저녁 그리핀도르 공용실에서 만나자.','좋아. 내일 저녁 그리핀도르 공용실에서 보자.','1991-09-27',2,false,'그리핀도르 공용실'],
+]){
+  const hp=meetingState();
+  speak(hp,1,input,reply(actor,text));
+  assert.deepEqual(schedule(hp),[[date,slot,anyTime,title+' 약속 · '+meetingCards[actor].name]],input);
+}
+const offersState=meetingState();
+speak(offersState,1,'시간 있어?',reply('hermione','내일 저녁 도서관에서 공부할래?'),reply('ron','모레 안뜰에서 연습할래?'));
+assert.deepEqual(schedule(offersState),[],'proposals alone do not appear on the calendar');
+const reopened=JSON.parse(JSON.stringify(offersState));
+speak(reopened,2,'시간표를 잠시 확인한다.',reply('ron','난 짐을 정리하고 있을게.'));
+speak(reopened,3,'헤르미온느, 좋아.',reply('hermione','그래, 그때 봐.'),reply('ron','그래, 그때 봐.'));
+assert.deepEqual(schedule(reopened),[['1991-09-27',2,false,'도서관 약속 · 헤르미온느']]);
+speak(reopened,4,'론, 좋아. 그때 보자.',reply('ron','응, 거기서 봐.'));
+assert.equal(schedule(reopened).length,2);
+speak(reopened,5,'헤르미온느, 약속 취소하지 마.',reply('hermione','알겠어. 예정대로 할게.'));
+assert.equal(schedule(reopened).length,2);
+speak(reopened,6,'헤르미온느, 약속을 취소할게.',reply('hermione','알겠어. 다음에 보자.'));
+assert.deepEqual(schedule(reopened),[['1991-09-28',1,true,'안뜰 약속 · 론 위즐리']]);
+const legacyOffer=meetingState();
+speak(legacyOffer,1,'언제 연습할까?',reply('ron','모레 안뜰에서 연습할래?'));
+legacyOffer.world.conversation.offer={actor:'ron',text:legacyOffer.world.conversation.offers.ron};
+delete legacyOffer.world.conversation.offers;
+speak(legacyOffer,2,'응, 그러자.',reply('ron','그래, 거기서 봐.'));
+assert.equal(schedule(legacyOffer).length,1);
+const conditional=meetingState();
+speak(conditional,1,'내일 저녁 도서관에서 만나자.',reply('hermione','시간이 되면 내일 저녁 도서관에서 보자.'));
+assert.deepEqual(schedule(conditional),[]);
+const canonicalMeeting=meetingState();
+canonicalMeeting.date='1991-09-02';
+const invitation=world.calendarDestination(canonicalMeeting,'1991-09-03','first_invitations');
+assert(invitation.actors.includes('hermione')&&invitation.actors.includes('malfoy'));
 const afterBattle={...social,date:'1998-06-30',world:world.createState()};
 world.recoverMissedFinale(afterBattle);world.recoverMissedFinale(afterBattle);
 assert.equal(afterBattle.world.decisions.length,1);
