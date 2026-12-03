@@ -1959,7 +1959,12 @@ async function hogwartsEncounterRecallCheck(ctx){
       save.gameState.metChars={malfoy:{name:'드레이코 말포이',intimacy:10,relationship:'만남'}};
       save.lastBg='potions';save.turnCount=11;
       save.gameHistory=[{role:'assistant',content:JSON.stringify({background:'potions',dialogue:[line],choices:['과제를 건넨다.']})}];
-      save.dialogueLog=[{...line,text:'과제는 지난번처럼 여기 두고 가.'},
+      save.dialogueLog=[
+        {isPlayer:true,bgFile:'library',text:'그 봉인 서류는 언제 보낼까?'},
+        {char_id:'hermione',speaker:'헤르미온느',bgFile:'library',text:'서고의 봉인 서류를 내일 정오에 보내기로 약속하자.'},
+        {isPlayer:true,bgFile:'corridor',text:'그거 이미 어제 보냈잖아.'},
+        {char_id:'hermione',speaker:'헤르미온느',bgFile:'corridor',text:'맞아. 어제 부엉이로 보냈어.'},
+        {...line,text:'과제는 지난번처럼 여기 두고 가.'},
         {char_id:null,speaker:'나레이터',text:'두 사람은 작별하기 전에 짧게 입을 맞췄다.',bgFile:'potions'},
         {isPlayer:true,bgFile:'potions',text:'혼자 응결액 정제를 시작한다.'},
         {speaker:'나레이터',bgFile:'potions',text:'빈 실습실에서 침묵의 응결액을 완성했다.',sprites:['malfoy']},
@@ -1974,6 +1979,7 @@ async function hogwartsEncounterRecallCheck(ctx){
     const prompt=net.prompts.findLast(item=>item.kind==='main').messages.at(-1).content;
     assert.match(prompt,/드레이코 말포이\(malfoy\).*짧게 입을 맞췄다/);
     assert.match(prompt,/신뢰·경계 수치 변화 기록 없음/);
+    assert.match(prompt,/최근 약속의 이행 확인 \(GM 참고\)[\s\S]*어제 부엉이로 보냈어.*이행된 당시 계획/);
     const privateMemory=prompt.split('## 목격·전달이 확인되지 않은 플레이어 행동 (GM 참고)')[1];
     assert.ok(privateMemory,'the actual model request contains the witness boundary');
     assert.match(privateMemory,/정제를 시작한다.*침묵의 응결액을 완성했다/);

@@ -172,6 +172,23 @@ test('legacy raw turns and existing summary reach paid Hogwarts prompts with sev
   assert.equal(p.hogwartsPromptMemory(records, recall, cast, 'library'), null);
 });
 
+test('the actual prompt links an old plan to a completed exchange inside the recent message window',async()=>{
+  const {page:p,store}=start();
+  turn(p,'내일 정오에 서고에 있던 봉인 서류를 부엉이로 보내자.');
+  for(let i=0;i<5;i++)turn(p,'공용실에서 인사만 했어.');
+  p.gameHistory.push({role:'user',content:'그거 이미 어제 보냈잖아.'});
+  answer(p,'맞아. 어제 부엉이로 보냈어.','applied','corridor');
+  const query='서고의 봉인 서류 약속이 뭐였지?';
+  p.gameHistory.push({role:'user',content:query});
+  await p.prepareHogwartsMemory();
+  const reloaded=start(store,save(p)).page;
+  const records=await reloaded.prepareHogwartsMemory();
+  const recalled=reloaded.hogwartsPromptMemory(records,query,cast,'library');
+  assert.match(text(reloaded,recalled),/어제 부엉이로 보냈어/);
+  assert.doesNotMatch(text(reloaded,recalled),/내일 정오/);
+  assert.match(recalled.excerpt,/이행 확인.*어제 부엉이로 보냈어.*이행된 당시 계획/);
+});
+
 test('cold restart verifies saved head, regeneration and slot restoration retain distinct timelines', async () => {
   const store = storage(), original = start(store).page;
   turn(original, oldWords);

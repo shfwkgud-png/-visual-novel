@@ -120,6 +120,31 @@ test('ambiguous, private, mixed and quoted directions never become an NPC hearin
   assert(!select([twins],{input:'해리, 내 고양이 이름은?',cast:['harry1']}).includes('루루'));
 });
 
+test('a confirmed transfer remains attached to its former plan when the reply names no object',()=>{
+  const old=append(null,10,'언제 보낼까?',{dialogue:[line('서고의 봉인 서류를 내일 정오에 보내자.')]},['hermione'],'library');
+  const query={input:'서고의 봉인 서류 약속을 기억해?',cast:['hermione'],room:'library'};
+  const done=append(old.id,11,'그거 이미 어제 보냈잖아.',
+    {dialogue:[line('맞아. 어제 부엉이로 보냈어.')]},['hermione'],'corridor');
+  const remembered=select([done,old],{...query,excludeIds:new Set([done.id])});
+  assert.match(remembered,/11턴.*이행 확인.*어제 부엉이로 보냈어.*이행된 당시 계획/);
+  assert.doesNotMatch(remembered,/\n10턴/);
+  const named=append(old.id,11,'확실해?',{dialogue:[line('봉인 서류는 어제 부엉이로 보냈어.')]},['hermione'],'corridor');
+  assert.match(select([named,old],query),/이행 확인.*봉인 서류는 어제 부엉이로 보냈어/);
+  for(const text of ['어제 안 보냈어.','어제 보냈다는 소문을 들었어.','어제 부엉이로 보냈어?','별개인 등기 편지를 어제 보냈어.']){
+    const unrelated=append(old.id,11,'그거 이미 어제 보냈잖아.',{dialogue:[line(text)]},['hermione'],'corridor');
+    assert.doesNotMatch(select([unrelated,old],query),/이행 확인/,text);
+  }
+  const other=append(old.id,11,'',{dialogue:[line('봉인 서류는 어제 보냈어.','ron','론 위즐리')]},['ron'],'corridor');
+  assert.doesNotMatch(select([other,old],query),/이행 확인/);
+  const anotherPlan=append(old.id,11,'',{dialogue:[line('내일 저녁에 도서관의 도감을 보내자.')]},['hermione'],'library');
+  const ambiguous=append(anotherPlan.id,12,done.input,{dialogue:done.lines},['hermione'],'corridor');
+  assert.doesNotMatch(select([ambiguous,anotherPlan,old],query),/이행 확인/);
+  const next=append(done.id,12,'다른 일이 있어.',{dialogue:[line('모레 정오에 서고의 봉인 서류 사본을 보내자.')]},['hermione'],'library');
+  const result=select([next,done,old],query);
+  assert.match(result,/12턴.*모레 정오/);
+  assert.match(result,/11턴.*이행 확인/);
+});
+
 test('a vocative and repeated book scenery cannot crowd out a rare attributed clue in long scenes',()=>{
   const clue='목요일 오후 여기서 은빛 책갈피를 끼운 『달무리 식물도감』을 같이 보자.';
   const archive=[];

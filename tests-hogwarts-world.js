@@ -104,6 +104,23 @@ assert.match(unseen,/필요의 방.*마호가니 장식장에 감춘다.*비밀 
 assert.doesNotMatch(unseen,/두 번째 병|말포이에게 약병을 어디에 숨겼는지 몰래 전한다/);
 assert.match(unseen,/이후 실제로 목격했거나 전달받았거나 단서로 알아낸 장면/);
 assert.match(world.encounterRecall(privateLog,[],{},{},null),/응결액이 완성/);
+const planLog=[
+  {isPlayer:true,bgFile:'library',text:'그 봉인 서류는 언제 보낼까?'},
+  {char_id:'hermione',bgFile:'library',text:'서고의 봉인 서류를 내일 정오에 보내기로 약속하자.'},
+  {isPlayer:true,bgFile:'corridor',text:'그거 이미 어제 보냈잖아.'},
+  {char_id:'hermione',bgFile:'corridor',text:'맞아. 어제 부엉이로 보냈어.'},
+  {isPlayer:true,bgFile:'library',text:'안녕.'},
+  {char_id:'hermione',bgFile:'library',text:'왔구나. 책을 읽고 있었어.'}
+];
+const planCards={hermione:{name:'헤르미온느 그레인저'}};
+const planRooms={library:{label:'도서관'},corridor:{label:'복도'}};
+const returning=world.encounterRecall(planLog,['hermione'],planCards,planRooms,'library');
+assert.match(returning,/\[복도\] 이행 확인: 어제 부엉이로 보냈어.*이행된 당시 계획/);
+const soloEvening=world.encounterRecall(planLog,[],planCards,planRooms,'dormitory');
+assert.match(soloEvening,/최근 약속의 이행 확인 \(GM 참고\)/);
+assert.match(soloEvening,/헤르미온느 그레인저의 확인: 어제 부엉이로 보냈어/);
+const unfinished=planLog.map((line,i)=>i===3?{...line,text:'아직 보낸 적 없어.'}:line);
+assert.doesNotMatch(world.encounterRecall(unfinished,[],planCards,planRooms,'dormitory'),/최근 약속의 이행 확인/);
 assert.match(world.context(freeTalk),/성공 확정 아님/);
 assert.equal(world.finish(freeTalk),null,'intent alone must wait for a scene result');
 const reported='교수는 트롤이 있는 복도의 위치를 전달받고 다른 교직원에게 대응을 요청했다.';

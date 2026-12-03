@@ -899,7 +899,10 @@
       }
       group.lines.push(line);
     }
-    const rows=[];
+    const memory=globalThis.PandoraHogwartsMemory||(typeof module!=='undefined'&&module.exports?require('./memory.js'):null);
+    const resolved=memory?.resolvedPlans(groups.map(({bg,action,lines})=>({room:bg,input:action,lines})).reverse());
+    const rows=[],shownResolutions=new Set();
+    const resolutionText=resolution=>resolution.text.slice(0,150)+' [이행된 당시 계획: '+resolution.plan.slice(0,120)+']';
     for(const id of (cast||[]).slice(0,6)){
       if(!Object.hasOwn(cards,id))continue;
       const candidates=[];
@@ -907,7 +910,7 @@
         const {bg,lines}=groups[i],own=lines.filter(line=>line.char_id===id);
         if(!own.length)continue;
         const solo=lines.every(line=>!line.char_id||line.char_id===id);
-        const moment=lines.find(line=>important.test(line.text)&&(line.char_id===id||
+        const moment=lines.find(line=>(important.test(line.text)||resolved?.has(line))&&(line.char_id===id||
           (solo&&!line.char_id&&line.speaker==='나레이터')));
         const quote=moment||own.at(-1);
         candidates.push({bg,quote,moment:!!moment});
@@ -917,6 +920,11 @@
       if(!remembered)continue;
       const recent=candidates.find(item=>item!==remembered&&item.bg===room)||candidates.find(item=>item!==remembered);
       const excerpts=[remembered,recent].filter(Boolean).map(({bg,quote})=>{
+        const resolution=resolved?.get(quote);
+        if(resolution){
+          shownResolutions.add(resolution);
+          return '['+(rooms[resolution.record.room]?.label||resolution.record.room)+'] 이행 확인: '+resolutionText(resolution);
+        }
         const text=quote.text.replace(/\s+/g,' ').trim();
         const offset=Math.max(0,text.search(important)-60);
         return '['+(rooms[bg]?.label||bg)+'] '+(offset?'…':'')+text.slice(offset,offset+180)+
@@ -927,8 +935,13 @@
     const encounters=rows.length?'\n## 현재 인물과 나눈 이전 장면의 기록\n'+rows.join('\n')+'\n'
       +'각 기록은 해당 인물과 플레이어가 이미 대화한 장면이다. 첫 만남처럼 되돌리지 않는다. '
       +'그 장면에 직접 참여한 인물만 자기 경험을 기억하며, 발언·예정·거절을 성립한 합의로 바꾸지 않는다. '
+      +'이행을 확인한 용건은 이미 끝난 일로 이어간다. 과거 대사의 “내일”은 그 대사를 한 시점 기준이다. '
       +'이전 친밀한 행동이나 사적인 약속이 지금의 의사나 감정을 대신하지 않는다. '
       +'경계하거나 화를 낼 때도 그 순간의 원인과 그동안의 관계가 이어지도록 한다.\n':'';
+    const completed=[...new Set(resolved?.values())].slice(-3).filter(item=>!shownResolutions.has(item));
+    const outcomes=completed.length?'\n## 최근 약속의 이행 확인 (GM 참고)\n'
+      +completed.map(item=>'- '+(cards[item.actor]?.name||item.actor)+'의 확인: '+resolutionText(item)).join('\n')+'\n'
+      +'완료된 용건을 예정으로 되돌리지 않는다. 이후에 실제로 합의한 다른 약속은 별개다. 인물의 지식은 직접 알게 된 범위에서만 이어간다.\n':'';
     // shortcut: legacy logs have no witness field; surface bounded evidence from action and narration until saves track witnessed facts.
     const privateAction=/(?:몰래|혼자서?|은닉|감춘다|숨긴다|숨겨\s*둔다|밀봉|(?:정제|제조|조제|제작)(?:를|을)?\s*(?:한다|시작|완료|마친다))/;
     const result=/(?:은닉|숨겼|감췄|감추었|밀봉|완성|응결|목격|전해)/;
@@ -943,8 +956,8 @@
       unseen.unshift('- ['+(rooms[bg]?.label||bg)+'] 플레이어 행동: '+action.replace(/\s+/g,' ').slice(0,140)
         +(excerpt?' / 당시 서술: '+excerpt.replace(/\s+/g,' ').slice(0,175):''));
     }
-    if(!unseen.length)return encounters;
-    return encounters+'\n## 목격·전달이 확인되지 않은 플레이어 행동 (GM 참고)\n'+unseen.join('\n')+'\n'
+    if(!unseen.length)return encounters+outcomes;
+    return encounters+outcomes+'\n## 목격·전달이 확인되지 않은 플레이어 행동 (GM 참고)\n'+unseen.join('\n')+'\n'
       +'그 장소에 전에 있었거나 같은 물건을 건넸어도, 이후 제조·보관·이동 등은 각각 별도의 사실이다. '
       +'이후 실제로 목격했거나 전달받았거나 단서로 알아낸 장면이 있을 때만 그 인물이 아는 범위에 포함한다. '
       +'이전 대사의 질문·추측·근거 없는 단정과 자동 지식 메모만으로는 알아낸 근거가 되지 않는다.\n';

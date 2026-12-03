@@ -86,6 +86,64 @@
     return prefix+raw.slice(start,end)+(end<raw.length ? '…' : '');
   }
 
+  const schedule=/오늘|내일|모레|이따|다음\s*주|[월화수목금토일]요일|\d{1,2}월\s*\d{1,2}일/;
+  const actions=[
+    [/보내|보낼|넘겨|넘길|전달/, /보냈|넘겼|전달(?:했|을\s*마쳤|이\s*끝났)/],
+    [/돌려주|돌려줄|반납/, /돌려줬|돌려주었|반납(?:했|을\s*마쳤)/],
+    [/만나|만날|모일|모이/, /만났|만나고\s*왔|모였/],
+  ];
+  const itemWords=raw=>new Set((text(raw).match(/[가-힣]{3,}(?=[\s.,!?’”]|$)/g)||[])
+    .filter(word=>/[을를은는]$/.test(word)).map(word=>word.slice(0,-1))
+    .filter(word=>!/^(?:그거|그것|이거|이것|우리|너희|약속|용건|사안|오늘|내일|어제|아침|점심|정오|오후|저녁|밤|주말|이미|전달|반납|발송|직접)$/.test(word)));
+  function clauses(raw) {
+    return text(raw).replace(/“[^”]*”|"[^"]*"|‘[^’]*’|\([^()]*\)/g,'')
+      .match(/[^.!?？\n]+[.!?？]?/g)?.map(clause=>clause.trim())||[];
+  }
+  const uncertain= /[?？]|아직|만약|아마|가정|하려고|할\s*뻔|것\s*같|다고\s*들었|다는\s*(?:말|얘기|소문)|(?:안|못)\s*(?:보냈|넘겼|전달|반납|돌려|만났|모였)|(?:하지|보내지|만나지|돌려주지)\s*(?:않|못)/;
+  function resolvedPlans(records) {
+    const resolved=new Map(), pending=new Map();
+    // shortcut: link a named subject or a mutually confirmed reference to a single recent plan; retain ambiguous alternatives.
+    for(let i=records.length-1;i>=0;i--){
+      const record=records[i];
+      if(!Array.isArray(record?.lines))continue;
+      const input=text(record.input);
+      for(const line of record.lines){
+        if(!line?.char_id)continue;
+        const actor=line.char_id;
+        let open=pending.get(actor)||[];
+        for(const clause of clauses(line.text)){
+          if(uncertain.test(clause))continue;
+          const finished=actions.findIndex(([,past])=>past.test(clause));
+          if(finished>=0){
+            const candidates=open.filter(plan=>plan.index>i&&plan.action===finished);
+            const named=itemWords(clause);
+            let matching=candidates.filter(plan=>[...named].some(word=>plan.items.has(word)));
+            if(!named.size&&candidates.length===1&&candidates[0].index-i<=12&&
+                !/속으로|생각만|마음속/.test(input)&&
+                clauses(input).some(s=>!uncertain.test(s)&&actions[finished][1].test(s))){
+              matching=candidates;
+            }
+            if(matching.length===1){
+              const plan=matching[0];
+              const resolution={actor,plan:plan.text,text:clause,record};
+              for(const earlier of plan.lines)resolved.set(earlier,resolution);
+              open=open.filter(other=>other!==plan);
+            }
+          }else if(schedule.test(clause)){
+            const action=actions.findIndex(([future])=>future.test(clause));
+            if(action>=0){
+              const same=open.find(plan=>plan.action===action&&normalized(plan.text)===normalized(clause));
+              if(same)same.lines.push(line);
+              else open.push({index:i,action,text:clause,items:itemWords(clause),lines:[line]});
+            }
+          }
+        }
+        pending.set(actor,open.slice(-12));
+      }
+    }
+    return resolved;
+  }
+
   function select(records, query = {}, maxChars = 2200) {
     const limit = Math.floor(Number(maxChars));
     if (!Number.isFinite(limit) || limit<header.length+25 || !Array.isArray(records)) return '';
@@ -98,19 +156,20 @@
     const {words,grams} = searchTerms(addressed ? input.slice(address[0].length) : input), allowRecent = recall.test(input);
     if (!words.size && !allowRecent) return '';
     const candidates = [], seen = new Set(), revisions = new Map(), frequencies = new Map();
+    const resolved=resolvedPlans(records);
     let rank = 0;
     for (const record of records) {
-      if (!record) continue;
+      if (!record || query.excludeIds?.has(record.id)) continue;
       const recency = rank++;
       const overlap = Array.isArray(record.cast) && record.cast.some(name => actors.has(name));
       const sameRoom = !!query.room && query.room === record.room;
-      function consider(raw, label, owner, scoped) {
+      function consider(raw, label, owner, scoped, resolution) {
         if (!text(raw).trim()) return;
         // A repeated actor name or a keyword in one sentence does not make every sentence in a long paragraph evidence.
         const passages = raw.length>320 ? raw.split(/(?<=[.!?。…])\s+/u) : [raw];
-        for (const passage of passages) if (passage.trim()) rankPassage(passage,label,owner,scoped);
+        for (const passage of passages) if (passage.trim()) rankPassage(passage,label,owner,scoped,resolution);
       }
-      function rankPassage(raw, label, owner, scoped) {
+      function rankPassage(raw, label, owner, scoped, resolution) {
         const content = normalized(raw), key = owner+'\n'+content;
         if (seen.has(key)) return;
         seen.add(key);
@@ -136,7 +195,7 @@
           if (!newer) revisions.set(owner,new Set(matches)); else for (const term of matches) newer.add(term);
         }
         candidates.push({hits,partials,specific:!!matches.length || partials.length>=2,scoped,sameRoom,
-          amended:!!amended,recency,raw,label,offset,turn:record.turn});
+          amended:!!amended,recency,raw,label,offset,turn:record.turn,resolution});
       }
       const lines = Array.isArray(record.lines) ? record.lines : [];
       for (const line of lines) {
@@ -144,7 +203,8 @@
         const scoped = actors.has(line?.char_id) || actors.has(line?.speaker);
         if (actors.size && !scoped && !(narrator && overlap)) continue;
         const who = line?.speaker || line?.char_id || '화자 미상';
-        consider(line?.text, narrator ? '서술' : who+' 발화', line?.char_id || who, scoped);
+        const resolution=resolved.get(line);
+        consider(resolution?.plan||line?.text, narrator ? '서술' : who+' 발화', line?.char_id || who, scoped,resolution);
       }
       // Cast membership alone does not establish that a character heard dialogue or private input.
       if (!actors.size || overlap) {
@@ -174,10 +234,14 @@
     for (const item of ranked) {
       if (item.score<strongest*0.4) break;
       if (!hasSpecific && rendered.size>=2) break;
-      const label = '\n'+item.turn+'턴 '+item.label+(item.amended?' (정정)':'')+' · ';
+      const resolution=item.resolution;
+      const label = resolution ? '\n'+resolution.record.turn+'턴 '+item.label+' (이행 확인) · '
+        : '\n'+item.turn+'턴 '+item.label+(item.amended?' (정정)':'')+' · ';
       const remaining = limit-result.length-label.length;
       if (remaining < 16) continue;
-      const passage = excerpt(item.raw,item.offset,Math.min(420,remaining));
+      const passage = resolution
+        ? excerpt(resolution.text+' [이행된 당시 계획: '+resolution.plan+']',0,Math.min(420,remaining))
+        : excerpt(item.raw,item.offset,Math.min(420,remaining));
       const key = item.label+'\n'+normalized(passage).replace(/[.!！。…]+$/u,'');
       if (rendered.has(key)) continue;
       rendered.add(key);
@@ -185,5 +249,5 @@
     }
     return result===header ? '' : result;
   }
-  return Object.freeze({append,select});
+  return Object.freeze({append,select,resolvedPlans});
 });
