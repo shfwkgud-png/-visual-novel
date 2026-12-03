@@ -1976,7 +1976,9 @@ async function hogwartsEncounterRecallCheck(ctx){
     await drainDialogue(page);
     await enterText(page,'말포이, 과제를 가져왔어.');
     await page.waitForFunction(()=>gameHistory.at(-1)?.role==='assistant'&&gameHistory.at(-2)?.content.includes('과제를 가져왔어'));
-    const prompt=net.prompts.findLast(item=>item.kind==='main').messages.at(-1).content;
+    const messages=net.prompts.findLast(item=>item.kind==='main').messages;
+    assert.match(messages[0].content,/마지막에 다른 표현으로 정리해 덧붙이지 않는다.*공통 분량 하한은 적용하지 않는다/);
+    const prompt=messages.at(-1).content;
     assert.match(prompt,/드레이코 말포이\(malfoy\).*짧게 입을 맞췄다/);
     assert.match(prompt,/신뢰·경계 수치 변화 기록 없음/);
     assert.match(prompt,/최근 약속의 이행 확인 \(GM 참고\)[\s\S]*어제 부엉이로 보냈어.*이행된 당시 계획/);
