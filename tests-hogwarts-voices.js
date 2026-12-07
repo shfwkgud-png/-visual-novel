@@ -21,6 +21,8 @@ for(const [id,c] of Object.entries(story.characters)){
   assert(!c.personality.startsWith('등장 시점, 역사적 소속'),id+' still uses the generic-only card');
 }
 const c=story.characters;
+const oldHopkinsSpeech='조심해, 나 흙투성이야. …그래도 옆에 앉을래? 나야 좋지. / 내가 밤에 흙이나 나르자고 불렀겠어? 낮부터 너랑 둘이 있고 싶었어.';
+assert(!c.hopkins.personality.includes('내가 밤에 흙이나 나르자고'),'a scene-specific line must not be sent as a standing voice cue');
 assert.match(story.worldLore,/나레이션과 대사에서 둘의 체격이나 주먹 크기를 과장하지 않는다/);
 assert.match(story.worldLore,/지난 대화의 과장된 비유는 두 사람의 외형 설정으로 이어 쓰지 않는다/);
 assert.match(c.crabbe.personality,/상대 말을 끊고 바로 되묻/);
@@ -59,19 +61,27 @@ assert(crowded.includes('헤르미온느 그레인저(hermione) — 말투: '+c.
 assert(!crowded.includes('서툰 다정함'),'brief card must stay brief');
 const full=sb.getCharPrompt(['hermione','snape','ron'],['hermione']);
 for(const id of ['hermione','snape','ron'])assert(full.includes(c[id].speech));
+for(const prompt of [sb.getCharPrompt(['hopkins'],['hopkins']),sb.getCharPrompt([...first,'hopkins'],first)]){
+  assert(prompt.includes(c.hopkins.speech),'Hopkins needs the revised cue in both full and brief cards');
+  assert(!prompt.includes(oldHopkinsSpeech),'old example must not reach the model');
+}
 sb.CHARACTERS=Object.fromEntries([...first,'other'].map(id=>[id,{name:id,role:'동료',personality:'기존 설정'}]));
 assert(sb.getCharPrompt([...first,'other'],first).includes('other(other)'));
 assert(!sb.getCharPrompt([...first,'other'],first).includes('말투:'),'other stories keep their previous brief format');
 
-function mergedCard(mine,base){
-  const local={hogwarts:{...copy(story),characters:{hermione:copy(mine)},charBase:{hermione:copy(base)}}};
+function mergedCard(mine,base,id='hermione'){
+  const local={hogwarts:{...copy(story),characters:{[id]:copy(mine)},charBase:{[id]:copy(base)}}};
   const before=JSON.stringify(local);
   const env={BUILTIN_STORIES:{hogwarts:story},getLocalStories:()=>local,LEGACY_CHAR_NAMES:new Set()};
   vm.createContext(env);vm.runInContext(grab('allStories'),env);
-  const result=env.allStories().hogwarts.characters.hermione;
+  const result=env.allStories().hogwarts.characters[id];
   assert.equal(JSON.stringify(local),before,'migration is a read projection, not a save overwrite');
   return result;
 }
+const oldHopkins={...copy(c.hopkins),speech:oldHopkinsSpeech,personality:c.hopkins.personality.replace(c.hopkins.speech,oldHopkinsSpeech)};
+assert.equal(mergedCard(oldHopkins,oldHopkins,'hopkins').speech,c.hopkins.speech,'an unedited saved Hopkins card follows the new voice');
+const customHopkins={...oldHopkins,speech:'유저가 직접 정한 홉킨스 말투'};
+assert.equal(mergedCard(customHopkins,oldHopkins,'hopkins').speech,customHopkins.speech,'preserve an explicitly edited Hopkins voice');
 const old={...copy(c.hermione),personality:'이전 기본 성격'};delete old.speech;
 const imageEdited={...old,img:'user-owned-picture.png'};
 const upgraded=mergedCard(imageEdited,old);
