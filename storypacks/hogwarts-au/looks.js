@@ -75,7 +75,7 @@
     const present=new Set(Array.isArray(activeIds)?activeIds:[]);
     for(const line of Array.isArray(data.dialogue)?data.dialogue:[]){
       if(idOK(line?.char_id)) present.add(line.char_id);
-      if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm'||entry.kind==='kiss')&&Array.isArray(line?.onstage))
+      if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm'||entry.kind==='kiss'||entry.kind==='character_scene')&&Array.isArray(line?.onstage))
         for(const actor of line.onstage) if(idOK(actor)) present.add(actor);
     }
     if(!present.has(entry.actor)) return null;
@@ -87,6 +87,10 @@
     }else if(entry.kind==='adult'){
       if(visuals.action!=='adult'||visuals.cgPartner!=='player') return null;
       if(entry.moment&&visuals.cgMoment!==entry.moment) return null;
+    }else if(entry.kind==='character_scene'){
+      if(entry.backgrounds && !entry.backgrounds.includes(state.background)) return null;
+      if(entry.slots && !entry.slots.includes(clock?.slot)) return null;
+      if(entry.weekday!==undefined && new Date(clock?.date+'T12:00:00Z').getUTCDay()!==entry.weekday) return null;
     }else if(entry.kind==='flying'){
       if(visuals.action!=='flying'||outfit!=='quidditch') return null;
     }else if(entry.kind==='bath'){

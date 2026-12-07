@@ -88,6 +88,12 @@
   function normalizeDialogue(line){
     const label=String(line.speaker||'').trim();
     if(label==='나레이터' && Array.isArray(line.onstage)) line.char_id=null;
+    if(!line.isPlayer && !line.isPlayerLine){
+      const id = {'홉킨스':'hopkins','셸윈':'selwyn','셀윈':'selwyn','솅윈':'selwyn'}[label];
+      if(typeof id === 'string') line.speaker = line.char_id = id;
+      else if((line.char_id === 'hopkins' && /^후플[푸후]프\s*(?:5학년\s*)?(?:여학생|학생)$/.test(label)) ||
+              (line.char_id === 'selwyn' && /^슬리데린\s*(?:6학년\s*)?(?:여학생|학생)$/.test(label))) line.speaker = line.char_id;
+    }
     if(!line.isPlayer && !line.isPlayerLine && Object.hasOwn(companionNames,label)){
       line.char_id=companionNames[label];
       line.speaker=line.char_id;

@@ -287,6 +287,17 @@
   }
   function nearby(hp,bg,eligible) {
     const day=Math.floor(Date.parse(hp.date+'T00:00:00Z')/86400000),room=socialRoom(bg);
+    const inTerm=hp.date>='1991-09-01'&&!['07','08'].includes(hp.date.slice(5,7));
+    const friday=new Date(hp.date+'T12:00:00Z').getUTCDay()===5;
+    let scheduled;
+    if(inTerm && hp.date<'1994-07-01' &&
+       ((hp.slot<=1 && bg==='hogwarts_grounds') || (hp.slot===3 && bg==='night_garden'))) scheduled='hopkins';
+    if(inTerm && hp.date<'1993-07-01' &&
+       ((hp.slot<=1 && bg==='corridor') || (hp.slot===3 && friday && bg==='classroom'))) scheduled='selwyn';
+    if(scheduled){
+      const seen=hp.world?.seenAt;
+      return eligible(scheduled) && (seen?.period!==hp.date+'/'+hp.slot || !seen.rooms[scheduled] || seen.rooms[scheduled]===bg) ? [scheduled] : [];
+    }
     if(hp.slot===3&&room!=='common_room')return [];
     const periods=['library','hogwarts_courtyard','common_room','great_hall','quidditch'];
     const weekday=[1,2,3,4,5].includes(new Date(hp.date+'T12:00:00Z').getUTCDay());

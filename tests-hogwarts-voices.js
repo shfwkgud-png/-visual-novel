@@ -99,4 +99,4 @@ assert.deepEqual(newLook.outfits,c.hermione.outfits,'untouched appearance receiv
 const customLook={...copy(editedVoice),outfits:{yule:{normal:'my-party-picture.webp'}}};
 assert.deepEqual(mergedCard(customLook,oldLook).outfits,customLook.outfits,'a user wardrobe is never replaced');
 assert.equal(mergedCard({...editedVoice,img:'my-face.webp'},oldLook).img,'my-face.webp');
-console.log('PASS Hogwarts voices: 153 entries, individual rhythm, sparse-canon guards, crowd delivery and user-edit preservation');
+console.log('PASS Hogwarts voices: '+Object.keys(story.characters).length+' entries, individual rhythm, sparse-canon guards, crowd delivery and user-edit preservation');

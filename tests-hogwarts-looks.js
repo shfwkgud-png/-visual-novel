@@ -87,17 +87,17 @@ vm.runInNewContext(fs.readFileSync('./storypacks/hogwarts-au/art.js','utf8'),san
 vm.runInNewContext(fs.readFileSync('./storypacks/hogwarts-au/story.js','utf8'),sandbox);
 const story=sandbox.window.PANDORA_HOGWARTS_STORY;
 const privateEntries=Object.entries(story.eventCGs).filter(([,e])=>e.kind==='adult');
-assert.equal(privateEntries.length,162);
-assert.equal(new Set(privateEntries.map(([,e])=>e.actor)).size,43);
+assert.equal(privateEntries.length,170);
+assert.equal(new Set(privateEntries.map(([,e])=>e.actor)).size,45);
 assert(privateEntries.every(([key,e])=>L.url(key,story.eventCGs,story.characters)===e.url));
 const momentByScene={hair_tie:'before_deep',cheek_pull:'after_hair_tie',resting:'before_bed',hairline:'during_deep'};
-for(const actor of 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy'.split(' ')){
+for(const actor of 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta maxime myrtle narcissa pansy hopkins selwyn'.split(' ')){
   for(const [scene,moment] of Object.entries(momentByScene)){
     const key=actor+'/'+scene,entry=story.eventCGs[key];
     assert.equal(entry.kind,'adult',key);
     assert.equal(entry.moment,moment,key);
     assert.equal(entry.portrait,story.characters[actor].img,key);
-    if(scene==='hairline') assert.equal(entry.url,q+actor+'/hairline_'+({malfoy:'v4',cho:'v7',maxime:'v6'}[actor]||'v2')+'.webp',key);
+    if(scene==='hairline') assert.equal(entry.url,q+actor+'/hairline_'+({malfoy:'v4',cho:'v7',maxime:'v6',hopkins:'v1',selwyn:'v1'}[actor]||'v2')+'.webp',key);
     assert(fs.existsSync(entry.url),key+' asset missing');
     const sample={cg:key,dialogue:[{char_id:actor}],visuals:{action:'adult',cgPartner:'player',cgMoment:moment}};
     assert.equal(L.scene(before,sample,'library',story.characters,story.eventCGs,[]).cg,key);
@@ -131,7 +131,7 @@ assert(adultPrompt.includes('cgMoment="before_bed"'));
 assert(adultPrompt.includes('이 네 컷에는 장소나 시간대 제한이 없으며'));
 assert(!adultPrompt.split('\n').find(line=>line.startsWith('성인용 CG는')).includes('cgConsent'));
 const bathEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='bath');
-assert.equal(bathEntries.length,45);
+assert.equal(bathEntries.length,50);
 assert.deepEqual(bathEntries.filter(([,entry])=>entry.actor==='pansy').map(([key])=>key),
   ['pansy/bath_reclining','pansy/bath_witcher','pansy/bath_manga']);
 assert.deepEqual(bathEntries.filter(([,entry])=>entry.actor==='luna').map(([key])=>key),['luna/bath_reclining']);
@@ -149,7 +149,7 @@ for(const [key,entry] of bathEntries){
 assert(adultPrompt.includes('visuals.action="bathing"'));
 assert(!adultPrompt.includes('luna/bath_manga'));
 const dormEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==='dorm');
-assert.equal(dormEntries.length,19);
+assert.equal(dormEntries.length,21);
 const afternoon={date:'1991-09-05',slot:1};
 for(const [key,entry] of dormEntries){
   const sample={cg:key,dialogue:[{char_id:entry.actor}],visuals:{action:'dorm_seated',cgPartner:'player'}};
@@ -178,8 +178,9 @@ const kissEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==
 assert.deepEqual(new Set(kissEntries.map(([,entry])=>entry.actor)),shyIds);
 for(const [key,entry] of kissEntries){
   const c=story.characters[entry.actor];
-  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+'/2d/9_shy_v2.webp');
-  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+'/2d/10_pleasure_v3.webp');
+  const newPortrait = ['hopkins','selwyn'].includes(entry.actor);
+  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+(newPortrait?'/2d/9_shy_v1.webp':'/2d/9_shy_v2.webp'));
+  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+(newPortrait?'/2d/10_pleasure_v1.webp':'/2d/10_pleasure_v3.webp'));
   const data={cg:key,visuals:{action:'pov_kiss',cgPartner:'player'},dialogue:[{speaker:'나레이터',onstage:[entry.actor]}]};
   assert.equal(L.scene(before,data,'corridor',story.characters,story.eventCGs,[]).cg,key);
   assert.equal(L.scene(before,{...data,dialogue:[]},'corridor',story.characters,story.eventCGs,[]).cg,null);

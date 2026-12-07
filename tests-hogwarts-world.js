@@ -368,18 +368,18 @@ const portraitBackgrounds=new Set(Object.values(pack.customBgs).map(entry=>entry
 const portraits=new Set(Object.values(pack.characters).flatMap(card=>Object.values(card.emoImgs||{})));
 assert.equal(backgrounds.size,92);
 assert.equal(portraitBackgrounds.size,92);
-assert.equal(portraits.size,314);
+assert.equal(portraits.size,330);
 const outfits=new Set(Object.values(pack.characters).flatMap(card=>Object.values(card.outfits||{}).flatMap(Object.values)));
 const eventCGs=new Set(Object.values(pack.eventCGs).map(entry=>entry.url));
 const localEventCGs=[...eventCGs].filter(url=>url.startsWith('sd_samples/'));
 const privateEventCGs=[...eventCGs].filter(url=>url.startsWith('r2:'));
-assert.equal(outfits.size,41);
-assert.equal(localEventCGs.length,301);
+assert.equal(outfits.size,45);
+assert.equal(localEventCGs.length,332);
 assert.equal(privateEventCGs.length,86);
-assert.equal(eventCGs.size,387);
+assert.equal(eventCGs.size,418);
 for(const url of privateEventCGs) assert.match(url,/^r2:nsfw_hogwarts_[a-z0-9_]+_(deepthroat|facial)$/);
 for(const entry of Object.values(pack.eventCGs)) assert.equal(typeof entry.setting,'string');
-const danceStudents='alicia angelina cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta millicent padma pansy parvati penelope romilda susan'.split(' ');
+const danceStudents='alicia angelina cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta millicent padma pansy parvati penelope romilda susan hopkins selwyn'.split(' ');
 assert.equal(Object.keys(pack.eventCGs).filter(key=>key.endsWith('/dance')).length,danceStudents.length);
 for(const id of danceStudents){
   assert.equal(pack.eventCGs[id+'/dance'].outfit,'yule',id);
@@ -414,7 +414,7 @@ for (const url of [...backgrounds,...portraitBackgrounds,...portraits,...outfits
   assert.equal(bytes.toString('ascii',8,12),'WEBP',url);
 }
 assert(!pack.characters.fred.emoImgs.angry);
-assert.equal(Object.values(pack.characters).filter(card=>card.img).length,108);
+assert.equal(Object.values(pack.characters).filter(card=>card.img).length,110);
 for(const id of 'aragog buckbeak dementors fawkes nagini binns bloody_baron charlie colin dudley ernie_bus fat_lady firenze fudge lee nearly_headless_nick riddle stan vernon'.split(' ')){
   assert.equal(pack.characters[id].img,`sd_samples/characters/hogwarts/${id}/2d/1_neutral.webp`,id);
 }

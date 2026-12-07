@@ -1128,6 +1128,26 @@
       "affiliation": "Hufflepuff",
       "cohort": "1991-cohort",
       "firstReferencedBook": null
+    },
+    {
+      "id": "hopkins",
+      "name": "홉킨스",
+      "kind": "student",
+      "affiliation": "Hufflepuff",
+      "cohort": "older-cohort",
+      "firstReferencedBook": null,
+      "auGender": "female",
+      "schoolYearAtIntroduction": 5
+    },
+    {
+      "id": "selwyn",
+      "name": "셸윈",
+      "kind": "student",
+      "affiliation": "Slytherin",
+      "cohort": "older-cohort",
+      "firstReferencedBook": null,
+      "auGender": "female",
+      "schoolYearAtIntroduction": 6
     }
   ]
 }

@@ -69,6 +69,20 @@ const savedAction={speaker:'퍼시 위즐리',char_id:'percy',text:D.HOUSES['그
 assert.equal(D.normalizeDialogue({...savedAction}).speaker,'나레이터');
 assert.equal(D.normalizeDialogue({...savedAction,isPlayer:true}).speaker,'퍼시 위즐리');
 
+for (const [id, label] of [['hopkins','후플푸프 여학생'], ['selwyn','슬리데린 6학년 여학생']]) {
+  assert.equal(D.normalizeDialogue({speaker:label,char_id:id}).speaker,id);
+  assert.equal(D.normalizeDialogue({speaker:label}).speaker,label);
+  assert.equal(D.normalizeDialogue({speaker:label,char_id:id,isPlayer:true}).speaker,label);
+}
+assert.equal(D.normalizeDialogue({speaker:'셀윈'}).char_id,'selwyn');
+
+const fridayNight={date:'1991-09-06',slot:3,house:'그리핀도르'};
+assert.deepEqual(W.nearby(fridayNight,'classroom',()=>true),['selwyn']);
+assert.deepEqual(W.nearby({...fridayNight,date:'1991-09-05'},'classroom',()=>true),[]);
+assert.deepEqual(W.nearby(fridayNight,'night_garden',()=>true),['hopkins']);
+assert.deepEqual(W.nearby(fridayNight,'night_garden',()=>false),[]);
+assert.deepEqual(W.nearby({...fridayNight,date:'1994-09-02'},'night_garden',()=>true),[]);
+
 const meetingCast = ['crabbe','goyle'];
 for (const ambient of [false,true]) {
   for (const choice of ['malfoy','hermione','alone']) {

@@ -424,6 +424,46 @@ window.PANDORA_HOGWARTS_ART.eventCGs = {
 }
 
 {
+  const art = window.PANDORA_HOGWARTS_ART;
+  art.sprites.hopkins = {"normal": "1_neutral", "smile": "2_joy", "angry": "3_anger", "shy": "9_shy_v1", "confident": "confident_v1", "sad": "4_sadness", "pain": "6_pain", "pleasure": "10_pleasure_v1", "happy": "2_joy", "anger": "3_anger"};
+  art.outfits.hopkins = {"yule": {"normal": "sd_samples/characters/hogwarts/hopkins/2d/yule_v1.webp"}, "quidditch": {"normal": "sd_samples/characters/hogwarts/hopkins/2d/quidditch_v1.webp"}};
+  art.eventCGs["hopkins/dorm_seated"] = {"actor": "hopkins", "kind": "dorm", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/hopkins/dorm_seated_v1.webp", "setting": "후플푸프 기숙사에서 다리를 꼬고 앞쪽으로 발을 내밀어 앉는다", "background": "hufflepuff_dormitory"};
+  art.eventCGs["hopkins/day"] = {"actor": "hopkins", "kind": "character_scene", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/hopkins/day_v1.webp", "setting": "3온실 낮, 흙 묻은 손으로 모종을 건네는 장면", "slots": [0, 1], "backgrounds": ["classroom", "hogwarts_grounds"]};
+  art.eventCGs["hopkins/night"] = {"actor": "hopkins", "kind": "character_scene", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/hopkins/night_v2.webp", "setting": "밤에 3온실 뒤 비료 창고로 먼저 초대하는 장면", "slots": [3], "backgrounds": ["classroom", "hogwarts_grounds", "night_garden"]};
+  art.eventCGs["hopkins/together"] = {"actor": "hopkins", "kind": "romance", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/hopkins/together_v1.webp", "setting": "둘이서 씨앗을 고르며 차를 나누는 시간"};
+  art.eventCGs["hopkins/dance"] = {"actor": "hopkins", "kind": "romance", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "yule", "url": "sd_samples/cg/hogwarts/hopkins/dance_v1.webp", "setting": "무도회에서 홉킨스가 먼저 춤을 청한다"};
+  art.eventCGs["hopkins/pov_kiss"] = {"actor": "hopkins", "kind": "kiss", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/hopkins/kiss_approach_v1.webp", "setting": "1인칭 입맞춤 · 다가오기"};
+  art.eventCGs["hopkins/flying"] = {"actor": "hopkins", "kind": "flying", "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral.webp", "outfit": "quidditch", "url": "sd_samples/cg/hogwarts/hopkins/flying_v1.webp", "setting": "빗자루 비행 실습"};
+  art.sprites.selwyn = {"normal": "1_neutral", "smile": "2_joy", "angry": "3_anger", "shy": "9_shy_v1", "confident": "confident_v1", "sad": "4_sadness", "pain": "6_pain", "pleasure": "10_pleasure_v1", "happy": "2_joy", "anger": "3_anger"};
+  art.outfits.selwyn = {"yule": {"normal": "sd_samples/characters/hogwarts/selwyn/2d/yule_v1.webp"}, "quidditch": {"normal": "sd_samples/characters/hogwarts/selwyn/2d/quidditch_v1.webp"}};
+  art.eventCGs["selwyn/dorm_seated"] = {"actor": "selwyn", "kind": "dorm", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/selwyn/dorm_seated_v2.webp", "setting": "슬리데린 기숙사에서 다리를 꼬고 앞쪽으로 발을 내밀어 앉는다", "background": "slytherin_dormitory"};
+  art.eventCGs["selwyn/day"] = {"actor": "selwyn", "kind": "character_scene", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/selwyn/day_v1.webp", "setting": "낮의 복도에서 지나치며 눈길을 주는 장면", "slots": [0, 1], "backgrounds": ["corridor"]};
+  art.eventCGs["selwyn/night"] = {"actor": "selwyn", "kind": "character_scene", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/selwyn/night_v2.webp", "setting": "금요일 밤 5층 빈 음악 교실의 방음 벽감에서 먼저 옆자리를 권하는 장면", "slots": [3], "backgrounds": ["classroom", "corridor"], "weekday": 5};
+  art.eventCGs["selwyn/together"] = {"actor": "selwyn", "kind": "romance", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/selwyn/together_v1.webp", "setting": "둘이서 악보를 넘겨 보는 시간"};
+  art.eventCGs["selwyn/dance"] = {"actor": "selwyn", "kind": "romance", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "yule", "url": "sd_samples/cg/hogwarts/selwyn/dance_v1.webp", "setting": "무도회에서 셸윈이 먼저 손을 내민다"};
+  art.eventCGs["selwyn/pov_kiss"] = {"actor": "selwyn", "kind": "kiss", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "default", "url": "sd_samples/cg/hogwarts/selwyn/kiss_approach_v1.webp", "setting": "1인칭 입맞춤 · 다가오기"};
+  art.eventCGs["selwyn/flying"] = {"actor": "selwyn", "kind": "flying", "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp", "outfit": "quidditch", "url": "sd_samples/cg/hogwarts/selwyn/flying_v1.webp", "setting": "빗자루 비행 실습"};
+  for (const actor of ['hopkins', 'selwyn']) {
+    const bathPoses = actor === 'hopkins' ? ['reclining','witcher','manga'] : ['reclining','manga'];
+    for (const pose of bathPoses) {
+      const scene = 'bath_' + pose;
+      art.eventCGs[actor + '/' + scene] = {
+        ...art.eventCGs['malfoy/' + scene], actor,
+        portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/1_neutral.webp',
+        url: 'sd_samples/cg/hogwarts/' + actor + '/' + scene + '_v1.webp',
+      };
+    }
+    for (const [scene, version] of Object.entries({hair_tie: 2, cheek_pull: 2, hairline: 1, resting: 3})) {
+      art.eventCGs[actor + '/' + scene] = {
+        ...art.eventCGs['malfoy/' + scene], actor,
+        portrait: 'sd_samples/characters/hogwarts/' + actor + '/2d/1_neutral.webp',
+        url: 'sd_samples/cg/hogwarts/' + actor + '/' + scene + '_v' + version + '.webp',
+      };
+    }
+  }
+}
+
+{
   const scenes=window.PANDORA_HOGWARTS_ART.eventCGs;
   for(const [key,kiss] of Object.entries(scenes).filter(([,entry])=>entry.kind==='kiss')){
     const actor=kiss.actor;
