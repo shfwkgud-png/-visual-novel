@@ -43,7 +43,7 @@ function harness(overrides = {}) {
   };
   const fixtureFetch = sb.fetch;
   sb.fetch = async (url, options) => {
-    calls.push({ url, headers: options.headers, body: JSON.parse(options.body), signal: options.signal });
+    calls.push({ url, method:options.method || 'GET', headers: options.headers, body: options.body ? JSON.parse(options.body) : null, signal: options.signal });
     return await fixtureFetch(url, options);
   };
   sb.window = sb;
@@ -95,6 +95,59 @@ test('an older relay without Server-Timing leaves the upstream header wait unkno
   assert.equal(trace.route,'openrouter-relay');
   assert.equal(trace.relayToUpstreamHeadersMs,null);
 });
+test('state extraction shares the relay without replacing the scene recovery or sending push alerts', async () => {
+  const pending = {id:'scene-original',t:1}, notifications = [];
+  const h = harness({curORModel:()=> 'google/gemini-3.8-flash',
+    SYNC_URL:'https://fixture.invalid/relay',crypto:{randomUUID:()=> 'state-fixture-id'},
+    _pendingGen:pending,pushSubB64:()=> 'fixture-push',beginDoneNotif:id=>notifications.push(id)});
+  const latency={clickedAt:Date.now(),attempts:0};
+  const text=await h.sb.llmSmall('JSON','record this scene',2500,0.3,{task:'state',latency});
+  assert.equal(text,'{"state_update":{}}');
+  assert.equal(h.calls.length,1);
+  assert.equal(h.calls[0].url,'https://fixture.invalid/relay/gen?id=state-fixture-id');
+  assert.equal(h.calls[0].headers['X-OR-Key'],'fixture-only');
+  assert.equal(h.calls[0].headers['X-Push-Sub'],undefined);
+  assert.equal(h.sb._pendingGen,pending);
+  assert.deepEqual(notifications,[]);
+  assert.equal(latency.route,'openrouter-relay');
+  assert.equal(h.calls[0].body.max_tokens,3524);
+});
+
+test('a failed recorder recovers its completed relay archive with no second model request', async () => {
+  const transcript=sse([{choices:[{delta:{content:'{"state_update":{"gold":4}}'},finish_reason:'stop'}]}]);
+  const h=harness({SYNC_URL:'https://fixture.invalid/relay',fetch:async()=>({ok:true,text:async()=>transcript})});
+  const latency={clickedAt:Date.now(),attempts:0};
+  assert.equal(await h.sb.llmSmall('JSON','same scene',2500,0.3,
+    {task:'state',recoveryId:'state-prior-id',latency}),'{"state_update":{"gold":4}}');
+  assert.equal(h.calls.length,1);
+  assert.equal(h.calls[0].method,'GET');
+  assert.equal(h.calls[0].body,null);
+  assert.equal(h.tokens.length,0);
+  assert.equal(latency.route,'openrouter-relay-recovered');
+  assert.equal(h.timers.size,0);
+});
+
+test('archive misses allow an explicit recorder retry while incomplete or unreachable archives stay uncommitted', async () => {
+  for(const status of ['missing','incomplete','blocked','offline']) {
+    const h=harness({SYNC_URL:'https://fixture.invalid/relay',crypto:{randomUUID:()=> 'state-new-id'},
+      fetch:async(_,opts)=> {
+        if(opts.method==='POST')return answer();
+        if(status==='offline')throw Error('private fixture error');
+        return status==='missing'?{ok:false,status:404}:{ok:true,text:async()=>sse([{choices:[{delta:{content:'{"state_update":{}}'},
+          ...(status==='blocked'?{finish_reason:'content_filter'}:{})}]}])};
+      }});
+    const work=h.sb.llmSmall('JSON','same scene',2500,0.3,{task:'state',recoveryId:'state-prior-id'});
+    if(status==='missing') {
+      assert.equal(await work,'{"state_update":{}}');
+      assert.deepEqual(h.calls.map(c=>c.method),['GET','POST']);
+    } else {
+      await assert.rejects(work,e=> e.recorderNotice && !e.recorderNotice.includes('private fixture'));
+      assert.deepEqual(h.calls.map(c=>c.method),['GET']);
+    }
+    assert.equal(h.timers.size,0);
+  }
+});
+
 test('thinking controls match model family capabilities', () => {
   const h = harness(), p = model => h.sb.llmRequestProfile('gemini', model, 900, 'state').thinkingConfig;
   assert.equal(p('gemini-3.5-flash').thinkingLevel, 'minimal');

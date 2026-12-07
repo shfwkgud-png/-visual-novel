@@ -188,6 +188,28 @@ T('a reload in the middle of corrective extraction preserves the used allowance 
   assert.equal(c.sb.gameState.gold,10);
 });
 
+T('failed recorder retains only its relay id and timing through reload, then commits once', async () => {
+  const c=sandbox({globals:{gameState:{gold:10,_turnStats:{turn:3}}},respond:(...args)=>{
+    args[4].latency.route='openrouter-relay';
+    args[4].latency.requestToHeadersMs=20;
+    throw Object.assign(Error('private transport detail'),{recorderNotice:'모델 응답 대기 시간이 초과됐습니다. (TIMEOUT)',relayId:'state-prior-id'});
+  }});
+  assert.equal(await fire(c),false);
+  assert.equal(c.entry._stateExtract.relayId,'state-prior-id');
+  assert.equal(c.sb.gameState._turnStats.extractLatency.route,'openrouter-relay');
+  assert.match(c.sb.gameState._turnStats.extractError,/TIMEOUT/);
+  const saved=clone(c.calls.saves.at(-1));
+  assert(!JSON.stringify(saved).includes('private transport detail'));
+  const restored=sandbox({globals:saved});
+  assert.equal(await restored.sb.ensureStateExtractReady(),true);
+  assert.equal(restored.calls.requests[0][4].recoveryId,'state-prior-id');
+  assert.equal(restored.sb.gameState.gold,14);
+  assert.equal(restored.entry._stateExtract.relayId,undefined);
+  assert.equal(restored.sb.gameState._turnStats.extractError,undefined);
+  assert.equal(await restored.sb.ensureStateExtractReady(),true);
+  assert.equal(restored.calls.requests.length,1);
+});
+
 T('provider failures do not spend a second request on correction', async () => {
   const c=sandbox({respond:()=>{throw Object.assign(Error('rate limited'),{recorderNotice:'API 요청 한도 (429)'});}});
   assert.equal(await fire(c),false);
