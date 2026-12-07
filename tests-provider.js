@@ -114,7 +114,8 @@ test('state extraction shares the relay without replacing the scene recovery or 
 });
 
 test('a failed recorder recovers its completed relay archive with no second model request', async () => {
-  const transcript=sse([{choices:[{delta:{content:'{"state_update":{"gold":4}}'},finish_reason:'stop'}]}]);
+  const transcript=sse([{choices:[{delta:{content:'{"state_update":{"gold":4}}'},finish_reason:'stop'}]},
+    {usage:{prompt_tokens:30,completion_tokens:10}}]);
   const h=harness({SYNC_URL:'https://fixture.invalid/relay',fetch:async()=>({ok:true,text:async()=>transcript})});
   const latency={clickedAt:Date.now(),attempts:0};
   assert.equal(await h.sb.llmSmall('JSON','same scene',2500,0.3,
@@ -122,7 +123,7 @@ test('a failed recorder recovers its completed relay archive with no second mode
   assert.equal(h.calls.length,1);
   assert.equal(h.calls[0].method,'GET');
   assert.equal(h.calls[0].body,null);
-  assert.equal(h.tokens.length,0);
+  assert.deepEqual(h.tokens,[[30,10,false,0]]);
   assert.equal(latency.route,'openrouter-relay-recovered');
   assert.equal(h.timers.size,0);
 });
