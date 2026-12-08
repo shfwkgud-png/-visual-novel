@@ -12,7 +12,7 @@
   const outfitOK=(card,key)=>key==='default'||(['yule','quidditch'].includes(key)&&own(card?.outfits,key));
   const spritePath=url=>typeof url==='string'&&/^sd_samples\/characters\/hogwarts\/[a-z0-9_/]+\.webp$/.test(url);
   const cgPath=(url,key)=>typeof url==='string'&&(
-    /^sd_samples\/cg\/hogwarts\/[a-z0-9_/]+\.webp$/.test(url)||
+    /^sd_samples\/cg\/hogwarts\/[a-z0-9_/]+\.(?:webp|png)$/.test(url)||
     (/^[a-z][a-z0-9_]*\/(deepthroat|facial)$/.test(key)&&url===`r2:nsfw_hogwarts_${key.replace('/','_')}`)
   );
 
@@ -39,29 +39,36 @@
     return idOK(entry?.actor)&&own(characters,entry.actor)&&characters[entry.actor]?.img===entry.portrait;
   }
   const encounterScenes={pov_kiss:'pov_kiss',foot_kiss:'dorm_seated',dorm_seated:'dorm_seated'};
+  const poseScenes={standing_bend:'서서 엎드리기',floor_bend:'바닥에 엎드리기',standing_bend_bikini:'비키니 차림 서서 엎드리기',floor_bend_bikini:'비키니 차림 바닥에 엎드리기'};
   function encounterCG(data,scenes,activeIds){
     const visuals=object(data.visuals);
     const lines=Array.isArray(data.dialogue)?data.dialogue:[];
     const onstage=new Set(lines.flatMap(line=>[line?.char_id,...(Array.isArray(line?.onstage)?line.onstage:[])]).filter(idOK));
     if(!onstage.size&&Array.isArray(activeIds)) for(const id of activeIds) if(idOK(id)) onstage.add(id);
-    let action=visuals.cgPartner==='player'&&own(encounterScenes,visuals.action)?visuals.action:null;
+    let action=own(poseScenes,visuals.action)?visuals.action:
+      visuals.cgPartner==='player'&&own(encounterScenes,visuals.action)?visuals.action:null;
     if(!action){
       if(onstage.size!==1||visuals.cgPartner&&visuals.cgPartner!=='player') return data;
       const narrations=[data.narration,...lines.filter(line=>!line?.char_id&&line?.speaker==='나레이터').map(line=>line.text)];
       const beats=narrations.filter(text=>typeof text==='string').join('\n').split(/[.!?。…\n]/);
+      const pose=beats.find(text=>/(?:서서|선\s*채).{0,16}(?:엎드렸|엎드린다|몸을\s*숙였|몸을\s*숙인다)|바닥에.{0,16}(?:엎드렸|엎드린다)/u.test(text)&&
+        !/거절|않|상상|기억|제안|부탁|명령|하라고|보라고|할까|하려|려다|려던|일어나|일어섰/u.test(text));
+      if(pose) action=/바닥에/u.test(pose)?(/비키니/u.test(pose)?'floor_bend_bikini':'floor_bend'):/비키니/u.test(pose)?'standing_bend_bikini':'standing_bend';
       const contact=beats.find(text=>
         /키스\s*(?:했|한다|하자|했다|를\s*(?:건넸|받았|했다))|입을\s*맞(?:췄|춘다|추었|추자)|입맞춤을\s*(?:했다|나눴|건넸)|입술.{0,14}(?:맞닿|포개|겹쳤|닿았다|닿자)/u.test(text)&&
         !/거절|피하|물러|않[았는]|려다|려던|기억|상상|작별인사로/u.test(text));
-      if(!contact) return data;
-      if(/발(?:등|바닥|끝|가락)?(?:에|으로|을|에다| 위에| 위로)/u.test(contact)) action='foot_kiss';
-      else if(/입술|입을\s*맞|입맞춤|키스/u.test(contact)&&!/이마|뺨|손등|손목|목덜미|발/u.test(contact)) action='pov_kiss';
-      else return data;
+      if(!action){
+        if(!contact) return data;
+        if(/발(?:등|바닥|끝|가락)?(?:에|으로|을|에다| 위에| 위로)/u.test(contact)) action='foot_kiss';
+        else if(/입술|입을\s*맞|입맞춤|키스/u.test(contact)&&!/이마|뺨|손등|손목|목덜미|발/u.test(contact)) action='pov_kiss';
+        else return data;
+      }
     }
     const selected=own(scenes,data.cg)?scenes[data.cg].actor:null;
     const actor=onstage.has(selected)?selected:onstage.size===1?[...onstage][0]:null;
-    const key=actor+'/'+encounterScenes[action];
-    if(!actor||!own(scenes,key)) return data;
-    return {...data,cg:key,visuals:{...visuals,action,cgPartner:'player'}};
+    const isPose=own(poseScenes,action),key=actor+'/'+(isPose?action:encounterScenes[action]);
+    if(!actor||!own(scenes,key)) return isPose?{...data,cg:null}:data;
+    return {...data,cg:key,visuals:{...visuals,action,...(isPose?{}:{cgPartner:'player'})}};
   }
   function acceptCG(data,state,characters,scenes,activeIds,clock){
     const key=typeof data?.cg==='string'?data.cg:null;
@@ -75,14 +82,16 @@
     const present=new Set(Array.isArray(activeIds)?activeIds:[]);
     for(const line of Array.isArray(data.dialogue)?data.dialogue:[]){
       if(idOK(line?.char_id)) present.add(line.char_id);
-      if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm'||entry.kind==='kiss'||entry.kind==='character_scene')&&Array.isArray(line?.onstage))
+      if((entry.kind==='bath'||entry.kind==='adult'||entry.kind==='dorm'||entry.kind==='kiss'||entry.kind==='character_scene'||entry.kind==='pose')&&Array.isArray(line?.onstage))
         for(const actor of line.onstage) if(idOK(actor)) present.add(actor);
     }
     if(!present.has(entry.actor)) return null;
     if(entry.kind==='kiss') return visuals.action==='pov_kiss'&&visuals.cgPartner==='player'?key:null;
     const outfit=state.outfits[entry.actor]||'default';
     if(entry.outfit!==outfit) return null;
-    if(entry.kind==='romance'){
+    if(entry.kind==='pose'){
+      if(!own(poseScenes,entry.action)||visuals.action!==entry.action) return null;
+    }else if(entry.kind==='romance'){
       if(visuals.cgPartner!=='player'||visuals.cgConsent!=='mutual') return null;
     }else if(entry.kind==='adult'){
       if(visuals.action!=='adult'||visuals.cgPartner!=='player') return null;
@@ -148,19 +157,21 @@
     const storyArt=Object.entries(scenes||{}).filter(([key,e])=>e.kind==='story'&&key!=='story/sorting_hat'&&e.years.includes(year)&&url(key,scenes,characters))
       .map(([key,e])=>key+' ('+e.setting+(e.backgrounds.includes('*')?'':' / 배경 '+e.backgrounds.join(', '))+')');
     const available=Object.entries(scenes||{}).filter(([key,e])=>inScene(e.actor)&&url(key,scenes)&&sameFace(e,characters));
-    const pictures=available.filter(([,e])=>!['adult','bath','dorm','kiss','kiss_frame'].includes(e.kind))
+    const pictures=available.filter(([,e])=>!['adult','bath','dorm','kiss','kiss_frame','pose','pose_frame'].includes(e.kind))
       .map(([key,e])=>key+'('+e.kind+','+e.outfit+(e.setting?'; '+e.setting:'')+')');
     const baths=available.filter(([,e])=>e.kind==='bath').map(([key])=>key);
     const dorms=available.filter(([,e])=>e.kind==='dorm').map(([key])=>key);
     const kisses=available.filter(([,e])=>e.kind==='kiss').map(([key])=>key);
+    const poses=available.filter(([,e])=>e.kind==='pose').map(([key,e])=>key+'='+poseScenes[e.action]);
     const adultIds=[...new Set(available.filter(([key,e])=>e.kind==='adult'&&/\/(deepthroat|facial)$/.test(key)).map(([,e])=>e.actor))];
     const localAdultKeys=available.filter(([,e])=>e.kind==='adult'&&e.moment).map(([key])=>key);
-    if(!actors&&!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultKeys.length&&!storyArt.length&&!kisses.length) return '';
+    if(!actors&&!looks.length&&!pictures.length&&!baths.length&&!dorms.length&&!adultIds.length&&!localAdultKeys.length&&!storyArt.length&&!kisses.length&&!poses.length) return '';
     return '\n\n## 호그와트 장면 의상·유저 시점 삽화\n'
       +'현장 인물이 하는 말은 dialogue에 화자별로 쓴다. 크래브=crabbe, 고일=goyle. 플레이어가 말을 건 상대는 자기 말투로 직접 답한다. 말없이 모습을 보이는 행동은 dialogue에 {"speaker":"나레이터","char_id":null,"onstage":["인물ID"],"text":"눈앞의 행동"} 형식으로 넣는다. onstage에는 이 순간 화면에 보일 한두 인물만 적는다. 다른 장소의 일이나 대화 중 언급한 사람은 빼고, 같은 행동을 narration에 중복하지 않는다.\n'
       +'실제 현재 장면에 맞는 그림만 고른다. 의상은 dialogue 항목의 outfit에 default/yule/quidditch를 넣고, 복장이 바뀌는 응답에는 visuals.outfits에도 char_id별로 적는다. yule=무도회 예복, quidditch=참가 선수의 경기복이다. 관중을 경기복으로 갈아입히지 않는다. 없는 의상·CG 키는 만들지 않는다.\n'
       +'의상 목록: '+looks.join(' · ')+'\n'
       +'CG 목록: '+pictures.join(' · ')+'\n'
+      +(poses.length?'자세 CG: '+poses.join(' · ')+'\n현장 인물이 실제로 서서 몸을 앞으로 숙이고 뒤돌아보는 때는 visuals.action="standing_bend", 바닥에 무릎을 대고 상체를 숙여 엎드리는 때는 visuals.action="floor_bend"와 정확한 인물/장면 키를 쓴다. 비키니 차림의 서서 엎드리기는 해당 인물에게 컷이 있을 때만 visuals.action="standing_bend_bikini"를 쓴다. 비키니 컷이 없으면 교복 컷으로 대신하지 말고 cg=null이다. 장소·시간·호감도·상호동의 조건은 붙이지 않는다. 제안·명령·상상·회상·거절·동작이 끝난 뒤에는 표시하지 않는다. 대상이 말하지 않으면 dialogue의 onstage에 넣는다.\n':'')
       +(kisses.length?'1인칭 입술 키스 CG: '+kisses.join(' · ')+'\n플레이어와 현장 인물이 실제로 입술에 입맞추는 순간에 해당 키와 visuals.action="pov_kiss", visuals.cgPartner="player"를 쓴다. 입맞춤을 말로 제안하거나 상대가 물러나면 표시하지 않는다. 발이나 손등에 하는 입맞춤에는 이 컷을 쓰지 않는다. 대상이 말하지 않으면 해당 장면의 onstage에 넣는다. 해당 인물이 부끄러워 볼을 붉히고 시선을 피할 때 emotion="shy", 강한 감정을 겪은 뒤 눈과 몸에 힘이 풀리고 볼이 달아오르는 순간에 emotion="pleasure"를 쓴다. 가벼운 기쁨이나 미소에는 emotion="smile"을 쓴다. 말없는 표정은 나레이터 dialogue의 emotion에 쓰고 onstage에 그 인물 한 명만 넣는다.\n':'')
       +(storyArt.length?'소품·크리처 그림: '+storyArt.join(' · ')+'\n플레이어가 물건이나 크리처를 직접 보는 순간에만 해당 cg 키와 visuals.action="story_reveal"을 넣는다. 소문이나 과거 이야기에서 언급한 경우, 멀리 있거나 이미 가려진 경우에는 쓰지 않는다. 그림을 쓰려고 발견이나 등장을 앞당기지 않는다. 퍽스(fawkes), 아라고그(aragog), 벅빅(buckbeak), 디멘터(dementors), 나기니(nagini)는 실제로 눈앞에 나타났을 때 onstage에 넣을 수 있다.\n':'')
       +(dorms.length?'교복 차림 발 내미는 CG: '+dorms.join(' · ')+'\n교복 차림의 인물이 앉아서 신발을 벗은 발을 플레이어에게 내미는 행동이 실제로 일어났을 때 해당 키와 visuals.action="dorm_seated", visuals.cgPartner="player"를 쓴다. 장소와 시간대에 관계없이 다른 인물과 함께 있는 장면에서도 해당 인물의 컷을 고른다. 발에 실제로 입을 맞췄을 때에는 같은 키에 visuals.action="foot_kiss", visuals.cgPartner="player"를 쓴다. 대상이 말하지 않으면 onstage에 넣는다.\n':'')

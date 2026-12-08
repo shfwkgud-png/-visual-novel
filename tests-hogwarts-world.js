@@ -373,10 +373,11 @@ const outfits=new Set(Object.values(pack.characters).flatMap(card=>Object.values
 const eventCGs=new Set(Object.values(pack.eventCGs).map(entry=>entry.url));
 const localEventCGs=[...eventCGs].filter(url=>url.startsWith('sd_samples/'));
 const privateEventCGs=[...eventCGs].filter(url=>url.startsWith('r2:'));
+const poseURLs=new Set(Object.values(pack.eventCGs).filter(e=>['pose','pose_frame'].includes(e.kind)).map(e=>e.url));
 assert.equal(outfits.size,45);
-assert.equal(localEventCGs.length,332);
+assert.equal(localEventCGs.length,393);
 assert.equal(privateEventCGs.length,86);
-assert.equal(eventCGs.size,418);
+assert.equal(eventCGs.size,479);
 for(const url of privateEventCGs) assert.match(url,/^r2:nsfw_hogwarts_[a-z0-9_]+_(deepthroat|facial)$/);
 for(const entry of Object.values(pack.eventCGs)) assert.equal(typeof entry.setting,'string');
 const danceStudents='alicia angelina cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta millicent padma pansy parvati penelope romilda susan hopkins selwyn'.split(' ');
@@ -409,9 +410,13 @@ for (const [key, entry] of Object.entries(pack.customBgs)) {
 for (const id of ['harry','ron','hermione','crabbe','goyle'])
   assert.equal(Object.keys(pack.characters[id].emoImgs).length,['harry','ron'].includes(id)?6:7);
 for (const url of [...backgrounds,...portraitBackgrounds,...portraits,...outfits,...localEventCGs]) {
-  assert.match(url,/^sd_samples\/(backgrounds|characters|cg)\/hogwarts\/[a-z0-9_/]+\.webp$/);
+  assert.match(url,/^sd_samples\/(backgrounds|characters|cg)\/hogwarts\/[a-z0-9_/]+\.(?:webp|png)$/);
   const bytes=fs.readFileSync(path.join(__dirname,url));
-  assert.equal(bytes.toString('ascii',8,12),'WEBP',url);
+  if(url.endsWith('.png')){
+    assert(poseURLs.has(url),'PNG is an explicitly registered transparent pose: '+url);
+    assert.equal(bytes.subarray(1,4).toString(),'PNG',url);
+    assert.equal(bytes[25],6,'transparent RGBA: '+url);
+  }else assert.equal(bytes.toString('ascii',8,12),'WEBP',url);
 }
 assert(!pack.characters.fred.emoImgs.angry);
 assert.equal(Object.values(pack.characters).filter(card=>card.img).length,110);

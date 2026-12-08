@@ -1,0 +1,994 @@
+{
+  "date": "2026-12-09",
+  "expected": 89,
+  "ready": 61,
+  "pending": 0,
+  "failed": 28,
+  "complete": false,
+  "tool": "built-in image_gen",
+  "seed": "not exposed by tool",
+  "bodyProfileBasis": "Latest neutral portraits and original portrait document; exact dimensions were generally not supplied. Build descriptions are production interpretations except explicit user directions. Do not copy the pose model's physique. Keep the same build across all three poses of each actor.",
+  "actors": [
+    {
+      "id": "alicia",
+      "portrait": "sd_samples/characters/hogwarts/alicia/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "long dark chestnut loose curls, brown eyes, gold hoop earrings",
+        "build": "lean athletic adult frame, moderately broad shoulders, a straight narrow waist, modest hips and lean limbs; noticeably leaner and less rounded than the pose model",
+        "outfit": "charcoal sweater, white collar, red-and-gold tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/alicia/standing_bend_v1.png",
+          "sha256": "f9ce638b2153e1ab5d61afd17bdf37b832513172a035b8fe277d8d1af13eb996",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/alicia/floor_bend_v1.png",
+          "sha256": "279dfd1e59cdb993eb05ea2c7c7262fa8f38a5c10cf44d0ee7bfd3a74e10d892",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/alicia/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/alicia/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "bellatrix",
+      "portrait": "sd_samples/characters/hogwarts/bellatrix/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 45,
+        "identity": "mature angular pale face, dark eyes, abundant very long black curls, ornate dangling earrings",
+        "build": "lean mature adult frame, long slender arms, defined but not muscular shoulders, a narrow waist and restrained curves",
+        "outfit": "fitted black Victorian long-sleeved blouse with high lace collar, black knee-length skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/bellatrix/standing_bend_v1.png",
+          "sha256": "ee498338e704c9025164e75abc43e52c957d6dbaa12c23a434b5f280e0a432f5",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/bellatrix/floor_bend_v1.png",
+          "sha256": "03748ca7df0efd15bf710b88e170e50e01ab6410e4d397a9e2380c9bd88c03cd",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/bellatrix/standing_bend_bikini_v2.png",
+          "sha256": "5a4e3e9f9291cd169bde4324611a39d9b51917cec6d1d5fb6f4741a40460b84c",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/bellatrix/floor_bend_vertical_v1.png",
+          "sha256": "ed812da7b9c04828a9d41baf13dea9ce5dfc9cecfdb43c082a25b666df2c5ade",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "cho",
+      "portrait": "sd_samples/characters/hogwarts/cho/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "East Asian face, long straight black hair, dark eyes, cheek beauty mark and blue pendant earrings",
+        "build": "slender adult frame, narrow shoulders, a lightly defined waist, slim hips and fine long limbs; no exaggerated curves",
+        "outfit": "charcoal sweater, white collar, blue-and-bronze tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/cho/standing_bend_v2.png",
+          "sha256": "c552349ec071c6b2bfd7b181cfe29e8f34fb2b78402befdc7ca2c2d199e127cb",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/cho/floor_bend_v2.png",
+          "sha256": "60db16445fef05a63105196d8db3b40e0882b2519a1025e61a437d9cb04f0d33",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/cho/standing_bend_bikini_v2.png",
+          "sha256": "db1353e8c8871101e98a4a9907c7e98a038cd49fd3696a0e926ed30015b3a59b",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/cho/floor_bend_vertical_v1.png",
+          "sha256": "dae3d609dbab689bb14622da189c939812836bc6534f28141c321f1f5762482a",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "crabbe",
+      "portrait": "sd_samples/characters/hogwarts/crabbe/2d/1_neutral_v4.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "adult woman from reference, short tousled near-black wavy bob, defined eyebrows and hazel-green eyes; do not draw a man",
+        "build": "sturdy medium-height feminine frame, broader shoulders and ribcage, softly solid upper arms and thighs, a gently defined waist; not bodybuilder anatomy",
+        "outfit": "charcoal sweater, white collar, green-and-silver tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/crabbe/standing_bend_v1.png",
+          "sha256": "e0f0f7b68a270eeab9e7f3cab4636d4c1f9eebb6c89be500d569928dd03b99d9",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/crabbe/floor_bend_v1.png",
+          "sha256": "2496fdc281da720be3c85b1e0f5dd05a88bd7f54cf8c27eda86c7483a9cce872",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/crabbe/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/crabbe/floor_bend_vertical_v1.png",
+          "sha256": "f5bceae5b2ec57789a1a0d7a8f820dd99a7ad8c84073788fce9f421eaf794942",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "daphne",
+      "portrait": "sd_samples/characters/hogwarts/daphne/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "grey-green eyes, ash-blonde low braided updo, loose face-framing strands, pearl drop earrings",
+        "build": "tall balanced adult frame with gently rounded hips, a defined natural waist and long legs; moderate soft volume rather than a narrow athletic frame",
+        "outfit": "charcoal sweater, white collar, green-and-silver tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/daphne/standing_bend_v1.png",
+          "sha256": "f19bd88f89a2640863481f573437977535b27052264ab56ef011b197b2818042",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/daphne/floor_bend_v1.png",
+          "sha256": "61d9b8b9c455f1327a0304cf2dd3c46c3463a383e06ed946bcfdcef7b53a3ee7",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/daphne/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/daphne/floor_bend_vertical_v1.png",
+          "sha256": "4867cb069e9f7209ff51f08cd5fe065b2d4559b3848851a08bcaa50a0eacaaba",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "fleur",
+      "portrait": "sd_samples/characters/hogwarts/fleur/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 24,
+        "identity": "blue eyes, pale blonde hair in a low updo, teardrop earrings, refined adult facial features",
+        "build": "tall graceful adult frame, narrow shoulders, a long torso, long slender limbs and softly curved hips; preserve natural proportions",
+        "outfit": "fitted powder-blue long-sleeved academy blouse with silver embroidery, matching knee-length skirt; no cape or hat obscuring the pose"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/fleur/standing_bend_v1.png",
+          "sha256": "9d9f4bc9ae130a8df646659c3e79f4c0784f74ac2c7b450f8ec61d2bcea391cc",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/fleur/floor_bend_v1.png",
+          "sha256": "836a24bf68d8bd76576960616713c613ff5b0b7a170de03c1efbdf4a366f0f08",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/fleur/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/fleur/floor_bend_vertical_v1.png",
+          "sha256": "979370e4e8a0f24b5b5db617cf431fcb9bd9f940fd444edfd03795c9e2e55c8e",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "ginny",
+      "portrait": "sd_samples/characters/hogwarts/ginny/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "long copper-red wavy hair, freckles and brown eyes",
+        "build": "compact athletic adult frame, balanced shoulders, a firm natural waist and strong but slim legs; smaller frame than Katie",
+        "outfit": "charcoal sweater, white collar, red-and-gold tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/ginny/standing_bend_v1.png",
+          "sha256": "f0fbcc1fc86f0a44eba4750b5dc8c2142e852f0ff1cfaebd06bf55876667d7b8",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/ginny/floor_bend_v1.png",
+          "sha256": "81f56de19e08b2e44190e53a37e58afcca0cd8d2055bf67ced8010eb86d80786",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/ginny/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/ginny/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "goyle",
+      "portrait": "sd_samples/characters/hogwarts/goyle/2d/1_neutral_v4.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "adult woman from reference, long centre-parted near-black straight hair, brown-hazel eyes and narrow oval face; do not draw a man",
+        "build": "taller medium adult frame, softly rounded waist-to-hip transition, fuller thighs and moderate shoulder width; softer and longer-limbed than Crabbe, no visible muscular bulk",
+        "outfit": "charcoal sweater, white collar, green-and-silver tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/goyle/standing_bend_v1.png",
+          "sha256": "e4079ffe1b10f1a92e04c7ba08a71dd7123b58eea1a75839b34d2813b4a5efc7",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/goyle/floor_bend_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/goyle/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/goyle/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "hannah",
+      "portrait": "sd_samples/characters/hogwarts/hannah/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "ash-blonde twin braids, light eyes and gentle adult face",
+        "build": "shorter soft adult frame, rounded shoulders, a gentle waist and softly full hips and thighs; healthy moderate volume, not gaunt",
+        "outfit": "charcoal sweater, white collar, yellow-and-black tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hannah/standing_bend_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/hannah/floor_bend_v1.png",
+          "sha256": "160369994d1d53cbd57d39739583d84406adc32c99871412703769b74b709d6e",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hannah/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hannah/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "hermione",
+      "portrait": "sd_samples/characters/hogwarts/hermione/2d/1_neutral_v2.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "latest reference face, shoulder-length brown wavy hair, brown eyes and slightly asymmetric warm smile; not red hair",
+        "build": "slim natural adult proportions as specified in the original design, balanced shoulders and hips, a modest waist and fine limbs; no exaggerated curves",
+        "outfit": "charcoal sweater, white collar, red-and-gold tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/hermione/standing_bend_v3.png",
+          "sha256": "687f942f0050976b90ffbc17c53f7246889915f262082bc1c096a423925d20be",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hermione/floor_bend_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hermione/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hermione/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "katie",
+      "portrait": "sd_samples/characters/hogwarts/katie/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "long chestnut waves, brown eyes and silver oval earrings",
+        "build": "tall athletic adult frame with long legs, moderately broad shoulders, a defined waist and lean firm limbs; taller and longer-limbed than Ginny",
+        "outfit": "charcoal sweater, white collar, red-and-gold tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/katie/standing_bend_v1.png",
+          "sha256": "87174625032da6b5ea1ce72f7085030cb91005f5fbc77604608821b398885096",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/katie/floor_bend_v1.png",
+          "sha256": "bdd491bb760ff054a8633ec69dc682506fa3de0c63cfbc36f7e306f146e5c6ec",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/katie/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/katie/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "lavender",
+      "portrait": "sd_samples/characters/hogwarts/lavender/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "long brown curls, burgundy hair ribbon, hazel eyes and dangling earrings",
+        "build": "medium-height softly curvy adult frame, gently sloping shoulders, defined waist, rounded hips and soft thighs; more rounded than Katie, less full than Hopkins",
+        "outfit": "charcoal sweater, white collar, red-and-gold tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/lavender/standing_bend_v1.png",
+          "sha256": "2796bdaec67eae53f672ebe98d18ea0556924d239ab0805c93c248447a82fe37",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/lavender/floor_bend_v1.png",
+          "sha256": "01681d4305ee3cb71fc5656df2338ed928e6e7ce082d2be55708a95ab936ce7d",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/lavender/standing_bend_bikini_v1.png",
+          "sha256": "94665141a3b46b5823641e62f24088778120020157b54ceeb4dbc1cce911f4d9",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/lavender/floor_bend_vertical_v1.png",
+          "sha256": "31cd7f858e48c088e0c03c5c18f0f202e339c631aaffb2f5f2450a8442daa94c",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "luna",
+      "portrait": "sd_samples/characters/hogwarts/luna/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "very long pale blonde loose waves, light grey-blue eyes and distinctive dangling earrings",
+        "build": "willowy adult frame with narrow shoulders, a lightly defined waist, slim hips and long fine limbs; retain adult anatomy",
+        "outfit": "charcoal sweater, white collar, blue-and-bronze tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/luna/standing_bend_v1.png",
+          "sha256": "772f911fc5f6d310ee33b1fa7296f69256b6c5b2458274a361e1d482708e2611",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/luna/floor_bend_v3.png",
+          "sha256": "df3a2cceb65b887cf16b6bfffa71eea771e5fd73c58ef418e7827f5ebd7709ce",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/luna/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/luna/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "malfoy",
+      "portrait": "sd_samples/characters/hogwarts/malfoy/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "specific latest reference face and green-grey eyes, long ash-brown side-parted hair and rectangular silver earrings",
+        "build": "slender elongated adult frame, narrow shoulders, a long waist, restrained hips and slim long legs; less rounded than Hopkins",
+        "outfit": "charcoal sweater, white collar, green-and-silver tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/malfoy/standing_bend_v2.png",
+          "sha256": "4f1ae4525af153affdb833e4d0bd3b8cef23eb1428886c140cb751b38f7ba956",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/malfoy/floor_bend_v1.png",
+          "sha256": "0159a8c3ef954e2a8147fe7b90023d09408cbea386b0c11268a6a31a9b4b020a",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/malfoy/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/malfoy/floor_bend_vertical_v2.png",
+          "sha256": "91731dc04c4d78757f0185019ad5c1b7dddc73a7c8a9c9bad971906bae342c15",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "marietta",
+      "portrait": "sd_samples/characters/hogwarts/marietta/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "very long copper-auburn curls, navy ribbon, green-hazel eyes and blue dangling earrings; no short curly bob",
+        "build": "medium-height balanced adult frame, moderate shoulders, a gently defined waist, softly rounded hips and proportionate limbs; no bulky muscles",
+        "outfit": "charcoal sweater, white collar, blue-and-bronze tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/marietta/standing_bend_v1.png",
+          "sha256": "743237169bb89d2ad3b26f823df69ec8d4b168500e7b0cc9a004dddea967a6f0",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/marietta/floor_bend_v1.png",
+          "sha256": "e5769c36e1bde2a51f1d7bfff72b7078fae1b67c6080be96a491cdb1b6afe0fd",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/marietta/standing_bend_bikini_v1.png",
+          "sha256": "05fdbaf7a7121e3a43f9a302103f639279d67c5249312f70088048755bf30dbe",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/marietta/floor_bend_vertical_v1.png",
+          "sha256": "ed5c1e2e8fb03be30fbb80c7a41a2dfa192a9499467c10eeaa70a7341b30e369",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "maxime",
+      "portrait": "sd_samples/characters/hogwarts/maxime/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 48,
+        "identity": "mature face, dark sleek hair in a low knot and dark eyes",
+        "build": "very tall mature adult woman, long torso and long limbs, broad substantial feminine frame, softly full waist, hips and thighs; specifically not masculine, muscular, gaunt or a bodybuilder",
+        "outfit": "fitted dark-navy long-sleeved blouse with antique gold trim and dark knee-length skirt; no large cloak hiding the joints"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/maxime/standing_bend_v2.png",
+          "sha256": "ab33ad35dd02e334d601eabfb60703fe2739277a1ebd6f420de1d89a5b6d5ec0",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/maxime/floor_bend_v1.png",
+          "sha256": "867a1790819edfdce0f17aedc2655c066525096cbde835526b9fcc370fcf4970",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/maxime/standing_bend_bikini_v2.png",
+          "sha256": "f91c56125d0883d5990b4e7f3caf73416ec099f9b5d19de111f9c77bec56af58",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/maxime/floor_bend_vertical_v1.png",
+          "sha256": "a443c373d26be26939195521a181a0f531acc6b5d9408258cd123ad6294cafd1",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "myrtle",
+      "portrait": "sd_samples/characters/hogwarts/myrtle/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "adult apparition from reference, round glasses, long dark-blue hair with blunt fringe and twin low ties, muted blue spectral colouring",
+        "build": "shorter slender adult frame, narrow shoulders, modest waist and hips, fully adult facial and body proportions; no childlike anatomy",
+        "outfit": "muted blue-grey sweater, white collar, blue-and-silver tie and dark pleated skirt; keep the adult spectral blue palette"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/myrtle/standing_bend_v1.png",
+          "sha256": "d204d3826f4694cf002ba0972b18083a2e9eef115bb7dee92cda51755a92ea3e",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/myrtle/floor_bend_v2.png",
+          "sha256": "2cedc1cf40342f5870e0a8b4b856de4fdb5a3f8cd7390b8ae1105d2fa86a6881",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/myrtle/standing_bend_bikini_v1.png",
+          "sha256": "fca54f200635b8464a2014bb16959944b59b96a5e338f92f952306a8ef79e8f2",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/myrtle/floor_bend_vertical_v1.png",
+          "sha256": "5bec39e90788ae5e7a37cc3b0a2c39265a6d5adf71c356a5a88e226d51034d38",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "narcissa",
+      "portrait": "sd_samples/characters/hogwarts/narcissa/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 46,
+        "identity": "mature aristocratic face, blue-grey eyes, very long pale-blonde hair with dark underlayer and elegant drop earrings",
+        "build": "tall slender mature adult frame, long neck and limbs, narrow waist, gently rounded hips and poised shoulders; visibly mature, not a student-age face",
+        "outfit": "fitted black velvet long-sleeved high-collar blouse with silver clasp and black knee-length skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/narcissa/standing_bend_v1.png",
+          "sha256": "8b670dbca14952993bc9b75d49f367350aafffdbbb73906110e69ba6aa420ec4",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/narcissa/floor_bend_v1.png",
+          "sha256": "528fa12f79e0246cf7abd6f26f3f30bad3c43c6cd9f89b7d56f355d053849f5b",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/narcissa/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/narcissa/floor_bend_vertical_v1.png",
+          "sha256": "3ebc488d792c902af95138a13fb92c4e31d1c9c0433b3d304cb35acdd105b46d",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "pansy",
+      "portrait": "sd_samples/characters/hogwarts/pansy/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "short sleek dark bob, dark eyes and small silver earrings",
+        "build": "compact adult frame, relatively short torso, a defined natural waist, moderate hips and proportionate shorter limbs; not the tall elongated Malfoy frame",
+        "outfit": "charcoal sweater, white collar, green-and-silver tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/pansy/standing_bend_v1.png",
+          "sha256": "9b3da023059fd87fac5a757bd505ea705145adb5b0349695725c68158ead28b5",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/pansy/floor_bend_v1.png",
+          "sha256": "978b446a12eb36488f0e1cb285832d3353ed475b4e45373707d387b76f40424c",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/pansy/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/pansy/floor_bend_vertical_v1.png",
+          "sha256": "0336fc2d419dd7ba0bb96d81dc68f50bd7aae4142b27379f6f1d65d553a5ffd3",
+          "size": [
+            1024,
+            1536
+          ]
+        }
+      }
+    },
+    {
+      "id": "hopkins",
+      "portrait": "sd_samples/characters/hogwarts/hopkins/2d/1_neutral_v2.webp",
+      "bodyProfile": {
+        "age": 24,
+        "identity": "warm hazel eyes, auburn loose ponytail, freckles and pearl stud earrings",
+        "build": "user-specified softly full healthy feminine adult frame, rounded hips and thighs and gently full upper arms; neither gaunt nor obese",
+        "outfit": "charcoal sweater, white collar, yellow-and-black tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-approved",
+          "path": "sd_samples/cg/hogwarts/hopkins/standing_bend_v1.png",
+          "sha256": "cd765025bf96bfeb10950ed7ab2339d7211f540ca854c5c84330d7741446b12e",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-approved",
+          "path": "sd_samples/cg/hogwarts/hopkins/floor_bend_v1.png",
+          "sha256": "7c459946aede46a64bc191261d6d85435ce0e39fea44c2ad0a6fb2e39a6eb8c2",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "ready-approved",
+          "path": "sd_samples/cg/hogwarts/hopkins/standing_bend_bikini_v1.png",
+          "sha256": "f245e397c29b20d66b0413c72819dc877d644b52b9676f73661398164e12d5f5",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/hopkins/floor_bend_vertical_v1.png",
+          "sha256": "768e16bf83953c5d13059b4a90bc6d7ce5dbe12d4651919e0916313feef1a957",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend_vertical_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/hopkins/floor_bend_vertical_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "selwyn",
+      "portrait": "sd_samples/characters/hogwarts/selwyn/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 24,
+        "identity": "straight sleek black shoulder-length bob, grey-green eyes, pale angular adult face and silver snake pin",
+        "build": "tall poised adult frame with long limbs, balanced shoulders, defined waist and moderate feminine curves; more structured and less softly full than Hopkins",
+        "outfit": "charcoal sweater, white collar, green-and-silver tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/selwyn/standing_bend_v1.png",
+          "sha256": "9352c95617154c6715b4b98ebbf06935962d8d279738499598e1c666adaff612",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/selwyn/floor_bend_v1.png",
+          "sha256": "69da9ca321bbd96546b8b83a9f34ef9d34d93f29e725f4279e8a02e96ef251a9",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/selwyn/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/selwyn/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    },
+    {
+      "id": "parvati",
+      "portrait": "sd_samples/characters/hogwarts/parvati/2d/1_neutral.webp",
+      "bodyProfile": {
+        "age": 23,
+        "identity": "South Asian face, warm brown skin, brown eyes, long thick black side braid and small gold earrings",
+        "build": "medium-height balanced adult frame, gently sloping shoulders, softly defined waist, rounded moderate hips and proportionate limbs",
+        "outfit": "charcoal sweater, white collar, red-and-gold tie and dark pleated skirt"
+      },
+      "outputs": {
+        "standing_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/parvati/standing_bend_v1.png",
+          "sha256": "9ac72cc32e91abf99cf992177b4b964d8142a4d36fdfeb2ab41c54aa8f0fb469",
+          "size": [
+            1024,
+            1536
+          ]
+        },
+        "floor_bend": {
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/parvati/floor_bend_v1.png",
+          "sha256": "207343ba571b448a054998e590b6210485635238948eaaf46bd024bf6e42fab4",
+          "size": [
+            1774,
+            887
+          ]
+        },
+        "standing_bend_bikini": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/parvati/standing_bend_bikini_v1.png",
+          "sha256": null,
+          "size": null
+        },
+        "floor_bend_vertical": {
+          "status": "tool-rejected",
+          "path": "sd_samples/cg/hogwarts/parvati/floor_bend_vertical_v1.png",
+          "sha256": null,
+          "size": null
+        }
+      }
+    }
+  ]
+}
