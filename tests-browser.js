@@ -1549,7 +1549,7 @@ async function hogwartsArtCheck(ctx) {
       ['hermione', 'smile', '2_joy_v2'],
       ['hermione', 'angry', '3_anger_v2'],
       ['hermione', 'sad', '4_sadness_v2'],
-      ['hermione', 'pleasure', '5_pleasure_v2'],
+      ['hermione', 'pleasure', '10_pleasure_v3'],
       ['hermione', 'pain', '6_pain_v2'],
     ]) {
       await page.evaluate(id => rebuildSprites(['malfoy', id], id, 'normal', 'upper'), id);
