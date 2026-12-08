@@ -961,6 +961,8 @@ async function longSessionChecks(ctx) {
 const HOGWARTS_CAPTURE_SCENE='루핀은 결박된 페티그루의 지팡이를 회수했다. 도주를 막은 일행은 목격 증거와 함께 그를 마법부 경비대에 인계했다.';
 function hogwartsArtReply(kind, user = '', body = {}) {
   const input=/\[플레이어 입력\] ([\s\S]*?)\n\[본편 응답/.exec(user)?.[1]||user;
+  // Dynamic context precedes the current input and can quote older fixture tags.
+  const playerInput=input.trim().split('\n\n').at(-1);
   if(input.endsWith('해리, 론, 주말에 시간 있어?')){
     return {background:'great_hall',dialogue:[
       {char_id:'harry',speaker:'해리 포터',text:'모레 밤 천문탑에서 모일까?'},
@@ -997,9 +999,9 @@ function hogwartsArtReply(kind, user = '', body = {}) {
       {speaker:'고일',char_id:null,text:'거기 비었어.'}
     ],background:'corridor',cg:null};
   }
-  if(user.includes('[팬시 에셋 검증]')){
+  if(playerInput.startsWith('[팬시 에셋 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
-    const turn=user.slice(user.lastIndexOf('[팬시 에셋 검증]'));
+    const turn=playerInput;
     if(turn.includes('욕조')){
       const pose=turn.includes('머리 뒤')?'manga':turn.includes('양쪽')?'witcher':'reclining';
       return {narration:turn,background:'prefects_bathroom',cg:'pansy/bath_'+pose,mood:'calm',
@@ -1016,15 +1018,15 @@ function hogwartsArtReply(kind, user = '', body = {}) {
       dialogue:[{speaker:'팬시 파킨슨',char_id:'pansy',text:turn.endsWith('칭찬한다.')?'그렇게 말하니 쑥스럽네.':({hair_tie:'이렇게 하면 머리가 덜 걸리겠지.',cheek_pull:'이 정도면 조금 웃기지 않아?',resting:'여긴 생각보다 조용하네.'}[scene]||'잠깐 이대로 있자.'),emotion}],
       state_update:{},choices:[],chronicle:[]};
   }
-  if(user.includes('[연속 키스 검증]')){
+  if(playerInput.startsWith('[연속 키스 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
     return {narration:'당신과 말포이의 입술이 조심스럽게 맞닿았다.',
       dialogue:[{speaker:'드레이코 말포이',char_id:'malfoy',text:'잠깐, 눈부터 감아 봐.',emotion:'normal'}],
       cg:null,background:'slytherin_dormitory',state_update:{},choices:[],chronicle:[]};
   }
-  if(user.includes('[친밀 장면 검증]')){
+  if(playerInput.startsWith('[친밀 장면 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
-    const turn=user.slice(user.lastIndexOf('[친밀 장면 검증]'));
+    const turn=playerInput;
     const foot=turn.includes('발등'), cheek=turn.includes('뺨'), blush=turn.includes('칭찬'), pleasure=turn.includes('여운');
     const narration=foot?'당신이 상대의 발등에 입을 맞췄다.':cheek?'너는 그녀의 뺨에 입을 맞췄다.':
       blush?'네 말에 상대는 쑥스러운 듯 시선을 내렸다.':pleasure?'헤르미온느는 눈을 감고 잠깐 웃었다.':'당신과 그녀의 입술이 맞닿았다.';
@@ -1034,9 +1036,9 @@ function hogwartsArtReply(kind, user = '', body = {}) {
         [{speaker:'헤르미온느',char_id:'hermione',text:line,emotion:blush?'shy':'normal'}],
       state_update:{},choices:[],chronicle:[]};
   }
-  if(user.includes('[의상 검증]')){
+  if(playerInput.startsWith('[의상 검증]')){
     if(kind!=='main') return {state_update:{},choices:[],chronicle:[]};
-    const npc=user.slice(user.lastIndexOf('[의상 검증]')).includes('헤르미온느가 크룸과 춤춘다.');
+    const npc=playerInput.includes('헤르미온느가 크룸과 춤춘다.');
     return {background:'ballroom',cg:'hermione/dance',narration:'무도회 음악이 조용히 흐른다.',
       dialogue:[{char_id:'hermione',speaker:'헤르미온느',emotion:'smile',text:npc?'난 크룸과 춤추러 갈게.':'좋아. 이번 곡은 너랑 출게.'}],
       visuals:{cgPartner:npc?'krum':'player',cgConsent:'mutual'},mood:null};
@@ -2504,7 +2506,7 @@ async function hogwartsLooksCheck(ctx){
   });
   await check(ctx,'Hogwarts women each play their own ordered three-frame kiss',async()=>{
     const ids=await page.evaluate(()=>Object.values(STORY.eventCGs).filter(entry=>entry.kind==='kiss').map(entry=>entry.actor));
-    assert.equal(ids.length,20);
+    assert.equal(ids.length,22);
     for(const id of ids){
       await page.evaluate(id=>{
         document.querySelectorAll('#choiceBox').forEach(element=>element.remove());
