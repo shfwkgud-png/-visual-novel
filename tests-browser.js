@@ -785,6 +785,22 @@ async function customStartChecks(ctx) {
       'first playable scene still forbids the selected NPC from appearing');
     assert.equal(await page.evaluate(() => window._startPhase), 'playing');
   });
+  await check(ctx, 'original expression rules and request examples reach the API without entering the save', async () => {
+    const original = await page.evaluate(() => ({
+      rules: '## 표현 수위 (절대 규칙):' + ENGINE_RULES_PROMPT.split('## 표현 수위 (절대 규칙):')[1],
+      examples: PRIMING_SHOTS,
+      history: gameHistory.map(row => ({ role: row.role, content: row.content })),
+    }));
+    assert.equal(original.examples.length, 2);
+    const main = net.prompts.find(prompt => prompt.kind === 'main');
+    assert.ok(main.messages[0].content.includes(original.rules));
+    assert.deepEqual(main.messages.slice(1, 3), original.examples);
+    for (const example of original.examples) {
+      assert.ok(!original.history.some(row => row.content === example.content));
+      assert.ok(net.prompts.filter(prompt => prompt.kind !== 'main').every(prompt =>
+        prompt.messages.every(row => !row.content.includes(example.content))));
+    }
+  });
 }
 
 async function flushLocalSave(page) {

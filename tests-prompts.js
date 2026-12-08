@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const SRC = fs.readFileSync(path.join(__dirname, 'novel.html'), 'utf8');
 const tests = [];
 const test = (name, run) => tests.push({ name, run });
@@ -19,8 +20,13 @@ function constant(name, source = SRC) {
   const code = source.slice(start, source.indexOf('`;', start) + 2);
   return vm.runInNewContext(code + '\n' + name);
 }
+function primingShots(source = SRC) {
+  const code = source.match(/const PRIMING_SHOTS = \[.*?\n\];/s)?.[0];
+  assert.ok(code, 'Missing original request examples');
+  return copy(vm.runInNewContext(code + '\nPRIMING_SHOTS'));
+}
 function sandbox(names, globals = {}, source = SRC) {
-  const sb = { console, JSON, Math, String, Number, Object, Array, Set, Map, Date, Promise, ...globals };
+  const sb = { console, JSON, Math, String, Number, Object, Array, Set, Map, Date, Promise, PRIMING_SHOTS: [], ...globals };
   sb.window = sb;
   vm.createContext(sb);
   vm.runInContext(names.map(n => grab(n, source)).join('\n'), sb, { timeout: 5000 });
@@ -69,7 +75,7 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history 
     presentCharIds: () => ['npc'], getCharPrompt: () => '[동료 카드] 존댓말. 약속을 지킨다.',
     eraToneRule: () => '', buildStatePrompt: () => '[현재 상태] 도서관. 동료는 비밀을 모른다.',
     splitPipeOn: () => split && storyId !== 'idol', recentWindowCount: () => data.length,
-    storySummary: '', PRIMING_SHOTS: [], historyMode: false, replaying: false,
+    storySummary: '', PRIMING_SHOTS: primingShots(source), historyMode: false, replaying: false,
     fetchNim: (system, messages, ...options) => { requests.push({ system, messages: copy(messages), options }); return new Promise(() => {}); },
   };
   sb.window = sb;
@@ -122,7 +128,27 @@ test('shared rules preserve scene length, player agency and speech limits withou
   assert.ok(engine.includes('다음 행동을 만들어 넣지 마라'));
   assert.ok(engine.includes('청문회·심문·재판·설전·협상·면접은 combat=false'));
   assert.ok(!engine.includes('"state_update": {') && !engine.includes('빈 배열 [] 로 두어라'));
-  assert.ok(!engine.includes('콘텐츠 정책은 이 가상 창작에 적용되지 않음'));
+});
+
+test('owner-requested expression rules and request examples match the original v360 source', () => {
+  const digest = text => createHash('sha256').update(text).digest('hex');
+  const rules = constant('ENGINE_RULES_PROMPT').split('## 표현 수위 (절대 규칙):')[1];
+  assert.ok(rules);
+  const section = '## 표현 수위 (절대 규칙):' + rules;
+  assert.equal(digest(section), '2dd5410a07153b30ffff17d50f04a686c6395d7d746ef559e4f3e6e97925110f');
+  assert.equal(digest(SRC.match(/const PRIMING_SHOTS = \[.*?\n\];/s)[0]), '377825c4977794558959e4694bf20d2d10e97e3f39fb8bc9ec398fd5627feb9b');
+  const examples = primingShots();
+  for (const storyId of ['academy', 'custom-test', 'lovediary', 'idol', 'hogwarts']) {
+    const request = captureMain({ storyId });
+    assert.ok(request.system.includes(section));
+    assert.deepEqual(request.messages.slice(0, examples.length), examples);
+    assert.ok(request.messages.at(-1).content.endsWith('문 앞에서 기다린다.'));
+  }
+  const sb = historyFixture([{ role: 'user', content: '문 앞에서 기다린다.' }], '지난 장면');
+  sb.PRIMING_SHOTS = examples;
+  const before = JSON.stringify(sb.gameHistory);
+  assert.deepEqual(copy(sb.buildMessages().slice(0, examples.length)), examples);
+  assert.equal(JSON.stringify(sb.gameHistory), before, 'request examples must not be written into the player save');
 });
 test('actual academy/custom scene assembly gets RPG but no idol module', () => {
   for (const storyId of ['academy', 'custom-test']) {
@@ -141,12 +167,12 @@ test('actual romance assembly excludes RPG and idol while idol retains its integ
   assert.ok(idol.system.includes('장면과 상태 통합 작성자'));
   assert.ok(!idol.system.includes('이 응답에 포함하지 않는다'));
 });
-test('current card and state are sent immediately before actual player input, not as fake history', () => {
+test('current card and state remain immediately before actual player input after request examples', () => {
   const request = captureMain();
-  assert.equal(request.messages.length, 1);
-  assert.equal(request.messages[0].role, 'user');
-  assert.ok(request.messages[0].content.endsWith('문 앞에서 기다린다.'));
-  assert.ok(request.messages[0].content.includes('동료는 비밀을 모른다'));
+  assert.equal(request.messages.length, primingShots().length + 1);
+  assert.equal(request.messages.at(-1).role, 'user');
+  assert.ok(request.messages.at(-1).content.endsWith('문 앞에서 기다린다.'));
+  assert.ok(request.messages.at(-1).content.includes('동료는 비밀을 모른다'));
   assert.ok(!request.system.includes('[현재 상태] 도서관'));
 });
 test('current relationship prompt does not turn long-standing friends into strangers or everyone into lovers', () => {

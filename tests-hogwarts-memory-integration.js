@@ -46,7 +46,7 @@ function storage() {
 function start(store = storage(), saved) {
   const calls = [], toasts = [];
   const page = {PandoraHogwartsMemory: memory, PandoraHogwartsMemoryStore: store, STORY:{id:'hogwarts'},
-    gameState:{}, gameHistory:[], turnCount:0, histDropped:0, summaryIndex:0, storySummary:'',
+    gameState:{}, gameHistory:[], turnCount:0, histDropped:0, summaryIndex:0, storySummary:'', PRIMING_SHOTS:[],
     SUMMARY_KEEP:16, SUMMARY_INTERVAL:8, CONTEXT_RECENT:10, RECENT_CHARS_CAP:120000, AI_CONTEXT_MODE:'balanced',
     PROVIDER:'openrouter', modelCtxTokens:() => 128000, sendBtn:{}, updateStatusUI() {},
     showStatToast:msg => toasts.push(msg), callLlmTask:async (...args) => { calls.push(args); return {error:true}; },
