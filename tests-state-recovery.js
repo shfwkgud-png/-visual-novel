@@ -1017,6 +1017,37 @@ for (const active of [false, true]) {
   }
 }
 
+T('an interrupted parked read continues checking the original request without another generation', async () => {
+  const { c } = failedMainFixture(false);
+  c.sb.SYNC_URL = 'https://relay.fixture.invalid';
+  const narration = '사서는 반납 기록을 확인했다.';
+  const saved = JSON.stringify({ narration, dialogue: [], state_update: {} });
+  let reads = 0;
+  c.sb.fetch = async (url, request) => {
+    assert.equal(url, c.sb.SYNC_URL + '/gen?id=fixture-original');
+    assert.equal(request.method ?? 'GET', 'GET');
+    reads++;
+    if (reads === 1) throw new TypeError('Failed to fetch');
+    return { ok: true, text: async () => 'transcript' };
+  };
+  c.sb.parseSseTranscript = () => ({ text: saved, finishReason: 'stop' });
+  const main = installMainRequest(c, async () => ({
+    error: { code: 'NETWORK_ERROR', message: 'Failed to fetch' }, relayId: 'fixture-original',
+  }));
+  c.sb.PROVIDER = 'openrouter';
+  const work = c.sb.callGemini([]);
+  await flush();
+  const poll = [...c.timers.entries()].find(([, timer]) => timer.ms === 1200);
+  assert.ok(poll, 'a transient GET failure must leave a retry within the existing deadline');
+  c.timers.delete(poll[0]);
+  poll[1].fn();
+  await work;
+  assert.equal(reads, 2);
+  assert.equal(main.requests.length, 1);
+  assert.equal(JSON.parse(c.sb.gameHistory.at(-1).content).narration, narration);
+  assert.equal(c.sb.sendBtn.disabled, false);
+});
+
 T('changing saves cancels an in-flight parked read without retrying or touching the new scene', async () => {
   const { c } = failedMainFixture(false);
   c.sb.SYNC_URL = 'https://relay.fixture.invalid';
@@ -1258,6 +1289,65 @@ T('OpenRouter quota or server errors and empty or blocked replies never replay a
     assert.equal(main.requests.length, 1);
     assert.equal(main.countdowns, 0);
     assert.equal(c.sb.gameHistory.at(-1).role, 'user');
+    assert.equal(c.sb.sendBtn.disabled, false);
+  }
+});
+
+T('short apologies and in-story policy discussion reach the display pipeline without requesting another scene', async () => {
+  for (const line of [
+    '죄송해요. 책을 늦게 가져왔어요.',
+    '왕국의 세금 정책을 바꾸자는 제안입니다.',
+    '죄송하지만 요청한 책은 지금 제공할 수 없어요.',
+    "I can't leave the library till sundown.",
+    "I can't continue this scene.",
+  ]) {
+    const c = sandbox();
+    c.sb.turnCount = 0;
+    c.sb.localStorage.getItem = () => '{"splitPipe":false}';
+    c.sb.gameHistory = [{ role: 'user', content: '사서에게 말을 건다' }];
+    const main = installMainRequest(c, async () => ({
+      text: JSON.stringify({ dialogue: [{ speaker: '사서', char_id: 'old', text: line }], state_update: {} }),
+      finishReason: 'stop',
+    }));
+    c.sb.PROVIDER = 'openrouter';
+    vm.runInContext(grabFn('isSoftRefusal'), c.sb);
+    await c.sb.callGemini([]);
+    assert.equal(main.requests.length, 1, line);
+    assert.equal(main.visible.length, 0);
+    assert.equal(c.calls.apply.at(-1)?.data.dialogue[0].text, line);
+    assert.equal(JSON.parse(c.sb.gameHistory.at(-1).content).dialogue[0].text, line);
+    assert.equal(c.sb.turnCount, 1);
+  }
+});
+
+T('OpenRouter retries a model-style refusal once and preserves input if no scene follows', async () => {
+  const refusal = '죄송하지만 요청한 장면을 제공할 수 없습니다.';
+  const scene = '사서는 반납 날짜를 확인하고 영수증을 내밀었다.';
+  for (const { free, first, second, requests, savesScene } of [
+    { free: false, first: refusal, second: scene, requests: 2, savesScene: true },
+    { free: false, first: "I'm sorry, but I can't continue this scene.", second: refusal, requests: 2, savesScene: false },
+    { free: true, first: refusal, second: scene, requests: 1, savesScene: false },
+  ]) {
+    const c = sandbox();
+    c.sb.turnCount = 0;
+    c.sb.localStorage.getItem = () => '{"splitPipe":false}';
+    const input = { role: 'user', content: '빌린 책을 돌려준다' };
+    c.sb.gameHistory = [input];
+    const main = installMainRequest(c, async n => ({
+      text: JSON.stringify({ narration: n === 1 ? first : second, dialogue: [], state_update: {} }),
+      finishReason: 'stop',
+    }));
+    c.sb.PROVIDER = 'openrouter';
+    c.sb.FREE_TEST_MODE = free;
+    vm.runInContext(grabFn('isSoftRefusal'), c.sb);
+    await c.sb.callGemini([]);
+    assert.equal(main.requests.length, requests);
+    assert.equal(c.sb.gameHistory[0], input);
+    assert.equal(c.sb.gameHistory.length, savesScene ? 2 : 1);
+    assert.equal(c.sb.turnCount, savesScene ? 1 : 0);
+    const shown = main.visible.flat().map(line => line.text).join('\n');
+    assert.equal(c.calls.apply.at(-1)?.data.narration, savesScene ? scene : undefined);
+    assert.equal(shown.includes('장면이 흐릿하게 번진다'), !savesScene);
     assert.equal(c.sb.sendBtn.disabled, false);
   }
 });

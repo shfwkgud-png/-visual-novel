@@ -55,22 +55,15 @@ test('user-selected alternative Gemini model is not replaced', () => {
   assert.equal(sb.GEMINI_MODEL,'gemini-3.6-flash');
   assert.equal(JSON.parse(sb.storage.get('vn_cfg')).geminiModel,'gemini-3.6-flash');
 });
-test('OpenRouter Vertex default upgrades to Gemini 3.8 without losing credentials or story overrides', () => {
+test('loading a saved OpenRouter model and story overrides never rewrites the settings', () => {
   const old = { provider:'openrouter', orKey:'fixture-vertex-or-key', apiKey:'fake-gemini-key',
     orModel:'google/gemini-2.5-flash', orModelBy:{ academy:'google/gemini-3.1-pro-preview' }, unrelated:'keep' };
   const sb = sandbox(old);
   sb.applyOpenRouterPreferences(JSON.parse(sb.storage.get('vn_cfg')));
-  const cfg = JSON.parse(sb.storage.get('vn_cfg'));
-  assert.equal(sb.OPENROUTER_MODEL,'google/gemini-3.8-flash');
-  assert.equal(cfg.orModel,'google/gemini-3.8-flash');
-  assert.equal(cfg.orGemini38MigrationV2,true);
-  assert.equal(cfg.orKey,'fixture-vertex-or-key');
-  assert.equal(cfg.apiKey,'fake-gemini-key');
-  assert.equal(cfg.unrelated,'keep');
-  assert.equal(sb.OR_MODEL_BY_STORY.academy,'google/gemini-3.8-flash');
-  assert.equal(sb.curORModel(),'google/gemini-3.8-flash');
+  assert.deepEqual(JSON.parse(sb.storage.get('vn_cfg')), old);
+  assert.equal(sb.curORModel(),old.orModel);
   sb.STORY.id='academy';
-  assert.equal(sb.curORModel(),'google/gemini-3.8-flash');
+  assert.equal(sb.curORModel(),old.orModelBy.academy);
 });
 test('OpenRouter manual model selection persists through subsequent loads', () => {
   const sb = sandbox({ orModel:'google/gemini-2.5-flash', or38DefaultApplied:true, orGemini38MigrationV2:true });
@@ -80,15 +73,15 @@ test('OpenRouter manual model selection persists through subsequent loads', () =
   sb.applyOpenRouterPreferences(JSON.parse(sb.storage.get('vn_cfg')));
   assert.equal(sb.OPENROUTER_MODEL,'google/gemini-3.8-flash');
 });
-test('Vertex migration upgrades previously selected 3.6 Flash even after an earlier migration', () => {
-  const sb = sandbox({ provider:'openrouter', orModel:'google/gemini-3.6-flash',
-    or38DefaultApplied:true, orModelBy:{ academy:'google/gemini-3.1-pro-preview', free:'qwen/qwen3-32b:free' } });
+test('saved manual Gemini selections survive loading with only the first migration marker', () => {
+  const old = { provider:'openrouter', orModel:'google/gemini-3.6-flash',
+    or38DefaultApplied:true, orModelBy:{ academy:'google/gemini-3.1-pro-preview', free:'qwen/qwen3-32b:free' } };
+  const sb = sandbox(old);
   sb.applyOpenRouterPreferences(JSON.parse(sb.storage.get('vn_cfg')));
-  const cfg = JSON.parse(sb.storage.get('vn_cfg'));
-  assert.equal(sb.OPENROUTER_MODEL,'google/gemini-3.8-flash');
-  assert.equal(sb.OR_MODEL_BY_STORY.academy,'google/gemini-3.8-flash');
-  assert.equal(sb.OR_MODEL_BY_STORY.free,'qwen/qwen3-32b:free');
-  assert.equal(cfg.orGemini38MigrationV2,true);
+  assert.equal(sb.OPENROUTER_MODEL,old.orModel);
+  assert.equal(sb.OR_MODEL_BY_STORY.academy,old.orModelBy.academy);
+  assert.equal(sb.OR_MODEL_BY_STORY.free,old.orModelBy.free);
+  assert.deepEqual(JSON.parse(sb.storage.get('vn_cfg')),old);
 });
 test('Vertex migration preserves non-Gemini selections and later explicit model choice', () => {
   const sb = sandbox({ orModel:'qwen/qwen3-32b:free', orModelBy:{ other:'anthropic/claude-sonnet-4' } });
