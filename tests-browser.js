@@ -415,7 +415,7 @@ async function configureAndStart(ctx) {
       return { free: c.freeTestMode, freeModel: c.freeTestModel, normalModel: c.orModel, provider: c.provider,
         perStoryModel: c.orModelBy.nakin, keptGeminiKey: c.apiKey === 'AIza-test-no-network', nimUrl: c.nimUrl };
     });
-    assert.deepEqual(saved, { free: true, freeModel: 'openrouter/free', normalModel: 'google/gemini-3.8-flash', provider: 'openrouter',
+    assert.deepEqual(saved, { free: true, freeModel: 'openrouter/free', normalModel: 'google/gemini-3.6-flash', provider: 'openrouter',
       perStoryModel: 'google/gemini-3.1-pro-preview', keptGeminiKey: true, nimUrl: 'https://nim-fixture.invalid' });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.getElementById('mainScreen')?.style.display === 'flex');
@@ -671,7 +671,7 @@ async function cloudSafetyChecks(ctx) {
     assert.match(await page.locator('#myProfile').innerText(), /클라우드 백업 꺼짐/);
     const cfg = await page.evaluate(() => JSON.parse(localStorage.getItem('vn_cfg')));
     assert.equal(cfg.freeTestMode, true); assert.equal(cfg.provider, 'openrouter');
-    assert.equal(cfg.orModel, 'google/gemini-3.8-flash');
+    assert.equal(cfg.orModel, 'google/gemini-3.6-flash');
   });
   await check(ctx, 'backup inspection is GET-only, omits credentials and preserves local free settings and saves', async () => {
     const snapshot = () => page.evaluate(() => ({
