@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BhrQK0V/7yKbCCzcuAabSXUShBmXmFa5kEoUHd/aW7Q='; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://pandora-sync.pasokong99.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rh8KphBv2h6fJo/sVzC6VOYN9cS8c2HgJOvQ9OK20Cc='; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://pandora-sync.pasokong99.workers.dev; base-uri 'none'; form-action 'none'">
 <title>판도라 응답 진단</title>
 <style>
   :root { color-scheme: dark; font: 16px/1.6 system-ui,sans-serif; background: #161824; color: #f1f1f7; }
@@ -13,7 +13,7 @@
   button { margin: .25rem .35rem .25rem 0; border: 1px solid #a6a9dd; border-radius: .55rem; padding: .65rem 1rem; min-height: 44px; font: inherit; background: #d4d4ff; color: #191933; }
   button:disabled { opacity: .55; }
   label { display: block; margin-bottom: .3rem; }
-  textarea { box-sizing: border-box; width: 100%; padding: .65rem; font: inherit; }
+  textarea, input { box-sizing: border-box; width: 100%; padding: .65rem; font: inherit; }
   details { margin: 1.2rem 0; }
   summary { cursor: pointer; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .85rem; border: 1px solid #51547a; border-radius: .55rem; background: #202336; }
@@ -25,14 +25,17 @@
   <section id="model-compare" aria-labelledby="model-heading">
     <h2 id="model-heading">Gemini 3.8 실제 응답 비교</h2>
     <p>입력한 문장을 판도라 중계로 두 번 보냅니다. JSON 강제 설정만 바꾸고 모델 응답 원문을 표시합니다. 게임 대화와 저장은 불러오지 않습니다.</p>
-    <p id="model-notice">저장된 OpenRouter 키로 최대 두 건의 API 사용량이 발생할 수 있습니다. 중계 서버가 응답을 15분간 보관합니다. 민감한 정보는 빼 주세요.</p>
+    <p id="model-notice">최대 두 건의 API 사용량이 발생할 수 있습니다. 중계 서버가 응답을 15분간 보관합니다. 민감한 정보는 빼 주세요.</p>
+    <label for="test-key">OpenRouter 키 (저장된 키를 찾지 못한 경우)</label>
+    <input id="test-key" type="password" maxlength="256" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="key-notice">
+    <p id="key-notice">입력한 키는 이번 비교에만 사용합니다. 페이지에 저장하지 않습니다.</p>
     <label for="sample">테스트 문장</label>
     <textarea id="sample" rows="4" maxlength="4000" autocomplete="off" aria-describedby="model-notice"></textarea>
     <button id="compare" type="button">실제 3.8 비교 시작</button>
   </section>
   <details>
     <summary>연결 속도 비교</summary>
-    <p>Gemini 3.8 Flash에 같은 가상 문장을 직행과 중계로 한 번씩 보냅니다. 저장된 OpenRouter 키를 사용하며 최대 두 건의 API 사용량이 발생할 수 있습니다. 경로별 대기 상한은 75초입니다.</p>
+    <p>Gemini 3.8 Flash에 같은 가상 문장을 직행과 중계로 한 번씩 보냅니다. 최대 두 건의 API 사용량이 발생할 수 있습니다. 경로별 대기 상한은 75초입니다.</p>
     <button id="start" type="button">연결 비교 시작</button>
   </details>
   <p id="status" role="status"></p>
@@ -45,6 +48,7 @@
 const start = document.getElementById('start');
 const compare = document.getElementById('compare');
 const sample = document.getElementById('sample');
+const keyInput = document.getElementById('test-key');
 const copy = document.getElementById('copy');
 const status = document.getElementById('status');
 const report = document.getElementById('report');
@@ -146,28 +150,34 @@ function format(label, timing) {
   return lines.join('\n');
 }
 
-function savedKey() {
-  let key;
-  try {
-    if (window.top !== window || typeof crypto.randomUUID !== 'function') throw new Error();
-    const config = JSON.parse(localStorage.getItem('vn_cfg') || '{}');
-    if (config?.freeTestMode === true) {
-      status.textContent = '무료 전용 설정에서는 유료 모델을 호출하지 않습니다.';
-      return;
-    }
-    key = typeof config?.orKey === 'string' ? config.orKey.trim() : '';
-  } catch {
-    status.textContent = '판도라를 쓰는 브라우저에서 이 페이지를 직접 열어 주세요.';
+function comparisonKey() {
+  if (window.top !== window || typeof crypto.randomUUID !== 'function') {
+    status.textContent = '브라우저에서 이 진단 페이지를 직접 열어 주세요.';
     return;
   }
+  let config;
+  try { config = JSON.parse(localStorage.getItem('vn_cfg') || '{}'); } catch {}
+  if (config?.freeTestMode === true) {
+    status.textContent = '무료 전용 설정에서는 유료 모델을 호출하지 않습니다.';
+    return;
+  }
+  const typed = keyInput.value.trim();
+  if (typed && !/^sk-or-[A-Za-z0-9_-]{18,}$/.test(typed)) {
+    status.textContent = 'OpenRouter 키 형식을 확인해 주세요. 보통 sk-or-로 시작합니다.';
+    keyInput.focus();
+    return;
+  }
+  const key = typed || (typeof config?.orKey === 'string' ? config.orKey.trim() : '');
   if (!key) {
-    status.textContent = '이 브라우저에서 판도라에 저장된 OpenRouter 키를 찾지 못했습니다.';
+    status.textContent = '저장된 키를 찾지 못했습니다. 위의 OpenRouter 키 칸에 직접 입력해 주세요.';
+    keyInput.focus();
   }
   return key;
 }
 
 async function runComparison(title, key, requests, captureText = false) {
-  start.disabled = compare.disabled = sample.disabled = true;
+  start.disabled = compare.disabled = sample.disabled = keyInput.disabled = true;
+  keyInput.value = '';
   const lines = [title + ' · ' + model];
   for (const [label, url, credentials, request] of requests) {
     status.textContent = label + ' 테스트 중';
@@ -182,7 +192,7 @@ async function runComparison(title, key, requests, captureText = false) {
 
 start.addEventListener('click', () => {
   if (start.disabled) return;
-  const key = savedKey();
+  const key = comparisonKey();
   if (!key) return;
   return runComparison('판도라 연결 비교', key, [
     ['OpenRouter 직행', directUrl, { Authorization: 'Bearer ' + key, 'HTTP-Referer': location.origin, 'X-Title': 'PANDORA' }, timingRequest],
@@ -198,9 +208,9 @@ compare.addEventListener('click', () => {
     sample.focus();
     return;
   }
-  const key = savedKey();
+  const key = comparisonKey();
   if (!key) return;
-  if (content.includes(key)) {
+  if (content.includes(key) || /\bsk-or-[A-Za-z0-9_-]{18,}/.test(content)) {
     status.textContent = '테스트 문장에서 API 키를 지워 주세요.';
     return;
   }
