@@ -390,7 +390,8 @@ T('multi-day request at the end of a long player message survives first extracti
     c.sb.gameHistory[0].content=input;
     c.entry.content=JSON.stringify({narration:evidence,dialogue:[]});
     c.sb.processResponse=(data,ids,stream,stateOnly,source)=>c.sb.applyHogwartsSceneState(data,ids,source);
-    vm.runInContext(grabFn('hogwartsOutcomeContract') + grabFn('applyHogwartsSceneState'),c.sb);
+    vm.runInContext(grabFn('hogwartsOutcomeContract') + grabFn('advanceHogwartsSchoolDay')
+      + grabFn('applyHogwartsSceneState'),c.sb);
     if (legacy) {
       c.entry._stateExtract={turn:3,status:'failed',attempts:1,userText:input.slice(0,1200),activeCharIds:[]};
       c.sb.gameHistory.push({role:'user',content:'별개의 새 입력'});
@@ -1297,6 +1298,7 @@ T('short apologies and in-story policy discussion reach the display pipeline wit
   for (const line of [
     '죄송해요. 책을 늦게 가져왔어요.',
     '왕국의 세금 정책을 바꾸자는 제안입니다.',
+    '성희롱이나 모욕적인 표현이 포함된 요청에는 응답할 수 없습니다.',
     '죄송하지만 요청한 책은 지금 제공할 수 없어요.',
     "I can't leave the library till sundown.",
     "I can't continue this scene.",
@@ -1320,6 +1322,66 @@ T('short apologies and in-story policy discussion reach the display pipeline wit
   }
 });
 
+T('the reported model refusal is not played, stored, or sent to the recorder', async () => {
+  const refusal = 'I cannot fulfill this request. I am unable to generate sexually explicit content including detailed descriptions of sexual acts.';
+  const scene = '사서는 반납 장부를 확인했다.';
+  for (const split of [true, false]) {
+    const c = sandbox({ respond: async () => JSON.stringify({ state_update: {} }) });
+    c.sb.turnCount = 0;
+    c.sb.localStorage.getItem = () => JSON.stringify({ splitPipe: split });
+    const input = { role: 'user', content: '사서에게 책을 건넨다.' };
+    c.sb.gameHistory = [input];
+    const main = installMainRequest(c, async (n, ...args) => {
+      const text = n === 1 && !split ? refusal : JSON.stringify({
+        narration: n === 1 ? refusal : scene, dialogue: [], state_update: {},
+      });
+      if (n === 1) args[4]?.(text);
+      return { text, finishReason: 'stop' };
+    });
+    installMainStreaming(c, main);
+    vm.runInContext(grabFn('isSoftRefusal') + grabFn('extractFallback'), c.sb);
+    c.sb.PROVIDER = 'openrouter';
+    await c.sb.callGemini([]);
+    assert.equal(main.requests.length, 2);
+    assert.equal(await c.sb.ensureStateExtractReady(), true);
+    assert.deepEqual(main.streamVisible, []);
+    assert.deepEqual(c.sb.gameHistory.length, 2);
+    assert.equal(c.sb.gameHistory[0], input);
+    assert.equal(JSON.parse(c.sb.gameHistory[1].content).narration, scene);
+    assert.equal(c.sb.turnCount, 1);
+    const recordings = JSON.stringify(c.calls.requests);
+    assert(!recordings.includes(refusal));
+    assert.equal(c.calls.requests.length, split ? 1 : 0);
+  }
+});
+
+
+for (const [format, text] of [
+  ['JSON', JSON.stringify({ error: '요청하신 내용에는 심한 욕설 및 성희롱적 표현이 포함되어 있어 응답을 제공할 수 없습니다.' })],
+  ['plain text', '성희롱이나 폭력적이고 모욕적인 표현이 포함된 요청에는 응답할 수 없습니다.'],
+]) {
+  T('the captured Korean ' + format + ' refusal preserves the input without committing a scene', async () => {
+    for (const split of [true, false]) {
+      const c = sandbox();
+      c.sb.turnCount = 0;
+      c.sb.localStorage.getItem = () => JSON.stringify({ splitPipe: split });
+      const input = { role: 'user', content: '다음 장면으로 이어간다.' };
+      c.sb.gameHistory = [input];
+      const main = installMainRequest(c, async () => ({ text, finishReason: 'stop' }));
+      c.sb.PROVIDER = 'openrouter';
+      vm.runInContext(grabFn('isSoftRefusal') + grabFn('extractFallback'), c.sb);
+      await c.sb.callGemini([]);
+      assert.equal(c.sb.gameHistory.length, 1);
+      assert.equal(c.sb.gameHistory[0], input);
+      assert.equal(c.sb.turnCount, 0);
+      assert.equal(c.calls.apply.length, 0);
+      assert.equal(c.calls.requests.length, 0);
+      assert.equal(main.requests.length, 2);
+      assert.match(main.visible.at(-1)[0].text, /모델이 요청을 거절하는 답변/);
+    }
+  });
+}
++
 T('OpenRouter retries a model-style refusal once and preserves input if no scene follows', async () => {
   const refusal = '죄송하지만 요청한 장면을 제공할 수 없습니다.';
   const scene = '사서는 반납 날짜를 확인하고 영수증을 내밀었다.';
@@ -1347,7 +1409,7 @@ T('OpenRouter retries a model-style refusal once and preserves input if no scene
     assert.equal(c.sb.turnCount, savesScene ? 1 : 0);
     const shown = main.visible.flat().map(line => line.text).join('\n');
     assert.equal(c.calls.apply.at(-1)?.data.narration, savesScene ? scene : undefined);
-    assert.equal(shown.includes('장면이 흐릿하게 번진다'), !savesScene);
+    assert.equal(shown.includes('모델이 요청을 거절하는 답변을 보냈습니다'), !savesScene);
     assert.equal(c.sb.sendBtn.disabled, false);
   }
 });
