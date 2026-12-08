@@ -507,3 +507,14 @@ for (const [id, years, rooms, setting] of [
     url: 'sd_samples/cg/hogwarts/story/' + id + '_v1.webp',
   };
 }
+
+{
+  const art = window.PANDORA_HOGWARTS_ART;
+  art.sprites.hopkins = {"normal":"1_neutral_v2","smile":"2_joy_v2","angry":"3_anger_v2","shy":"9_shy_v2","confident":"confident_v2","sad":"4_sadness_v2","pain":"6_pain_v2","pleasure":"10_pleasure_v2","happy":"2_joy_v2","anger":"3_anger_v2"};
+  art.outfits.hopkins = {yule:{normal:'sd_samples/characters/hogwarts/hopkins/2d/yule_v2.webp'},quidditch:{normal:'sd_samples/characters/hogwarts/hopkins/2d/quidditch_v2.webp'}};
+  const revisions = {"day":"day_v2.webp","night":"night_v3.webp","together":"together_v2.webp","dance":"dance_v2.webp","flying":"flying_v2.webp","hair_tie":"hair_tie_v3.webp","resting":"resting_v4.webp","pov_kiss":"kiss_approach_v2.webp","kiss_before":"kiss_before_v2.webp","kiss_contact":"kiss_contact_v2.webp","dorm_seated":"dorm_seated_v2.webp","cheek_pull":"cheek_pull_v3.webp","hairline":"hairline_v2.webp"};
+  for (const [scene, file] of Object.entries(revisions))
+    art.eventCGs['hopkins/' + scene].url = 'sd_samples/cg/hogwarts/hopkins/' + file;
+  for (const entry of Object.values(art.eventCGs)) if (entry.actor === 'hopkins')
+    entry.portrait = 'sd_samples/characters/hogwarts/hopkins/2d/1_neutral_v2.webp';
+}

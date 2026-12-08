@@ -97,7 +97,7 @@ for(const actor of 'alicia bellatrix cho crabbe daphne fleur ginny goyle hannah 
     assert.equal(entry.kind,'adult',key);
     assert.equal(entry.moment,moment,key);
     assert.equal(entry.portrait,story.characters[actor].img,key);
-    if(scene==='hairline') assert.equal(entry.url,q+actor+'/hairline_'+({malfoy:'v4',cho:'v7',maxime:'v6',hopkins:'v1',selwyn:'v1'}[actor]||'v2')+'.webp',key);
+    if(scene==='hairline') assert.equal(entry.url,q+actor+'/hairline_'+({malfoy:'v4',cho:'v7',maxime:'v6',selwyn:'v1'}[actor]||'v2')+'.webp',key);
     assert(fs.existsSync(entry.url),key+' asset missing');
     const sample={cg:key,dialogue:[{char_id:actor}],visuals:{action:'adult',cgPartner:'player',cgMoment:moment}};
     assert.equal(L.scene(before,sample,'library',story.characters,story.eventCGs,[]).cg,key);
@@ -178,9 +178,8 @@ const kissEntries=Object.entries(story.eventCGs).filter(([,entry])=>entry.kind==
 assert.deepEqual(new Set(kissEntries.map(([,entry])=>entry.actor)),shyIds);
 for(const [key,entry] of kissEntries){
   const c=story.characters[entry.actor];
-  const newPortrait = ['hopkins','selwyn'].includes(entry.actor);
-  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+(newPortrait?'/2d/9_shy_v1.webp':'/2d/9_shy_v2.webp'));
-  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+(newPortrait?'/2d/10_pleasure_v1.webp':'/2d/10_pleasure_v3.webp'));
+  assert.equal(L.sprite(c,'shy','default'),p+entry.actor+'/2d/9_shy_'+(entry.actor==='selwyn'?'v1':'v2')+'.webp');
+  assert.equal(L.sprite(c,'pleasure','default'),p+entry.actor+'/2d/10_pleasure_'+({hopkins:'v2',selwyn:'v1'}[entry.actor]||'v3')+'.webp');
   const data={cg:key,visuals:{action:'pov_kiss',cgPartner:'player'},dialogue:[{speaker:'나레이터',onstage:[entry.actor]}]};
   assert.equal(L.scene(before,data,'corridor',story.characters,story.eventCGs,[]).cg,key);
   assert.equal(L.scene(before,{...data,dialogue:[]},'corridor',story.characters,story.eventCGs,[]).cg,null);
