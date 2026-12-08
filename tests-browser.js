@@ -406,7 +406,7 @@ async function configureAndStart(ctx) {
     await page.locator('#orKeyInput').fill('sk-or-v1-test-no-network');
     await page.locator('#freeModelSel').selectOption('openrouter/free');
     await page.locator('#freeTestModeChk').uncheck();
-    assert.equal(await page.locator('#orModelSel').inputValue(), 'google/gemini-3.8-flash');
+    assert.equal(await page.locator('#orModelSel').inputValue(), 'google/gemini-3.1-pro-preview');
     assert.equal(await page.locator('#orOnlyStory').isChecked(), true);
     await page.locator('#freeTestModeChk').check();
     await page.locator('#apiModal .start-btn').click();
@@ -416,7 +416,7 @@ async function configureAndStart(ctx) {
         perStoryModel: c.orModelBy.nakin, keptGeminiKey: c.apiKey === 'AIza-test-no-network', nimUrl: c.nimUrl };
     });
     assert.deepEqual(saved, { free: true, freeModel: 'openrouter/free', normalModel: 'google/gemini-3.8-flash', provider: 'openrouter',
-      perStoryModel: 'google/gemini-3.8-flash', keptGeminiKey: true, nimUrl: 'https://nim-fixture.invalid' });
+      perStoryModel: 'google/gemini-3.1-pro-preview', keptGeminiKey: true, nimUrl: 'https://nim-fixture.invalid' });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => document.getElementById('mainScreen')?.style.display === 'flex');
     await page.locator('#libraryHeader').waitFor({state:'visible'});
