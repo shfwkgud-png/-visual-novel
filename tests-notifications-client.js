@@ -13,7 +13,7 @@ function productionFunction(name) {
 }
 const helpers = ['fetchNim', 'resetTurnAsyncWork', 'llmRequestCurrent', 'isFreeApiMode', 'isFreeOpenRouterModel',
   'providerRequestError', 'safeProviderErrorText', 'providerErrorDetails', 'permanentProviderError', 'llmRequestProfile',
-  'providerDeadline', 'readProviderStream', 'createSseParser', 'providerText'].map(productionFunction).join('\n');
+  'providerDeadline', 'readProviderStream', 'readMainRelayStream', 'parseSseTranscript', 'createSseParser', 'providerText'].map(productionFunction).join('\n');
 const start = source.indexOf('\nfunction pushSubB64('), end = source.indexOf('\nfunction saveSettings()', start);
 assert.ok(start >= 0 && end > start);
 const notificationCode = source.slice(start, end); // Includes the actual visibility, pagehide and pageshow listeners.

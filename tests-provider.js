@@ -13,7 +13,7 @@ function grab(name) {
 }
 const helpers = ['isFreeApiMode', 'isFreeOpenRouterModel', 'safeProviderErrorText', 'providerErrorDetails', 'providerRequestError', 'llmRequestCurrent',
   'providerDeadline', 'permanentProviderError', 'providerFailureText', 'llmRequestProfile', 'callLlmTask', 'createSseParser', 'beginProviderAttempt', 'readProviderStream', 'providerText',
-  'fetchGemini', 'fetchNim', 'parseSseTranscript', 'llmSmall'];
+  'readMainRelayStream', 'fetchGemini', 'fetchNim', 'parseSseTranscript', 'llmSmall'];
 const cases = [];
 const test = (name, run) => cases.push({ name, run });
 const sse = (events, tail = true) => events.map(j => 'data: ' + JSON.stringify(j)).join('\r\n\r\n') + (tail ? '\r\n\r\ndata: [DONE]\r\n\r\n' : '');
@@ -87,6 +87,49 @@ test('Gemini and OpenRouter distinguish headers, first transport bytes and first
     assert.equal(trace.maxChunkBytes,chunks[1].length);
   }
 });
+test('a stalled live scene picks up only its own completed archive before the main timeout', async () => {
+  const scene = '{"narration":"창문이 열린다.","dialogue":[]}';
+  const ready = sse([{choices:[{delta:{content:scene},finish_reason:'stop'}], usage:{prompt_tokens:21,completion_tokens:8}}]);
+  let clock=0, sequence=0, ended=false;
+  const timers=new Map(), gets=[], displayed=[];
+  const h=harness({
+    Date:{now:()=>clock}, SYNC_URL:'https://fixture.invalid/relay', crypto:{randomUUID:()=>'same-scene'},
+    curORModel:()=> 'google/gemini-3.8-flash',
+    setTimeout:(fn,ms)=>{const id=++sequence;timers.set(id,{at:clock+ms,fn});return id;},
+    clearTimeout:id=>timers.delete(id),
+    fetch:async(url,opts)=>{
+      if (opts.method!=='POST') {
+        gets.push(clock);
+        assert.equal(url,'https://fixture.invalid/relay/gen?id=same-scene');
+        const responses=[{ok:false,status:404},{ok:true,text:async()=>sse([{choices:[{delta:{content:scene},finish_reason:'length'}]}])},
+          {ok:true,text:async()=>ready}];
+        return responses[gets.length-1];
+      }
+      clock=11000;
+      let keepalive=true;
+      return {ok:true,status:200,body:{getReader:()=>({releaseLock(){},read:async()=>{
+        if (keepalive) { keepalive=false; return {value:new TextEncoder().encode(': OPENROUTER PROCESSING\n\n')}; }
+        await new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(opts.signal.reason),{once:true}));
+      }})}};
+    }
+  });
+  const latency={clickedAt:0,attempts:0};
+  const request=h.sb.callLlmTask('unchanged',[],{task:'main',onChunk:text=>displayed.push(text),latency})
+    .finally(()=>{ended=true;});
+  while (!ended) {
+    await new Promise(resolve=>setImmediate(resolve));
+    if (ended) break;
+    const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];
+    assert.ok(next && next[1].at<120000,'still waiting for the model timeout instead of the completed relay copy');
+    timers.delete(next[0]);clock=next[1].at;next[1].fn();
+  }
+  const result=await request;
+  assert.equal(result.text,scene);assert.equal(result.finishReason,'stop');
+  assert.deepEqual(gets,[40000,55000,70000]);assert.deepEqual(displayed,[scene]);
+  assert.equal(latency.recovered,true);assert.equal(latency.requestToFirstTextMs,null);
+  assert.equal(h.calls.filter(c=>c.method==='POST').length,1);
+  assert.equal(h.tokens.length,1);assert.equal(timers.size,0);
+});
 test('an older relay without Server-Timing leaves the upstream header wait unknown', async () => {
   const h=harness({SYNC_URL:'https://fixture.invalid/relay',crypto:{randomUUID:()=>'test-id'}});
   const trace={clickedAt:Date.now(),attempts:1,relayToUpstreamHeadersMs:42};
@@ -94,6 +137,37 @@ test('an older relay without Server-Timing leaves the upstream header wait unkno
   assert(result.text);
   assert.equal(trace.route,'openrouter-relay');
   assert.equal(trace.relayToUpstreamHeadersMs,null);
+});
+test('live text wins an outstanding archive lookup and a superseded turn cannot play its copy', async () => {
+  const archived=sse([{choices:[{delta:{content:'{"narration":"old copy"}'},finish_reason:'stop'}]}]);
+  for (const superseded of [false,true]) {
+    let releaseLive, releaseGet, current=true, getSignal;
+    const displayed=[],latency={attempts:0,clickedAt:Date.now()};
+    const h=harness({SYNC_URL:'https://fixture.invalid',crypto:{randomUUID:()=>'same-id'},
+      fetch:async(url,options)=>{
+        if (options.method!=='POST') {
+          getSignal=options.signal;
+          return {ok:true,text:()=>new Promise(resolve=>{releaseGet=resolve;})};
+        }
+        let done=false;
+        return {ok:true,status:200,body:{getReader:()=>({releaseLock(){},read:async()=>{
+          if (done) return {done:true};
+          done=true;return new Promise(resolve=>{releaseLive=()=>resolve({value:new TextEncoder().encode(
+            sse([{choices:[{delta:{content:'live text'},finish_reason:'stop'}]}]))});});
+        }})}};
+      }});
+    const work=h.sb.callLlmTask('scene',[],{task:'main',onChunk:t=>displayed.push(t),latency,isCurrent:()=>current});
+    await new Promise(resolve=>setImmediate(resolve));
+    const probe=[...h.timers].find(([,v])=>v.ms<=40000);
+    assert.ok(probe);h.timers.delete(probe[0]);const lookup=probe[1].fn();
+    await new Promise(resolve=>setImmediate(resolve));
+    if (superseded) {current=false;releaseGet(archived);await lookup;}
+    releaseLive();await work;
+    if (!superseded) {releaseGet(archived);await lookup;}
+    assert.ok(getSignal.aborted);assert.equal(latency.recovered,undefined);
+    assert.deepEqual(displayed,superseded?[]:['live text']);
+    assert.equal(h.calls.filter(c=>c.method==='POST').length,1);assert.equal(h.timers.size,0);
+  }
 });
 test('state extraction shares the relay without replacing the scene recovery or sending push alerts', async () => {
   const pending = {id:'scene-original',t:1}, notifications = [];
