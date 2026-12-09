@@ -58,7 +58,7 @@ function newSession(saved, sharedStore = new Map()) {
   };
   sb.window = sb;
   vm.createContext(sb);
-  const functions = ['recentWindowCount', 'trimHistory', 'autoSave', 'summarizeIfNeeded',
+  const functions = ['recentWindowCount', 'trimHistory', 'autoSave', 'isSoftRefusal', 'summarizeIfNeeded',
     'turnWorkScope', 'turnWorkIsCurrent', 'resetTurnAsyncWork', 'rememberTurnBefore',
     'assistantTurnCheckpoint', 'rollbackAssistantTurn', 'captureSnap', 'persistSnaps', 'loadSnaps'];
   vm.runInContext(functions.map(grab).join('\n'), sb);

@@ -5,9 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, 'novel.html'), 'utf8');
-const begin = source.indexOf('\nasync function summarizeIfNeeded(');
-assert(begin >= 0, 'summarizeIfNeeded missing');
-const summaryCode = source.slice(begin, source.indexOf('\n}', begin) + 2);
+const summaryCode = ['function isSoftRefusal', 'async function summarizeIfNeeded'].map(declaration => {
+  const begin = source.indexOf('\n' + declaration + '(');
+  assert(begin >= 0, declaration);
+  return source.slice(begin, source.indexOf('\n}', begin) + 2);
+}).join('\n');
 const cases = [], test = (name, run) => cases.push({ name, run });
 const deferred = () => { let resolve, reject; const promise = new Promise((ok, fail) => { resolve = ok; reject = fail; }); return { promise, resolve, reject }; };
 const history = (n, prefix = 'turn') => Array.from({ length: n }, (_, i) => ({
@@ -38,6 +40,18 @@ test('summary and chronicle commit through exactly one provider request', async 
   assert.equal(h.sb.storySummary, '새 요약'); assert.equal(h.sb.summaryIndex, 24);
   assert.deepEqual(Array.from(h.sb.gameState.chronicle), ['기존 사실', '새 사실']);
   assert.equal(h.saves.length, 1); assert.equal(h.sb._summaryPending, null);
+});
+test('failed replies stay out of new summaries while the original input and character lines survive', async () => {
+  const h = harness(), reply = '해당 요청은 생성할 수 없습니다. 다른 이야기로 진행하시겠습니까?';
+  h.sb.gameHistory[5].content = reply;
+  h.sb.gameHistory[7].content = JSON.stringify({narration:reply});
+  h.sb.gameHistory[9].content = JSON.stringify({dialogue:[{speaker:'사서', text:reply}]});
+  const work = h.sb.summarizeIfNeeded(), input = h.requests[0].messages[0].content;
+  assert.equal(input.split(reply).length - 1, 1);
+  assert.ok(input.includes('사서: ' + reply));
+  assert.ok(input.includes('[플레이어]: turn4'));
+  h.reply(); await work;
+  assert.equal(h.sb.gameHistory[5].content, reply);
 });
 test('turns appended while memory is being generated remain unsummarized', async () => {
   const h = harness(), work = h.sb.summarizeIfNeeded();

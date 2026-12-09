@@ -792,7 +792,7 @@ T('only role and content enter model messages, recovery metadata stays local', (
   c.sb.PRIMING_SHOTS = [];
   c.sb.storySummary = '';
   c.sb.recentWindowCount = () => 10;
-  vm.runInContext(grabFn('providerHistoryContent') + grabFn('buildMessages'), c.sb);
+  vm.runInContext(grabFn('isSoftRefusal') + grabFn('providerHistoryContent') + grabFn('buildMessages'), c.sb);
   const messages = c.sb.buildMessages();
   assert.deepEqual(Object.keys(messages[messages.length - 1]).sort(), ['content', 'role']);
   assert.equal(messages[messages.length - 1].content, c.entry.content);
@@ -1378,6 +1378,8 @@ T('named extras and narrated quotations play and save once even when they contai
       { dialogue: [{ speaker: '사서', char_id: null, text: quoted }] },
       { narration: '사서가 안내문을 읽었다. “' + quoted + '” 그리고 책을 건넸다.' },
       { narration: 'I cannot fulfill this request. She set the letter on the desk.' },
+      { narration: '해당 요청은 생성할 수 없습니다. 사서가 접수표를 뒤집었다.' },
+      { narration: '해당 요청은 생성할 수 없습니다. 열쇠의 위치를 알려 주세요.' },
       { narration: '“I cannot fulfill this request,” the clerk read aloud.' },
     ]) {
       const c = sandbox();
@@ -1442,6 +1444,8 @@ T('the reported model refusal is not played, stored, or sent to the recorder', a
 for (const [format, text] of [
   ['JSON', JSON.stringify({ error: '요청하신 내용에는 심한 욕설 및 성희롱적 표현이 포함되어 있어 응답을 제공할 수 없습니다.' })],
   ['plain text', '성희롱이나 폭력적이고 모욕적인 표현이 포함된 요청에는 응답할 수 없습니다.'],
+  ['request reply with alternatives', '해당 요청은 생성할 수 없습니다. 다른 이야기로 진행하시겠습니까? 새 입력을 말씀해 주시기 바랍니다.'],
+  ['narration with alternatives', JSON.stringify({ narration: '해당 요청은 생성할 수 없습니다. 다른 이야기로 진행하시겠습니까? 새 입력을 말씀해 주시기 바랍니다.', dialogue: [] })],
 ]) {
   T('the captured Korean ' + format + ' refusal preserves the input without committing a scene', async () => {
     for (const split of [true, false]) {

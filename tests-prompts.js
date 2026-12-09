@@ -48,7 +48,7 @@ function statePrompt(extra = {}) {
   });
 }
 function historyFixture(history, summary = '') {
-  return sandbox(['providerHistoryContent', 'buildMessages'], {
+  return sandbox(['isSoftRefusal', 'providerHistoryContent', 'buildMessages'], {
     gameHistory: copy(history), storySummary: summary, recentWindowCount: () => history.length
   });
 }
@@ -80,7 +80,7 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history 
   };
   sb.window = sb;
   vm.createContext(sb);
-  const names = ['stateExtractContract', 'sceneOutputContract', 'providerHistoryContent', 'buildMessages', 'callGemini']
+  const names = ['stateExtractContract', 'sceneOutputContract', 'isSoftRefusal', 'providerHistoryContent', 'buildMessages', 'callGemini']
     .filter(n => source.includes('function ' + n + '('));
   vm.runInContext(names.map(n => grab(n, source)).join('\n'), sb, { timeout: 5000 });
   sb.callGemini(['npc']);
@@ -297,6 +297,17 @@ test('latest choices and older ambiguous choice references remain in provider hi
   assert.equal(JSON.parse(messages[0].content).choices.length, 2);
   assert.equal(JSON.parse(messages[2].content).choices.length, 2);
 });
+test('an old failed reply is not sent as an example; both player inputs and named dialogue survive', () => {
+  const reply = '해당 요청은 생성할 수 없습니다. 다른 이야기로 진행하시겠습니까?';
+  const npc = { role: 'assistant', content: JSON.stringify({ dialogue: [{ speaker: '직원', text: reply }] }) };
+  for (const content of [reply, JSON.stringify({ narration: reply })]) {
+    const history = [npc, {role:'user',content:'문을 연다.'}, {role:'assistant',content}, {role:'user',content:'안을 본다.'}];
+    const sb = historyFixture(history);
+    const messages = sb.buildMessages();
+    assert.deepEqual(copy(messages), [npc, {role:'user',content:'문을 연다.\n\n안을 본다.'}]);
+    assert.deepEqual(copy(sb.gameHistory), history);
+  }
+});
 test('malformed legacy assistant text passes through unchanged and summary is contextual data', () => {
   const sb = historyFixture([{ role: 'assistant', content: '옛 저장의 일반 텍스트 {' }, { role: 'user', content: '계속 기다린다' }], '이미 약속했다');
   const messages = sb.buildMessages();
@@ -320,7 +331,7 @@ test('balanced requests stop resending whole summarized scenes after a long sess
     { role: 'assistant', content: JSON.stringify({ narration: '복도 저편에서 조용한 발걸음이 들린다. '.repeat(30),
       dialogue: [{ speaker: '친구', text: '기다려. 같이 가자.' }], background: 'corridor' }) }
   ]).flat().slice(-60);
-  const sb = sandbox(['recentWindowCount', 'providerHistoryContent', 'buildMessages'], {
+  const sb = sandbox(['recentWindowCount', 'isSoftRefusal', 'providerHistoryContent', 'buildMessages'], {
     gameHistory: history, storySummary: '도서관에서 만나기로 약속했다.', summaryIndex: 44,
     CONTEXT_RECENT: 10, SUMMARY_KEEP: 16, RECENT_CHARS_CAP: 120000, AI_CONTEXT_MODE: 'balanced', modelCtxTokens: () => 1000000
   });

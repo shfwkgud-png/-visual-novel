@@ -7,7 +7,7 @@ const memory = require('./storypacks/hogwarts-au/memory.js');
 const novel = fs.readFileSync(require.resolve('./novel.html'), 'utf8');
 const clone = value => JSON.parse(JSON.stringify(value));
 const functions = ['prepareHogwartsMemory', 'olderHogwartsLog', 'archivedHistoryBoundary', 'hogwartsPromptMemory', 'buildMessages',
-  'providerHistoryContent', 'recentWindowCount', 'trimHistory', 'summarizeIfNeeded', 'turnWorkScope', 'turnWorkIsCurrent',
+  'isSoftRefusal', 'providerHistoryContent', 'recentWindowCount', 'trimHistory', 'summarizeIfNeeded', 'turnWorkScope', 'turnWorkIsCurrent',
   'rememberTurnBefore', 'assistantTurnCheckpoint', 'rollbackAssistantTurn', 'resetTurnAsyncWork'];
 function grab(name) {
   const start = new RegExp('\\n(?:async )?function ' + name + '\\(').exec(novel);
@@ -135,6 +135,23 @@ test('legacy display migration waits until the first matching raw response can a
   assert.equal(complete.length, 2);
   assert.equal(waiting._memoryId, complete[0].id);
   assert.equal(complete[0].parentId, complete[1].id);
+});
+
+test('old failed narration stays in the archive while recall keeps player and character evidence', () => {
+  const {page:p} = start();
+  const reply = '해당 요청은 생성할 수 없습니다. 다른 이야기로 진행하시겠습니까?';
+  const records = [
+    { id:'b', turn:2, room:'library', input:'빨간 인장을 건넸다.', narration:reply, lines:[] },
+    { id:'a', turn:1, room:'library', input:'', lines:[{speaker:'사서', text:'빨간 인장은 서랍에 있습니다.'}] },
+  ];
+  const query = '내가 빨간 인장과 해당 요청을 기억하고 싶어.';
+  const before = memory.select(records, {input:query,room:'library',perspective:'player'}, 2200);
+  assert.ok(before.includes(reply));
+  const {excerpt} = p.hogwartsPromptMemory(records, query, [], 'library');
+  assert.ok(!excerpt.includes(reply));
+  assert.ok(excerpt.includes(records[0].input));
+  assert.ok(excerpt.includes(records[1].lines[0].text));
+  assert.equal(records[0].narration, reply);
 });
 
 test('legacy raw turns and existing summary reach paid Hogwarts prompts with seven recent messages and bounded recall', async () => {
