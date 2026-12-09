@@ -517,6 +517,35 @@ test('Gemini 3.8 is routed via OpenRouter to Google Vertex BYOK', async () => {
   assert.equal(c.body.top_p,undefined);
   assert.equal(c.body.stream,true);
 });
+test('a rejected recorder parameter cannot strip the original settings from the next Gemini scene', async () => {
+  for (const message of ['Unknown field "response_format"', 'Request blocked by safety policy',
+    'Invalid parameter safety_settings[0].threshold', 'Unknown field "safety_settings.category"']) {
+    let requests = 0;
+    const h = harness({ curORModel: () => 'google/gemini-3.8-flash', fetch: async () =>
+      ++requests === 1 ? { ok: false, status: 400, json: async () => ({ error: { message } }) } : answer() });
+    const recorder = await h.sb.callLlmTask('record', [], { task: 'state', json: true });
+    await h.sb.callLlmTask('scene', [], { task: 'main' });
+    assert.equal(h.calls.length, 2, message);
+    assert.equal(recorder.error?.code, 400);
+    assert.equal(h.calls[0].body.safety_settings.length, 5);
+    assert.deepEqual(h.calls[1].body.safety_settings, h.calls[0].body.safety_settings);
+  }
+});
+test('an explicitly unsupported settings field is omitted only on that request’s one compatibility retry', async () => {
+  const fieldError = { message: 'Provider returned error', metadata: { raw: { error: { message: 'Unknown name "safetySettings"' } } } };
+  const h = harness({ curORModel: () => 'google/gemini-3.8-flash', fetch: async () => h.calls.length <= 2
+    ? { ok: false, status: 400, json: async () => ({ error: fieldError }) }
+    : answer() });
+  const first = await h.sb.callLlmTask('scene', [], { task: 'main' });
+  assert.equal(first.error?.code, 400);
+  assert.equal(h.calls.length, 2);
+  const [original, retry] = h.calls;
+  const { safety_settings, ...otherFields } = original.body;
+  assert.equal(safety_settings.length, 5);
+  assert.deepEqual(retry.body, otherFields);
+  await h.sb.callLlmTask('scene', [], { task: 'main' });
+  assert.deepEqual(h.calls[2].body, original.body);
+});
 test('native scene prefill joins continuations during playback and leaves the recorder independent', async () => {
   const chunks = [], h = harness({PROVIDER:'gemini',fetch:async () => stream(sse([
     {candidates:[{content:{parts:[{text:'창문이 '}]}}]},
