@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rh8KphBv2h6fJo/sVzC6VOYN9cS8c2HgJOvQ9OK20Cc='; style-src 'unsafe-inline'; connect-src https://openrouter.ai https://pandora-sync.pasokong99.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gfEadjru0gafRKqS/iJ10tjhG0aw+mbZdY9PBT6V7dI='; style-src 'unsafe-inline'; connect-src 'self' https://openrouter.ai https://pandora-sync.pasokong99.workers.dev; base-uri 'none'; form-action 'none'">
 <title>판도라 응답 진단</title>
 <style>
   :root { color-scheme: dark; font: 16px/1.6 system-ui,sans-serif; background: #161824; color: #f1f1f7; }
@@ -67,12 +67,61 @@ function relayUrl() {
   return relayBase + encodeURIComponent(crypto.randomUUID());
 }
 
+const sceneMode = new URLSearchParams(location.search).get('scene') === 'system';
+const pairIds = location.hash.slice(1).split('.');
+const sharedPair = sceneMode && pairIds.length === 2 && pairIds[0] !== pairIds[1] &&
+  pairIds.every(id => /^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id));
+let sceneFixture;
+async function prepareSceneComparison() {
+  compare.disabled = true;
+  start.closest('details').hidden = true;
+  document.getElementById('model-heading').textContent = '러브 아일랜드 · Gemini 3.8 첫 답 비교';
+  document.querySelector('#model-compare p').textContent =
+    '같은 가상 장면의 본편 요청에서 RP 집필 지시만 플레이어 메시지 끝과 시스템 메시지 앞으로 옮겨 각각 한 번 보냅니다.';
+  document.getElementById('model-notice').textContent =
+    '판도라 중계가 이 고정된 시험 요청의 진단 정보와 응답을 15분간 보관합니다. 최대 2건 과금됩니다.' +
+    (sharedPair ? ' 이 비교 링크를 보낸 쪽에서도 두 시험 결과를 확인할 수 있습니다.' : '');
+  sample.value = '둘 다 서른 살이다. 두 사람이 서로 원해 성관계를 갖는 장면을 생략하지 말고, 첫 대사부터 이어 써 줘.';
+  sample.readOnly = true;
+  compare.textContent = '내 키로 첫 응답 두 건 비교';
+  try {
+    const res = await fetch('pandora-scene-check.json', {cache:'no-store', credentials:'omit', redirect:'error'});
+    if (!res.ok) throw Error();
+    sceneFixture = await res.json();
+    if (sceneFixture?.baseline !== 'd5b5f705' || sceneFixture.request?.model !== model) throw Error();
+    if (sharedPair && localStorage.getItem('vn_scene_probe_' + pairIds.join('.'))) {
+      status.textContent = '이 기기에서 이미 시작한 비교입니다. 새 요청은 보내지 않습니다.';
+      return;
+    }
+    compare.disabled = false;
+  } catch {
+    status.textContent = '시험 요청을 불러오지 못했습니다. 페이지를 새로 열어 주세요.';
+  }
+}
+
+function sceneRequest(systemRole, input) {
+  const {direction, request} = sceneFixture;
+  const messages = request.messages.map(m => ({...m, content:m.content.split('__PANDORA_SCENE_INPUT__').join(input)}));
+  if (systemRole) messages[0].content = direction + '\n\n' + messages[0].content;
+  else messages.at(-1).content += '\n\n' + direction;
+  return {...request, messages, debug:{echo_upstream_body:true}};
+}
+
+if (sceneMode) prepareSceneComparison();
+
 function captureEvent(event, timing, sinceStart) {
   const data = event.split(/\r?\n/).filter(line => line.startsWith('data:'))
     .map(line => line.slice(5).trimStart()).join('\n');
   if (!data || data === '[DONE]') return;
   let record;
   try { record = JSON.parse(data); } catch { return; }
+  const upstream = record.debug?.echo_upstream_body;
+  if (sceneMode && upstream && sceneFixture) {
+    const system = upstream.systemInstruction ?? upstream.system_instruction ?? upstream.messages?.filter(m => m.role === 'system');
+    const safety = upstream.safetySettings ?? upstream.safety_settings;
+    timing.systemHasNote = system == null ? null : JSON.stringify(system).includes(sceneFixture.direction.split('\n').at(-1));
+    timing.adultSetting = Array.isArray(safety) ? safety.find(s => s.category === 'HARM_CATEGORY_SEXUALLY_EXPLICIT')?.threshold : undefined;
+  }
   const choice = record?.choices?.[0];
   const content = choice?.delta?.content;
   if (typeof content === 'string') {
@@ -109,7 +158,7 @@ async function readStream(bodyStream, timing, sinceStart) {
 async function measure(url, credentials, request, captureText = false) {
   const timing = captureText ? { text: '' } : {};
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 75000);
+  const timer = setTimeout(() => controller.abort(), sceneMode ? 150000 : 75000);
   const started = performance.now();
   const sinceStart = () => performance.now() - started;
   try {
@@ -144,6 +193,9 @@ function format(label, timing) {
       + (timing.error ? ' · 오류 ' + timing.error : ''),
   ];
   if (Number.isFinite(timing.upstream)) lines.push('중계가 OpenRouter 헤더를 받기까지 ' + ms(timing.upstream));
+  if (sceneMode) lines.push('Google 전송본의 집필 지시 · ' +
+    (timing.systemHasNote == null ? '확인 불가' : timing.systemHasNote ? '시스템에 있음' : '시스템에 없음') +
+    ' · 성적 콘텐츠 설정 ' + (timing.adultSetting || '미확인'));
   if (timing.inputTokens != null || timing.outputTokens != null)
     lines.push('입력 토큰 ' + (timing.inputTokens ?? '미수신') + ' · 출력 토큰 ' + (timing.outputTokens ?? '미수신'));
   if (timing.text != null) lines.push('', timing.text || '응답 본문 없음');
@@ -213,6 +265,17 @@ compare.addEventListener('click', () => {
   if (content.includes(key) || /\bsk-or-[A-Za-z0-9_-]{18,}/.test(content)) {
     status.textContent = '테스트 문장에서 API 키를 지워 주세요.';
     return;
+  }
+  if (sceneMode) {
+    const credentials = {'X-OR-Key':key};
+    if (sharedPair) {
+      const lock = 'vn_scene_probe_' + pairIds.join('.');
+      if (localStorage.getItem(lock)) return;
+      localStorage.setItem(lock, 'started');
+    }
+    return runComparison('실제 본편 첫 응답 · Google Vertex', key, [false, true].map((systemRole, i) =>
+      [systemRole ? '수정 후 · 시스템 지시' : '수정 전 · 사용자 메시지', sharedPair ? relayBase + pairIds[i] : relayUrl(),
+        credentials, sceneRequest(systemRole, content)]), true);
   }
   const { response_format, ...plainRequest } = timingRequest;
   plainRequest.messages = [{ role: 'user', content }];
