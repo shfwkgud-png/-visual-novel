@@ -817,6 +817,7 @@ function installMainRequest(c, responder) {
     extractStreamUnits: () => { main.streamParses++; return { narration: null, narrationPartial: null, dialogues: [] }; },
     isSoftRefusal: () => false, fixSpeakerIds: () => {}, recTokens: () => {},
     showDialogue: lines => main.visible.push(clone(lines)),
+    showTurnReviewNotice: (message, pickup) => { main.pickup = pickup; },
     summarizeIfNeeded: () => { main.summaries++; },
     waitWithCountdown: async () => { main.countdowns++; },
   });
@@ -824,7 +825,7 @@ function installMainRequest(c, responder) {
     main.requests.push({ onChunk: args[4] });
     return responder(main.requests.length, ...args);
   };
-  vm.runInContext(grabFn('sceneOutputContract') + grabFn('safeProviderErrorText') + grabFn('providerFailureText') + grabFn('permanentProviderError') + grabFn('readParkedScene') + grabFn('discardIncompleteScene') + grabFn('callGemini'), c.sb);
+  vm.runInContext(grabFn('sceneOutputContract') + grabFn('safeProviderErrorText') + grabFn('providerFailureText') + grabFn('permanentProviderError') + grabFn('receiveExistingScene') + grabFn('readParkedScene') + grabFn('discardIncompleteScene') + grabFn('callGemini'), c.sb);
   return main;
 }
 
@@ -921,6 +922,54 @@ function assertUncommittedMain(fixture, main, finishReason) {
   assert(/다시 답변|직접.*재시도/.test(message), 'failure message must explain manual recovery');
 }
 
+T('no-text disconnect unlocks at 3s and manual pickup reuses the original ID even after a miss', async () => {
+  const {c, turn} = failedMainFixture(false);
+  c.sb.SYNC_URL = 'https://relay.fixture.invalid';
+  c.sb.PROVIDER = 'openrouter';
+  const main = installMainRequest(c, async () => ({error:{code:'NETWORK_ERROR'},relayId:'original-id'}));
+  const gets = [];
+  const answer = JSON.stringify({narration:'도착했습니다.',dialogue:[],state_update:{}});
+  let ready = false;
+  c.sb.fetch = async (url, init) => {
+    gets.push([url, init.method || 'GET']);
+    return ready ? {ok:true,text:async ()=>'saved'} : {ok:false,status:404};
+  };
+  c.sb.parseSseTranscript = () => ({finishReason:'stop',text:answer});
+  const trace = {clickedAt:Date.now(), attempts:1, route:'openrouter-relay', requestToFirstTextMs:null};
+  const work = c.sb.callGemini([],0,trace);
+  await flush();
+  const deadline = [...c.timers.values()].find(t=>t.ms === 3000);
+  assert.ok(deadline);
+  deadline.fn(); await work;
+  assert.equal(c.sb.sendBtn.disabled,false);
+  assert.equal(typeof main.pickup,'function');
+  await main.pickup();
+  assert.equal(c.sb.sendBtn.disabled,false);
+  assert.equal(c.sb.turnCount,turn);
+  vm.runInContext(grabFn('regenerate') + grabFn('fetchNim'), c.sb);
+  c.sb.detectActiveChars = () => [];
+  ready=true;
+  await Promise.all([main.pickup(),main.pickup()]);
+  assert.equal(c.sb.turnCount,turn + 1);
+  assert.equal(JSON.parse(c.sb.gameHistory.at(-1).content).narration,'도착했습니다.');
+  assert.equal(c.sb._parkedResult,null);
+  assert.deepEqual(gets,Array(3).fill(['https://relay.fixture.invalid/gen?id=original-id','GET']));
+  assert.equal(main.requests.length,1);
+  c.sb.resetTurnAsyncWork();
+  await main.pickup();
+  assert.equal(gets.length,3);
+});
+T('a confirmed relay failure releases input without a recovery poll or regeneration', async () => {
+  const {c,turn} = failedMainFixture(false);
+  const main=installMainRequest(c,async()=>({error:{code:'RELAY_STREAM_FAILED'},relayId:'original-id'}));
+  c.sb.fetch=()=>assert.fail('terminal failure started a lookup');
+  await c.sb.callGemini([]);
+  assert.equal(main.requests.length,1);
+  assert.equal(c.sb.turnCount,turn);
+  assert.equal(c.sb.sendBtn.disabled,false);
+  assert.equal(main.pickup,undefined);
+  assert.ok(main.visible.flat().some(row=>row.text.includes('중계가 원본 응답 수신 실패')));
+});
 T('a stalled parked response releases the input and preserves the failed turn', async () => {
   const fixture=failedMainFixture(true), { c, input }=fixture;
   c.sb.SYNC_URL='https://fixture.invalid';

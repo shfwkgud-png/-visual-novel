@@ -144,9 +144,21 @@ test('upstream read failure reaches the client and cannot park a partial respons
   h.write('data: ');
   assert.equal(new TextDecoder().decode((await reader.read()).value),'data: ');
   h.fail(Error('origin disconnected'));
-  await assert.rejects(reader.read(),/origin disconnected/);
+  const failure=new TextDecoder().decode((await reader.read()).value);
+  assert.match(failure,/RELAY_STREAM_FAILED/);
+  assert.ok((await reader.read()).done);
   await h.settled();
-  assert.equal(h.parked.length,0);
+  const archive=await (await h.call('/gen?id='+gid)).text();
+  assert.equal(archive,failure.trimStart());
+  assert.doesNotMatch(archive,/origin disconnected/);
+  assert.equal(h.pushes.length,0);
+});
+test('a clean EOF after only keep-alives reports a terminal failure',async()=>{
+  const h=harness(': OPENROUTER PROCESSING\n\n'.repeat(38));
+  const response=await h.start();
+  await h.finish();
+  assert.match(await response.text(),/RELAY_STREAM_FAILED/);
+  assert.match(await (await h.call('/gen?id='+gid)).text(),/RELAY_STREAM_FAILED/);
   assert.equal(h.pushes.length,0);
 });
 test('client receives EOF while the recovery write is still pending',{timeout:3000},async()=>{

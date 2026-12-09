@@ -168,16 +168,31 @@ export default {
         const start = notificationStart(req, gid);
         const registered = start && generationSignal(env, gid, start);
         ctx.waitUntil((async () => {
+          let completed;
           try {
-            const {transcript,timing}=await relayGeneration(up.body,relayStarted,chunk=>{
+            completed=await relayGeneration(up.body,relayStarted,chunk=>{
               try { client?.enqueue(chunk); } catch { client=null; } // A closed downstream must not interrupt recovery.
             });
-            try { client?.close(); } catch {}
-            client=null;
+            if (!/^data:/m.test(completed.transcript)) throw new Error('Stream ended without a data event');
+          } catch {
+            // Finish any partial SSE frame before delivering the terminal error.
+            const failure = 'data: {"error":{"code":"RELAY_STREAM_FAILED","message":"Upstream response interrupted"}}\n\ndata: [DONE]\n\n';
+            try {
+              client?.enqueue(new TextEncoder().encode('\n\n' + failure));
+              client?.close();
+            } catch {}
+            const timing = completed?.timing || {endMs:Math.max(0, Date.now()-relayStarted)};
+            await env.PANDORA_KV.put('gen:' + gid, failure, { expirationTtl: 900, metadata:timing });
+            return;
+          }
+          const {transcript,timing}=completed;
+          try { client?.close(); } catch {}
+          client=null;
+          try {
             await env.PANDORA_KV.put('gen:' + gid, transcript, { expirationTtl: 900, metadata:timing });
             if (registered && await registered && successfulScene(transcript))
               await generationSignal(env, gid, { type: 'complete' });
-          } catch (error) { client?.error(error); }
+          } catch { /* The live stream has already closed. */ }
         })());
         return new Response(toClient, { status: 200, headers: {
           ...CORS, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform',
