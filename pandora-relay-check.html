@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lhyZNZc6GFZzCrJ6q9IhXK8Lda3DG29/xbq40ounanc='; style-src 'unsafe-inline'; connect-src 'self' https://openrouter.ai https://pandora-sync.pasokong99.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yjIIdh82vWKUWi7A5jA0rWQ+8FV+ttGd0J9PvUFr9Ho='; style-src 'unsafe-inline'; connect-src 'self' https://openrouter.ai https://pandora-sync.pasokong99.workers.dev; base-uri 'none'; form-action 'none'">
 <title>판도라 응답 진단</title>
 <style>
   :root { color-scheme: dark; font: 16px/1.6 system-ui,sans-serif; background: #161824; color: #f1f1f7; }
@@ -67,7 +67,12 @@ function relayUrl() {
   return relayBase + encodeURIComponent(crypto.randomUUID());
 }
 
-const sceneMode = new URLSearchParams(location.search).get('scene') === 'system';
+const sceneType = new URLSearchParams(location.search).get('scene');
+const vertexMode = sceneType === 'vertex';
+const sceneMode = vertexMode || sceneType === 'system';
+const vertexSample = '리조트 테라스에서 상대에게 오늘 하루가 어땠는지 묻는다.';
+const vertexRunId = location.hash.slice(1);
+const sharedVertexRun = vertexMode && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(vertexRunId);
 let sceneFixture;
 async function prepareSceneComparison() {
   compare.disabled = true;
@@ -78,11 +83,26 @@ async function prepareSceneComparison() {
   document.getElementById('model-notice').textContent =
     '결과는 이 화면에 표시됩니다. 판도라 중계는 응답을 15분간 보관합니다. 버튼을 누르면 최대 2건 과금됩니다.';
   compare.textContent = '내 키로 첫 응답 두 건 비교';
+  if (vertexMode) {
+    document.getElementById('model-heading').textContent = 'Vertex에 전달된 설정 확인';
+    document.querySelector('#model-compare p').textContent =
+      '러브 아일랜드 가상 장면으로 현재 본편 요청을 한 번 보내, Google에 전달된 안전 설정과 시스템 지시를 대조합니다.';
+    document.getElementById('model-notice').textContent =
+      'RP 집필 지시를 켠 요청으로 확인합니다. 저장된 게임과 개인 대사는 보내지 않습니다. 최대 1건 과금됩니다.' +
+      (sharedVertexRun ? ' 링크를 만든 쪽에서도 이 가상 장면의 검사 결과를 확인할 수 있습니다.' : '');
+    sample.value = vertexSample;
+    sample.readOnly = true;
+    compare.textContent = '내 키로 Vertex 설정 1회 확인';
+  }
   try {
     const res = await fetch('pandora-scene-check.json', {cache:'no-store', credentials:'omit', redirect:'error'});
     if (!res.ok) throw Error();
     sceneFixture = await res.json();
     if (sceneFixture?.baseline !== 'd5b5f705' || sceneFixture.request?.model !== model) throw Error();
+    if (sharedVertexRun && sessionStorage.getItem('vertex-check-' + vertexRunId)) {
+      status.textContent = '이 링크로 이미 요청을 시작했습니다.';
+      return;
+    }
     compare.disabled = false;
   } catch {
     status.textContent = '시험 요청을 불러오지 못했습니다. 페이지를 새로 열어 주세요.';
@@ -99,12 +119,31 @@ function sceneRequest(systemRole, input) {
 
 if (sceneMode) prepareSceneComparison();
 
+function inspectVertexEcho(upstream, expectedSystem) {
+  const settings = upstream.safetySettings ?? upstream.safety_settings;
+  const setting = Array.isArray(settings) && settings.find(item => item?.category === 'HARM_CATEGORY_SEXUALLY_EXPLICIT');
+  const system = upstream.systemInstruction ?? upstream.system_instruction;
+  const normalize = text => text.replace(/\r\n/g, '\n').trim();
+  const expected = normalize(expectedSystem);
+  const received = typeof system === 'string' ? normalize(system) :
+    Array.isArray(system?.parts) ? normalize(system.parts.map(part => part?.text ?? '').join('\n\n')) : '';
+  const writingRules = expected.match(/## 표현 수위 \(절대 규칙\):[\s\S]*?(?=\n\n##|$)/)?.[0]?.trim();
+  return {
+    setting: /^[A-Z_]{2,40}$/.test(setting?.threshold ?? '') ? setting.threshold : '미포함',
+    system: received ? (received === expected ? '일치' : '다름') : '미포함',
+    writingRules: writingRules && received ? (received.includes(writingRules) ? '일치' : '다름') : '확인 불가',
+  };
+}
+
 function captureEvent(event, timing, sinceStart) {
   const data = event.split(/\r?\n/).filter(line => line.startsWith('data:'))
     .map(line => line.slice(5).trimStart()).join('\n');
   if (!data || data === '[DONE]') return;
   let record;
   try { record = JSON.parse(data); } catch { return; }
+  if (vertexMode && record.debug?.echo_upstream_body) {
+    timing.vertex = inspectVertexEcho(record.debug.echo_upstream_body, timing.expectedSystem);
+  }
   const choice = record?.choices?.[0];
   const content = choice?.delta?.content;
   if (typeof content === 'string') {
@@ -140,6 +179,7 @@ async function readStream(bodyStream, timing, sinceStart) {
 
 async function measure(url, credentials, request, captureText = false) {
   const timing = captureText ? { text: '' } : {};
+  if (vertexMode) timing.expectedSystem = request.messages[0].content;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), sceneMode ? 150000 : 75000);
   const started = performance.now();
@@ -176,6 +216,11 @@ function format(label, timing) {
       + (timing.error ? ' · 오류 ' + timing.error : ''),
   ];
   if (Number.isFinite(timing.upstream)) lines.push('중계가 OpenRouter 헤더를 받기까지 ' + ms(timing.upstream));
+  if (vertexMode) {
+    if (timing.vertex) lines.push('Vertex 성적 콘텐츠 설정 · ' + timing.vertex.setting,
+      '시스템 지시 전체 · ' + timing.vertex.system, '표현 수위 지시 · ' + timing.vertex.writingRules);
+    else lines.push('OpenRouter의 Vertex 전송본 미수신 · 전달 여부 확인 불가');
+  }
   if (timing.inputTokens != null || timing.outputTokens != null)
     lines.push('입력 토큰 ' + (timing.inputTokens ?? '미수신') + ' · 출력 토큰 ' + (timing.outputTokens ?? '미수신'));
   if (timing.text != null) lines.push('', timing.text || '응답 본문 없음');
@@ -248,6 +293,12 @@ compare.addEventListener('click', () => {
   }
   if (sceneMode) {
     const credentials = {'X-OR-Key':key};
+    if (vertexMode) {
+      if (sharedVertexRun) sessionStorage.setItem('vertex-check-' + vertexRunId, '1');
+      const request = {...sceneRequest(true, vertexSample), debug:{echo_upstream_body:true}};
+      const url = sharedVertexRun ? relayBase + vertexRunId : relayUrl();
+      return runComparison('Vertex 실제 전송 설정', key, [['판도라 중계', url, credentials, request]]);
+    }
     return runComparison('실제 본편 첫 응답 · Google Vertex', key, [false, true].map(systemRole =>
       [systemRole ? '수정 후 · 시스템 지시' : '수정 전 · 사용자 메시지', relayUrl(),
         credentials, sceneRequest(systemRole, content)]), true);
