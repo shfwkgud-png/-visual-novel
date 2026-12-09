@@ -1,9 +1,9 @@
 {
   "date": "2026-12-09",
   "expected": 89,
-  "ready": 72,
+  "ready": 74,
   "pending": 0,
-  "failed": 17,
+  "failed": 15,
   "complete": false,
   "tool": "built-in image_gen",
   "seed": "not exposed by tool",
@@ -626,10 +626,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
+          "status": "ready-generated",
           "path": "sd_samples/cg/hogwarts/malfoy/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "sha256": "9317349582738eb5e06d8a402c9ece8f10e305f820327c7f5f47459fe82e5bf4",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "ready-generated",
@@ -962,10 +965,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
+          "status": "ready-generated",
           "path": "sd_samples/cg/hogwarts/selwyn/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "sha256": "11b384530027e7384def8b4e627c334bcd2e19cdbac27de0759fe87d9c60a487",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "ready-generated",
