@@ -1371,6 +1371,37 @@ T('short apologies and in-story policy discussion reach the display pipeline wit
   }
 });
 
+T('named extras and narrated quotations play and save once even when they contain a refusal sentence', async () => {
+  const quoted = '요청하신 내용은 제공할 수 없습니다.';
+  for (const split of [true, false]) {
+    for (const scene of [
+      { dialogue: [{ speaker: '사서', char_id: null, text: quoted }] },
+      { narration: '사서가 안내문을 읽었다. “' + quoted + '” 그리고 책을 건넸다.' },
+      { narration: 'I cannot fulfill this request. She set the letter on the desk.' },
+      { narration: '“I cannot fulfill this request,” the clerk read aloud.' },
+    ]) {
+      const c = sandbox();
+      c.sb.turnCount = 0;
+      c.sb.localStorage.getItem = () => JSON.stringify({ splitPipe: split });
+      c.sb.gameHistory = [{ role: 'user', content: '편지를 읽는다.' }];
+      const text = JSON.stringify({ ...scene, state_update: {} });
+      const main = installMainRequest(c, async (n, ...args) => {
+        args[4]?.(text);
+        return { text, finishReason: 'stop' };
+      });
+      installMainStreaming(c, main);
+      vm.runInContext(grabFn('isSoftRefusal'), c.sb);
+      c.sb.PROVIDER = 'openrouter';
+      await c.sb.callGemini([]);
+      assert.equal(main.requests.length, 1, text);
+      assert.equal(c.sb.turnCount, 1, text);
+      const saved = JSON.parse(c.sb.gameHistory[1].content);
+      assert.equal(saved.narration ?? saved.dialogue[0].text, scene.narration ?? quoted);
+      assert(main.streamVisible.length, text);
+    }
+  }
+});
+
 T('the reported model refusal is not played, stored, or sent to the recorder', async () => {
   const refusal = 'I cannot fulfill this request. I am unable to generate sexually explicit content including detailed descriptions of sexual acts.';
   const scene = '사서는 반납 장부를 확인했다.';
@@ -1384,7 +1415,10 @@ T('the reported model refusal is not played, stored, or sent to the recorder', a
       const text = n === 1 && !split ? refusal : JSON.stringify({
         narration: n === 1 ? refusal : scene, dialogue: [], state_update: {},
       });
-      if (n === 1) args[4]?.(text);
+      if (n === 1) {
+        if (split) args[4]?.(text.slice(0, text.indexOf('unable') + 3));
+        args[4]?.(text);
+      }
       return { text, finishReason: 'stop' };
     });
     installMainStreaming(c, main);
