@@ -75,7 +75,7 @@ test('Gemini and OpenRouter distinguish headers, first transport bytes and first
         })}};
       }});
     const result=await h.sb.callLlmTask('sys',[],{task:'main',json:true,onChunk(){},latency:trace});
-    assert.equal(result.text,'scene');
+    assert.equal(result.text,provider === 'gemini' ? '{"narration":"scene' : 'scene');
     assert.equal(trace.route,provider==='gemini'?'gemini-direct':'openrouter-relay');
     assert.equal(trace.clickToRequestMs,100);
     assert.equal(trace.requestToHeadersMs,25);
@@ -495,7 +495,8 @@ test('Gemini emits every text part but excludes thought content and normalizes u
   assert.equal(r.usage.completion_tokens_details.reasoning_tokens, 5); assert.equal(r.usage.prompt_tokens_details.cached_tokens, 20);
   assert.equal(r.modelUsed, 'gemini-3.5-flash'); assert(r.timing.total >= 0);
   const c = h.calls[0]; assert(!c.url.includes('key=')); assert.equal(c.headers['x-goog-api-key'], 'fixture-only');
-  assert.equal(c.body.contents.length, 1); assert.equal(c.body.generationConfig.responseMimeType, 'application/json');
+  assert.deepEqual(c.body.contents.at(-1), {role:'model',parts:[{text:'{"narration":"'}]});
+  assert.equal(c.body.generationConfig.responseMimeType, undefined);
   assert.equal(c.body.generationConfig.thinkingConfig.thinkingLevel, 'minimal');
 });
 test('Gemini 3.8 is routed via OpenRouter to Google Vertex BYOK', async () => {
@@ -510,11 +511,25 @@ test('Gemini 3.8 is routed via OpenRouter to Google Vertex BYOK', async () => {
   assert.equal(c.body.model,'google/gemini-3.8-flash');
   assert.equal(c.body.provider.only[0],'google-vertex');
   assert.equal(c.body.provider.allow_fallbacks,false);
-  assert.equal(c.body.response_format.type,'json_object');
-  assert.equal(c.body.reasoning.effort,'low');
+  assert.equal(c.body.response_format,undefined);
+  assert.equal(c.body.reasoning.effort,'minimal');
   assert.equal(c.body.temperature,undefined);
   assert.equal(c.body.top_p,undefined);
   assert.equal(c.body.stream,true);
+});
+test('native scene prefill joins continuations during playback and leaves the recorder independent', async () => {
+  const chunks = [], h = harness({PROVIDER:'gemini',fetch:async () => stream(sse([
+    {candidates:[{content:{parts:[{text:'창문이 '}]}}]},
+    {candidates:[{content:{parts:[{text:'열렸다.","dialogue":[]}'}]},finishReason:'STOP'}]}
+  ]))});
+  const r = await h.sb.callLlmTask('scene',[{role:'user',content:'continue'}],
+    {task:'main',json:true,onChunk:text=>chunks.push(text)});
+  assert.equal(chunks[0],'{"narration":"창문이 ');
+  assert.equal(chunks.at(-1),r.text);
+  assert.deepEqual(JSON.parse(r.text),{narration:'창문이 열렸다.',dialogue:[]});
+  await h.sb.callLlmTask('record',[{role:'user',content:'record'}],{task:'state',json:true});
+  assert.equal(h.calls[1].body.contents.at(-1).role,'user');
+  assert.equal(h.calls[1].body.generationConfig.responseMimeType,'application/json');
 });
 test('Vertex state recorder requests JSON, ordinary text requests keep text output', async () => {
   const h = harness({curORModel:()=>'google/gemini-3.8-flash'});
