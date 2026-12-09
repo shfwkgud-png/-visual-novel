@@ -90,19 +90,21 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history,
   return requests[0];
 }
 
-test('only the opted-in paid Gemini 3.8 scene gets a note after the real player input', () => {
-  const model = 'google/gemini-3.8-flash', suffix = '\n\nfixture scene direction';
+test('only opted-in paid Gemini 3.8 scenes send the direction once as a system instruction', () => {
+  const model = 'google/gemini-3.8-flash', prefix = 'fixture scene direction\n\n';
   for (const split of [true, false]) {
     const cfg = { provider: 'openrouter', model, split };
     const original = captureMain(cfg), trial = captureMain({...cfg, sceneNote:true});
-    assert.equal(trial.system, original.system);
+    assert.equal(trial.system, prefix + original.system);
+    assert.equal(original.system.includes('fixture scene direction'), false);
+    assert.deepEqual(trial.messages, original.messages);
     assert.equal(trial.messages.at(-1).role, 'user');
     assert.ok(original.messages.at(-1).content.endsWith('문 앞에서 기다린다.'));
-    const expected = copy(original.messages);
-    expected.at(-1).content += suffix;
-    assert.deepEqual(trial.messages, expected);
     for (const change of [{model:'google/gemini-3.6-flash'}, {free:true}, {provider:'nim'}]) {
-      assert.deepEqual(captureMain({...cfg, ...change, sceneNote:true}).messages, original.messages);
+      const control = captureMain({...cfg, ...change});
+      const other = captureMain({...cfg, ...change, sceneNote:true});
+      assert.equal(other.system, control.system);
+      assert.deepEqual(other.messages, control.messages);
     }
   }
 });
