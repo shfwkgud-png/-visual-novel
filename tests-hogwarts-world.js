@@ -375,9 +375,11 @@ const localEventCGs=[...eventCGs].filter(url=>url.startsWith('sd_samples/'));
 const privateEventCGs=[...eventCGs].filter(url=>url.startsWith('r2:'));
 const poseURLs=new Set(Object.values(pack.eventCGs).filter(e=>['pose','pose_frame'].includes(e.kind)).map(e=>e.url));
 assert.equal(outfits.size,45);
-assert.equal(localEventCGs.length,404);
+assert.equal(localEventCGs.length,406);
 assert.equal(privateEventCGs.length,86);
-assert.equal(eventCGs.size,490);
+assert.equal(eventCGs.size,492);
+for(const id of ['malfoy','selwyn'])
+  assert.equal(pack.eventCGs[id+'/standing_bend_bikini']?.url,'sd_samples/cg/hogwarts/'+id+'/standing_bend_bikini_v1.png');
 for(const url of privateEventCGs) assert.match(url,/^r2:nsfw_hogwarts_[a-z0-9_]+_(deepthroat|facial)$/);
 for(const entry of Object.values(pack.eventCGs)) assert.equal(typeof entry.setting,'string');
 const danceStudents='alicia angelina cho crabbe daphne fleur ginny goyle hannah hermione katie lavender luna malfoy marietta millicent padma pansy parvati penelope romilda susan hopkins selwyn'.split(' ');
