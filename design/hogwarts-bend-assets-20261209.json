@@ -1,9 +1,9 @@
 {
   "date": "2026-12-09",
   "expected": 89,
-  "ready": 61,
+  "ready": 72,
   "pending": 0,
-  "failed": 28,
+  "failed": 17,
   "complete": false,
   "tool": "built-in image_gen",
   "seed": "not exposed by tool",
@@ -176,10 +176,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/crabbe/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/crabbe/standing_bend_bikini_v4.png",
+          "sha256": "fd27ec92208c3030fecc29492fee62262f7b0be57d8e9d048043f9cb62a4dd03",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "ready-generated",
@@ -221,10 +224,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/daphne/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/daphne/standing_bend_bikini_v4.png",
+          "sha256": "0f19428b4a036503a49f725f6c9bf331682fcd970097a9cda1b99839de39a067",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "ready-generated",
@@ -266,10 +272,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/fleur/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/fleur/standing_bend_bikini_v4.png",
+          "sha256": "cf375f08f2d1ab703a7beb09ffe729b40f519d7f96a5e71936d9058903a216ae",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "ready-generated",
@@ -311,10 +320,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/ginny/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/ginny/standing_bend_bikini_v4.png",
+          "sha256": "aad91b0b411104a0bf1f714a2a8c0d930e978c742217b7b536313199e7cab42c",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "tool-rejected",
@@ -344,16 +356,22 @@
           ]
         },
         "floor_bend": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/goyle/floor_bend_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/goyle/floor_bend_v4.png",
+          "sha256": "3b67eba1185f853ab0778bee5fa10bfe744c33d1e893786585fabe678f0443a5",
+          "size": [
+            1774,
+            887
+          ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/goyle/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/goyle/standing_bend_bikini_v4.png",
+          "sha256": "c373b760f4d3b91d04db7f5db110c7e8f73e3d5061221f6d58b101dedb06b1f1",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "tool-rejected",
@@ -374,10 +392,13 @@
       },
       "outputs": {
         "standing_bend": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/hannah/standing_bend_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/hannah/standing_bend_v4.png",
+          "sha256": "74d645da6f23658b03ed91ad2769b28e1ab32a5a170299a8463539840e3502d4",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend": {
           "status": "ready-generated",
@@ -422,10 +443,13 @@
           ]
         },
         "floor_bend": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/hermione/floor_bend_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/hermione/floor_bend_v4.png",
+          "sha256": "0e13ac4a30d471586277c5778e6f33385e0e2da988396e4838c4f9588d0029ca",
+          "size": [
+            1774,
+            887
+          ]
         },
         "standing_bend_bikini": {
           "status": "tool-rejected",
@@ -791,10 +815,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/narcissa/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/narcissa/standing_bend_bikini_v4.png",
+          "sha256": "a0885926792ddfa557582482283396edca1eee39015d253849e4313a477ba799",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "ready-generated",
@@ -941,10 +968,13 @@
           "size": null
         },
         "floor_bend_vertical": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/selwyn/floor_bend_vertical_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/selwyn/floor_bend_vertical_v4.png",
+          "sha256": "41575e434a98cb35d3512cefaa9bd625f3176a22958c04510577e86046a6935c",
+          "size": [
+            1024,
+            1536
+          ]
         }
       }
     },
@@ -977,10 +1007,13 @@
           ]
         },
         "standing_bend_bikini": {
-          "status": "tool-rejected",
-          "path": "sd_samples/cg/hogwarts/parvati/standing_bend_bikini_v1.png",
-          "sha256": null,
-          "size": null
+          "status": "ready-generated",
+          "path": "sd_samples/cg/hogwarts/parvati/standing_bend_bikini_v4.png",
+          "sha256": "98d15213ee208aee2bba3024047d4e88b463d4ab5f74c00d56e8a3644e84504c",
+          "size": [
+            1024,
+            1536
+          ]
         },
         "floor_bend_vertical": {
           "status": "tool-rejected",
