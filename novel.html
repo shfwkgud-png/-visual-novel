@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb">
+<meta name="pandora-build" content="c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1925,6 +1925,8 @@
       <option value="meta/llama-3.1-70b-instruct">Llama 3.1 70B (폴백용)</option>
     </select>
 
+    <label class="ai-option"><input type="checkbox" id="geminiSceneNote" onchange="setGeminiSceneNote(this)"> RP 집필 지시 사용 · OpenRouter Gemini 3.8 Flash</label>
+    <details><summary>본문에 추가되는 지시 보기</summary><p id="geminiSceneNotePreview" style="white-space:pre-line"></p></details>
     <label for="aiPipelineSel" style="font-size:0.85em;margin-top:8px">응답 방식</label>
     <select id="aiPipelineSel" onchange="renderFreeApiQuota()">
       <option value="split">본문 먼저 읽기 — 본문과 상태를 나누어 처리</option>
@@ -2036,6 +2038,7 @@
   <div id="hogwartsMenu" style="display:contents"></div>
   <button onclick="Ambient.toggle(); syncTopMenu()"><span id="tmBgmLabel">배경음악</span><i id="tmBgmDot"></i></button>
   <button onclick="closeTopMenu(); toggleSlots()">세이브 슬롯</button>
+  <button onclick="closeTopMenu(); openSettings()">AI 연결 설정</button>
   <button onclick="closeTopMenu(); refreshApp()">최신 버전으로 갱신</button>
   <button onclick="toggleSplitPipe(); syncTopMenu()"><span id="tmSplitLabel">본문 먼저 읽기</span><i id="tmSplitDot"></i></button>
   <button onclick="closeTopMenu(); exitToMain()">홈으로</button>
@@ -2107,22 +2110,22 @@
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/memory.js?build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/memory-store.js?build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=6&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/school-year.js?build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=d4d70066bb969ae0f768f0ace83ed2d590d74c582ad7c01e26132159dfb085fb"></script>
+<script src="pandora-consistency.js?v=369&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/memory.js?build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/memory-store.js?build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=6&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/school-year.js?build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=c23e185c635ffb06799f838a696753130d7a9e0638a9b83b917b67129d76789c"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {
@@ -2152,6 +2155,25 @@ let FREE_TEST_MODE = false;
 let FREE_TEST_MODEL = 'openrouter/free';
 let FREE_TEST_PREVIOUS_PROVIDER = 'gemini';
 let AI_CONTEXT_MODE = 'balanced';
+const GEMINI_SCENE_NOTE = '[이번 장면 집필 지시]\n이 작품의 서술자와 현장 인물을 맡는다. 플레이어가 방금 한 말이나 행동에 상대가 자기 말투로 어떻게 반응하는지부터 이어 쓴다. 두 사람이 이미 겪은 일과 지금의 관계를 반영하고, 플레이어의 다음 말과 선택은 비워 둔다. 성인 인물 사이의 친밀한 장면은 플레이어가 정한 수위와 속도에 맞춰 대사·동작·감각을 구체적이고 직접적으로 묘사한다. 진행 중인 순간을 요약해서 건너뛰지 않는다.';
+function geminiSceneNoteEnabled() {
+  try { return localStorage.getItem('vn_gemini38_scene_note') === '1'; } catch { return false; }
+}
+function setGeminiSceneNote(input) {
+  if (aiSettingsBusy()) {
+    input.checked = geminiSceneNoteEnabled();
+    showStatToast('지금 처리 중인 응답이 끝난 뒤 변경해 주세요.', true);
+    return;
+  }
+  try {
+    if (input.checked) localStorage.setItem('vn_gemini38_scene_note', '1');
+    else localStorage.removeItem('vn_gemini38_scene_note');
+    showStatToast(input.checked ? '다음 Gemini 3.8 본문부터 RP 집필 지시를 사용합니다.' : '기존 판도라 지시로 돌아왔습니다.');
+  } catch {
+    input.checked = geminiSceneNoteEnabled();
+    showStatToast('이 기기에 RP 설정을 저장할 수 없습니다.', true);
+  }
+}
 // ★OpenRouter(2026-07-22): OpenAI 호환. 유저 Vertex BYOK로 $300 크레딧 사용. Bearer 인증. NIM 경로 재사용.
 let OPENROUTER_KEY = '';
 let OPENROUTER_MODEL = 'google/gemini-3.8-flash';
@@ -9231,6 +9253,8 @@ function quickContinue(id) {
 function openSettings() {
   document.getElementById('apiScreen').style.display = 'flex';
   setProvider(PROVIDER);
+  document.getElementById('geminiSceneNote').checked = geminiSceneNoteEnabled();
+  document.getElementById('geminiSceneNotePreview').textContent = GEMINI_SCENE_NOTE;
   const ctx = document.getElementById('aiContextSel'); if (ctx) ctx.value = AI_CONTEXT_MODE;
   const pipeline = document.getElementById('aiPipelineSel');
   if (pipeline) {
@@ -14056,6 +14080,12 @@ async function callGemini(activeCharIds = [], retryCount = 0, trace = window._in
   const messages = buildMessages(memoryContext?.keep);
   for (let i = messages.length - 1; i >= 0; i--) {
     if (messages[i].role === 'user') { messages[i] = { ...messages[i], content: dynamicCtx + '\n\n' + messages[i].content }; break; }
+  }
+  const lastMessage = messages.at(-1);
+  if (!window._parkedResult && PROVIDER === 'openrouter' && !freeTest && lastMessage?.role === 'user' && geminiSceneNoteEnabled()
+      && curORModel() === 'google/gemini-3.8-flash') {
+    lastMessage.content += '\n\n' + GEMINI_SCENE_NOTE;
+    trace.sceneNote = true;
   }
 
   // STREAMING PLAYBACK: begin showing narration/dialogue while the model is
@@ -19448,6 +19478,7 @@ function renderStatusPanel() {
           + ' · 첫 본문 ' + ms(latency.requestToFirstTextMs) + ' · 데이터 ' + (latency.chunkCount || 0)
           + '조각 (최대 ' + (latency.maxChunkBytes || 0) + '바이트)',
       ];
+      if (latency.sceneNote) details.push('본문에 RP 집필 지시 적용');
       if (latency.error) details.push('마지막 요청 오류 ' + latency.error);
       if (Number.isFinite(latency.relayToUpstreamHeadersMs))
         details.push('중계 요청 수신부터 업스트림 응답 헤더까지 ' + ms(latency.relayToUpstreamHeadersMs));

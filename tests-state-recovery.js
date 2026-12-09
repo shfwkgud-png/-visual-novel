@@ -825,7 +825,7 @@ function installMainRequest(c, responder) {
     main.requests.push({ onChunk: args[4] });
     return responder(main.requests.length, ...args);
   };
-  vm.runInContext(grabFn('sceneOutputContract') + grabFn('safeProviderErrorText') + grabFn('providerFailureText') + grabFn('permanentProviderError') + grabFn('receiveExistingScene') + grabFn('readParkedScene') + grabFn('discardIncompleteScene') + grabFn('callGemini'), c.sb);
+  vm.runInContext(grabFn('geminiSceneNoteEnabled') + grabFn('sceneOutputContract') + grabFn('safeProviderErrorText') + grabFn('providerFailureText') + grabFn('permanentProviderError') + grabFn('receiveExistingScene') + grabFn('readParkedScene') + grabFn('discardIncompleteScene') + grabFn('callGemini'), c.sb);
   return main;
 }
 

@@ -55,15 +55,17 @@ function historyFixture(history, summary = '') {
 
 // Runs the actual main request assembler only. A pending mock never opens sockets
 // or resolves into rendering/retry code; it has no timers or event-loop handles.
-function captureMain({ source = SRC, storyId = 'academy', split = true, history } = {}) {
+function captureMain({ source = SRC, storyId = 'academy', split = true, history, provider = 'nim', model, sceneNote = false, free = false } = {}) {
   const requests = [];
   const engine = constant('ENGINE_RULES_PROMPT', source);
   const data = history || [{ role: 'user', content: '문 앞에서 기다린다.' }];
   const sb = {
     console, JSON, Math, String, Number, Object, Array, Set, Map, Date, Promise,
     gameHistory: copy(data), gameState: stateFixture(), turnCount: 3, dialogueLog: [], lastBg: null,
-    playerName: '테스터', playerDesc: '신중하게 관찰하는 여행자', PROVIDER: 'nim', NIM_MODEL: 'fixture',
-    FREE_TEST_MODE: false, STORY: { id: storyId, protagonist: { name: '원래이름' }, customBgs: {} },
+    playerName: '테스터', playerDesc: '신중하게 관찰하는 여행자', PROVIDER: provider, NIM_MODEL: 'fixture',
+    FREE_TEST_MODE: free, curORModel: () => model, GEMINI_SCENE_NOTE: 'fixture scene direction',
+    localStorage: { getItem: key => key === 'vn_gemini38_scene_note' && sceneNote ? '1' : null },
+    STORY: { id: storyId, protagonist: { name: '원래이름' }, customBgs: {} },
     BUILTIN_STORIES: { academy: {}, lovediary: {}, idol: {}, hero: {} }, RPG_STORIES: new Set(['academy', 'hero']),
     WORLD_PROMPT: `[${storyId} 세계관] 원래이름은 항구에서 출발했다.\n` + engine,
     ENGINE_MOD_RPG: constant('ENGINE_MOD_RPG', source), ENGINE_MOD_IDOL: constant('ENGINE_MOD_IDOL', source), ENGINE_MOD_CG: '',
@@ -80,7 +82,7 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history 
   };
   sb.window = sb;
   vm.createContext(sb);
-  const names = ['stateExtractContract', 'sceneOutputContract', 'isSoftRefusal', 'providerHistoryContent', 'buildMessages', 'callGemini']
+  const names = ['stateExtractContract', 'sceneOutputContract', 'isSoftRefusal', 'providerHistoryContent', 'buildMessages', 'geminiSceneNoteEnabled', 'callGemini']
     .filter(n => source.includes('function ' + n + '('));
   vm.runInContext(names.map(n => grab(n, source)).join('\n'), sb, { timeout: 5000 });
   sb.callGemini(['npc']);
@@ -88,6 +90,22 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history 
   return requests[0];
 }
 
+test('only the opted-in paid Gemini 3.8 scene gets a note after the real player input', () => {
+  const model = 'google/gemini-3.8-flash', suffix = '\n\nfixture scene direction';
+  for (const split of [true, false]) {
+    const cfg = { provider: 'openrouter', model, split };
+    const original = captureMain(cfg), trial = captureMain({...cfg, sceneNote:true});
+    assert.equal(trial.system, original.system);
+    assert.equal(trial.messages.at(-1).role, 'user');
+    assert.ok(original.messages.at(-1).content.endsWith('문 앞에서 기다린다.'));
+    const expected = copy(original.messages);
+    expected.at(-1).content += suffix;
+    assert.deepEqual(trial.messages, expected);
+    for (const change of [{model:'google/gemini-3.6-flash'}, {free:true}, {provider:'nim'}]) {
+      assert.deepEqual(captureMain({...cfg, ...change, sceneNote:true}).messages, original.messages);
+    }
+  }
+});
 test('split scene contract contains only scene fields and keeps time/combat ownership', () => {
   const c = contracts().sceneOutputContract(true, true), sample = schemaFrom(c);
   assert.deepEqual(Object.keys(sample), ['narration', 'dialogue', 'background', 'mood', 'ending', 'cg', 'combat']);

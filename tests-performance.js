@@ -13,14 +13,15 @@ function grab(name) {
 }
 function harness() {
   const nodes = Object.fromEntries(['freeApiQuotaStatus', 'freeApiQuotaBtn', 'orKeyInput', 'aiPipelineSel', 'aiPerfPanel',
-    'apiScreen', 'aiContextSel', 'aiPipelineHint', 'notifDoneChk']
+    'apiScreen', 'aiContextSel', 'aiPipelineHint', 'notifDoneChk', 'geminiSceneNote', 'geminiSceneNotePreview']
     .map(id => [id, { textContent: '', style: {}, value: '', disabled: false }]));
   nodes.orKeyInput.value = 'fixture-key-never-real'; nodes.aiPipelineSel.value = 'split';
   const storage = new Map(), calls = [], timers = new Map(); let clock = 10000;
   const sb = { JSON, Math, Number, String, Object, Array, Set, Map, Promise, AbortController,
     Date: class extends Date { static now() { return clock; } },
     document: { getElementById: id => nodes[id] || null },
-    localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
+    localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
+    GEMINI_SCENE_NOTE: 'fixture scene note',
     FREE_TEST_MODE: true, PROVIDER: 'openrouter', OPENROUTER_KEY: '', STORY: { id: 'fixture' },
     AI_CONTEXT_MODE: 'balanced', setProvider: value => { sb.PROVIDER = value; },
     gameState: {}, turnCount: 1, showStatToast: message => sb.notices.push(message), notices: [],
@@ -31,7 +32,7 @@ function harness() {
   };
   sb.window = sb; vm.createContext(sb);
   vm.runInContext(['aiSettingsBusy', 'splitPipeOn', 'toggleSplitPipe', 'checkFreeApiQuota', 'renderFreeApiQuota',
-    'openSettings', 'closeSettings', 'renderAiPerformance', 'recordTurnPerformance', 'loadRelayTiming'].map(grab).join('\n'), sb);
+    'geminiSceneNoteEnabled', 'setGeminiSceneNote', 'openSettings', 'closeSettings', 'renderAiPerformance', 'recordTurnPerformance', 'loadRelayTiming'].map(grab).join('\n'), sb);
   return { sb, nodes, storage, calls, timers, setClock: n => { clock = n; } };
 }
 function relayPanel(h) {
@@ -45,6 +46,24 @@ function relayPanel(h) {
   sb.turnWorkIsCurrent = candidate => candidate === scope;
   return trace;
 }
+test('RP setting is opt-in, reversible and never changes provider credentials or game slots', () => {
+  const {sb, nodes, storage, calls} = harness();
+  storage.set('vn_cfg', 'existing provider settings');
+  storage.set('fixture_save', 'existing turn');
+  sb.openSettings();
+  const input = nodes.geminiSceneNote;
+  assert.equal(input.checked, false);
+  assert.equal(nodes.geminiSceneNotePreview.textContent, sb.GEMINI_SCENE_NOTE);
+  input.checked = true; sb.setGeminiSceneNote(input);
+  sb.openSettings(); assert.equal(input.checked, true);
+  sb._mainRequest = {}; input.checked = false; sb.setGeminiSceneNote(input);
+  assert.equal(input.checked, true);
+  delete sb._mainRequest;
+  input.checked = false; sb.setGeminiSceneNote(input);
+  sb.openSettings(); assert.equal(input.checked, false);
+  assert.deepEqual([...storage], [['vn_cfg','existing provider settings'], ['fixture_save','existing turn']]);
+  assert.equal(calls.length, 0);
+});
 test('relay timings use one anonymous metadata read when the situation panel opens; the saved trace never contains the UUID', async () => {
   const h = harness(), {sb} = h, trace = relayPanel(h);
   assert.match(grab('callGemini'), /_relayTimingLookup = result\?\.relayId/);
