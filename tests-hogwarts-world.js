@@ -359,7 +359,8 @@ for (const id of ['malfoy','crabbe','goyle','anthony','michael']) {
   assert.equal(cast.actors.find(actor=>actor.id===id).auGender,'female');
 }
 assert.match(pack.worldLore,/말포이는 경쟁 구도 속에서도 해리에게 사적인 호감/);
-assert.match(pack.worldLore,/서로 신뢰와 마음을 확인해 나가면 연애로 이어질 수 있다/);
+assert.match(pack.worldLore,/말포이와 주인공도 연애할 수 있다/);
+assert.doesNotMatch(world.context(world.createState()),/점수로 연애|갑작스런 고백 금지/);
 assert.match(pack.worldLore,/여성 말포이는 해리를 명성과 기숙사 경쟁의 맞수로 대하고, 론에게는 위즐리 가문의 형편과 가치관을 빌미로 비꼬며, 헤르미온느에게는 머글 태생이라는 혈통 편견/);
 assert.match(pack.characters.ron.personality,/친구 곁에 서는 용기/);
 assert(!('cgManifest' in pack));
@@ -375,9 +376,9 @@ const localEventCGs=[...eventCGs].filter(url=>url.startsWith('sd_samples/'));
 const privateEventCGs=[...eventCGs].filter(url=>url.startsWith('r2:'));
 const poseURLs=new Set(Object.values(pack.eventCGs).filter(e=>['pose','pose_frame'].includes(e.kind)).map(e=>e.url));
 assert.equal(outfits.size,45);
-assert.equal(localEventCGs.length,406);
+assert.equal(localEventCGs.length,413);
 assert.equal(privateEventCGs.length,86);
-assert.equal(eventCGs.size,492);
+assert.equal(eventCGs.size,499);
 for(const id of ['malfoy','selwyn'])
   assert.equal(pack.eventCGs[id+'/standing_bend_bikini']?.url,'sd_samples/cg/hogwarts/'+id+'/standing_bend_bikini_v1.png');
 for(const url of privateEventCGs) assert.match(url,/^r2:nsfw_hogwarts_[a-z0-9_]+_(deepthroat|facial)$/);

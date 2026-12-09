@@ -992,9 +992,7 @@
       +(st.active?.outcome?'- 이 장면에서 이미 확인된 실제 결과: '+st.active.outcome.summary+'\n':'')
       +(st.active && st.active.actions?.length?'- 플레이어가 현재 장면에서 직접 시도한 행동(성공 확정 아님): '+st.active.actions.slice(-5).join(' / ')+'\n':'')
       +'- NPC는 플레이어가 함께하지 않은 모임·연구·행동도 스스로 진행했다. '
-      +'나중에 소문으로 알 수 있지만 주인공이 직접 본 것처럼 회상시키지 마라.\n'
-      +'- 인물 관계는 점수로 연애를 결정하지 않는다. 신뢰/경계는 말투, 초대, 도움, 비밀 공개에만 반영한다. '
-      +'전지적 선지식·자동 복종·갑작스런 고백 금지.\n';
+      +'나중에 소문으로 알 수 있지만 주인공이 직접 본 것처럼 회상시키지 마라.\n';
   }
   function outcomeContract(st){
     ensure(st);

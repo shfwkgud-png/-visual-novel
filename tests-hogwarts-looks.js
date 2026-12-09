@@ -35,11 +35,12 @@ const flight={cg:'harry/flying',dialogue:[{char_id:'harry'}],visuals:{outfits:{h
 assert.equal(L.scene(before,flight,'quidditch',chars,scenes,[]).cg,'harry/flying');
 assert.equal(L.scene(before,{...flight,visuals:{outfits:{harry:'quidditch'}}},'quidditch',chars,scenes,[]).cg,null);
 assert.equal(L.scene(before,{...flight,dialogue:[]},'quidditch',chars,scenes,[]).cg,null);
-const date={cg:'hermione/together',dialogue:[{char_id:'hermione'}],visuals:{cgPartner:'player',cgConsent:'mutual'}};
+const date={cg:'hermione/together',dialogue:[{char_id:'hermione'}],visuals:{}};
 const dateScene=L.scene(before,date,'library',chars,scenes,[]);
 assert.equal(dateScene.cg,'hermione/together');
-assert.equal(L.scene(before,{...date,visuals:{cgPartner:'krum',cgConsent:'mutual'}},'library',chars,scenes,[]).cg,null);
-assert.equal(L.scene(before,{...date,visuals:{cgPartner:'player'},affection:{hermione:100}},'library',chars,scenes,[]).cg,null);
+assert.equal(L.scene(before,{cg:date.cg,dialogue:[{onstage:['hermione']}]},'library',chars,scenes,[]).cg,date.cg);
+assert.equal(L.scene(before,{...date,visuals:{cgPartner:'krum'}},'library',chars,scenes,[]).cg,null);
+assert.equal(L.scene(before,{...date,visuals:{cgPartner:'player'},affection:{hermione:0}},'library',chars,scenes,[]).cg,'hermione/together');
 assert.equal(L.scene(before,{...date,dialogue:[]},'library',chars,scenes,[]).cg,null);
 assert.equal(L.scene(before,{...date,cg:{key:'hermione/together'}},'library',chars,scenes,[]).cg,null);
 assert.equal(L.scene(before,{...date,cg:'unknown/together'},'library',chars,scenes,[]).cg,null);
@@ -64,7 +65,7 @@ assert.equal(L.prompt({}, {}, {}),'');
 const prompt=L.prompt(chars,scenes,ball);
 assert(prompt.includes('hermione/dance'));
 assert(prompt.includes('winter ballroom'));
-assert(prompt.includes('cgPartner="player"'));
+assert(!/cgConsent|상호동의|호감 점수만으로/.test(prompt));
 assert(prompt.includes('관중을 경기복으로 갈아입히지'));
 assert(!L.prompt(custom,scenes,before).includes('hermione/together('));
 const privateScene={...scenes,'hermione/facial':{
@@ -266,4 +267,4 @@ const bathUrl=vm.runInNewContext(cgFn+'\ncgUrlFor("malfoy/bath_manga")',{
   window:{PandoraHogwartsLooks:L}
 });
 assert.equal(bathUrl,q+'malfoy/bath_manga_v1.webp');
-console.log('PASS Hogwarts looks: wardrobe fallback, spectators, player-only mutual CG, appearance consistency, history snapshots and legacy defaults');
+console.log('PASS Hogwarts looks: wardrobe fallback, spectators, player-view CG without a relationship flag, appearance consistency, history snapshots and legacy defaults');

@@ -101,7 +101,7 @@ test('Hogwarts main requests explicitly allow CG metadata in both scene modes', 
     const contract = request.system.split('## 이번 호출의 출력 계약').at(-1);
     assert.equal(schemaFrom(contract).visuals, null);
     assert.ok(contract.includes('visuals에는'));
-    assert.ok(contract.includes('cgConsent는 연애(romance) 삽화에만'));
+    assert.ok(!request.system.includes('cgConsent'));
     if (split) assert.match(contract, /출력 키는 [^\n]*visuals/);
   }
   assert.equal(schemaFrom(contracts().sceneOutputContract(true)).visuals, undefined);
@@ -184,6 +184,7 @@ test('current relationship prompt does not turn long-standing friends into stran
   assert.ok(text.includes('이미 아는 사이를 초면으로 되돌리지 마라'));
   assert.ok(!text.includes('그냥 반 친구다') && !text.includes('애정(독점욕'));
   assert.ok(text.includes('말투 불변'));
+  assert.ok(!text.includes('스킨십·고백'));
 });
 test('40 and 70 remain exploration/trust; only 41 and 71 enter the next stage', () => {
   for (const [value, stage] of [[40, '탐색'], [41, '신뢰'], [70, '신뢰'], [71, '유대']]) {

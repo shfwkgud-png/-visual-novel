@@ -1041,7 +1041,7 @@ function hogwartsArtReply(kind, user = '', body = {}) {
     const npc=playerInput.includes('헤르미온느가 크룸과 춤춘다.');
     return {background:'ballroom',cg:'hermione/dance',narration:'무도회 음악이 조용히 흐른다.',
       dialogue:[{char_id:'hermione',speaker:'헤르미온느',emotion:'smile',text:npc?'난 크룸과 춤추러 갈게.':'좋아. 이번 곡은 너랑 출게.'}],
-      visuals:{cgPartner:npc?'krum':'player',cgConsent:'mutual'},mood:null};
+      visuals:{cgPartner:npc?'krum':'player'},mood:null};
   }
 
   if(input.endsWith('침실의 밤을 보내고 눈을 뜬다.')){
@@ -1467,7 +1467,8 @@ async function hogwartsArtCheck(ctx) {
     assert.match(system, /여성 말포이는 해리를 명성과 기숙사 경쟁의 맞수로 대하고/);
     assert.match(system,/현재 인물 카드.*과거에 잘못 생성된 어조보다 우선/);
     assert.match(system, /말포이는 경쟁 구도 속에서도 해리에게 사적인 호감/);
-    assert.match(system, /서로 신뢰와 마음을 확인해 나가면 연애로 이어질 수 있다/);
+    assert.match(system, /말포이와 주인공도 연애할 수 있다/);
+    assert.ok(firstTurn.messages.every(message => !/cgConsent|다른 인물의 동의나 호감을|서로 신뢰와 마음을 확인해|갑작스런 고백 금지|스킨십·고백/.test(message.content)));
     assert.ok(firstTurn.messages.some(message => message.content.includes('친구 무리로 굳어지기 전')),
       'the opening model prompt did not receive the unformed trio state');
     assert.equal(scene.bg, 'sd_samples/backgrounds/hogwarts/great_hall_portrait.webp');
@@ -2317,7 +2318,7 @@ async function hogwartsLooksCheck(ctx){
     assert.match(await page.locator('#sprite_hermione').getAttribute('src'),/\/outfits\/yule\//);
     await page.evaluate(()=>{
       const reply={background:'library',cg:'hermione/together',narration:'',choices:null,state_update:null,
-        visuals:{cgPartner:'player',cgConsent:'mutual'},
+        visuals:{cgPartner:'player'},
         dialogue:[{char_id:'hermione',speaker:'헤르미온느',text:'책은 여기 있어.',emotion:'normal'}]};
       document.querySelectorAll('#choiceBox').forEach(e=>e.remove());
       inputMode=false;inputBar.style.display='none';waitingForTap=false;
@@ -2366,7 +2367,7 @@ async function hogwartsLooksCheck(ctx){
           romilda:'자, 이번엔 내가 돌게. 손 들어 봐!'}[id];
         const reply={background:'ballroom',cg:id+'/dance',narration:'',state_update:null,
           choices:['(음악에 맞춰 춤을 춘다)','(천천히 이야기를 나눈다)'],
-          visuals:{outfits:{[id]:'yule'},cgPartner:'player',cgConsent:'mutual'},
+          visuals:{outfits:{[id]:'yule'},cgPartner:'player'},
           dialogue:[{char_id:id,speaker:CHARACTERS[id].name,text,emotion:'smile'}]};
         document.querySelectorAll('#choiceBox').forEach(e=>e.remove());
         inputMode=false;inputBar.style.display='none';waitingForTap=false;
