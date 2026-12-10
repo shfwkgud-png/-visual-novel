@@ -44,10 +44,11 @@ const start=source.indexOf('// The meta identifies the loaded code;');
 const update=source.slice(start,source.indexOf('// Background pickup owns',start));
 const A='a'.repeat(64),B='b'.repeat(64),C='c'.repeat(64);
 function page(loaded=A){
-  const nodes=new Map(),timers=[],navigations=[],calls=[],events={};
+  const nodes=new Map(),timers=[],intervals=[],navigations=[],calls=[],events={};
   const context={URL,AbortController,sendBtn:{disabled:false},window:{addEventListener:(name,fn)=>events[name]=fn},
     location:{protocol:'https:',href:'https://app.invalid/game/novel.html?story=hogwarts#scene',replace:url=>navigations.push(url)},
     setTimeout:(fn,ms)=>{const t={fn,ms};timers.push(t);return t;},clearTimeout:t=>t.cleared=true,
+    setInterval:(fn,ms)=>intervals.push({fn,ms}),
     document:{hidden:false,querySelector:()=>({content:loaded}),getElementById:id=>nodes.get(id),
       addEventListener:(name,fn)=>events[name]=fn,
       createElement:()=>({style:{},dataset:{},remove(){nodes.delete(this.id);}}),
@@ -55,9 +56,25 @@ function page(loaded=A){
   context.reply=async()=>({ok:true,json:async()=>({build:A})});
   context.fetch=(url,options)=>{calls.push({url,options});return context.reply(url,options);};
   vm.createContext(context);vm.runInContext(refresh+'\n'+update,context);
-  return {context,nodes,timers,navigations,calls,events};
+  return {context,nodes,timers,intervals,navigations,calls,events};
 }
 (async()=>{
+  const open=page();
+  await open.timers.find(t=>t.ms===4000).fn();
+  assert.equal(open.calls.length,1);
+  assert.equal(open.nodes.size,0);
+  assert.equal(open.intervals.length,1,'an open tab needs to recheck after its initial load');
+  const poll=open.intervals[0];
+  assert.equal(poll.ms,60_000);
+  open.context.reply=async()=>({ok:true,json:async()=>({build:B})});
+  open.context.document.hidden=true;
+  await poll.fn();
+  assert.equal(open.calls.length,1,'a hidden tab skips the periodic request');
+  open.context.document.hidden=false;
+  await poll.fn();
+  assert.equal(open.nodes.get('appUpdateBanner').dataset.build,B);
+  assert.equal(open.navigations.length,0,'a periodic check displays the banner without reloading');
+
   const p=page();
   for(const etag of ['"release"','W/"release"','"new-deploy-same-content"']){
     p.context.reply=async()=>({ok:true,headers:{get:()=>etag},json:async()=>({build:A})});
@@ -95,5 +112,5 @@ function page(loaded=A){
   assert.equal(await pending,false);
   timeout.context.reply=async()=>({ok:true,json:async()=>({build:B})});
   assert.equal(await timeout.context.checkAppUpdate(),true,'a timed-out check does not block future checks');
-  console.log('PASS app updates: content identity, cached first load, ETag variants, same-version refresh, history, concurrency, invalid/offline and timeout recovery');
+  console.log('PASS app updates: open-tab notification, hidden-tab skip, content identity, cached first load, ETag variants, same-version refresh, history, concurrency, invalid/offline and timeout recovery');
 })().catch(error=>{console.error(error);process.exitCode=1;});
