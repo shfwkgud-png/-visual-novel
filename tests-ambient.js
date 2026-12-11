@@ -32,16 +32,16 @@ function app({ enabled = true, story = 'hogwarts' } = {}) {
 
 {
   const root = path.join(__dirname, 'storypacks/hogwarts-au/bgm');
-  const files = ['daily_1.mp3', 'daily_2.mp3', 'daily_3.mp3', 'daily_4.mp3', 'daily_5.mp3', 'battle_1.mp3', 'battle_2.mp3'];
+  const files = ['daily_1.mp3', 'daily_2.mp3', 'daily_3.mp3', 'daily_4.mp3', 'daily_5.mp3', 'daily_6.mp3', 'daily_7.mp3', 'battle_1.mp3', 'battle_2.mp3'];
   assert.deepEqual(fs.readdirSync(root).sort(), files.sort());
   for (const file of files) assert.equal(fs.readFileSync(path.join(root, file)).subarray(0, 3).toString(), 'ID3');
 
   const { ambient, context, audio, rng } = app();
   rng.random = () => 0.99;
   ambient.setMood('battle');
-  assert.match(audio.at(-1).src, /\/daily_5\.mp3$/);
+  assert.match(audio.at(-1).src, /\/daily_7\.mp3$/);
   audio.at(-1).ended();
-  assert.match(audio.at(-1).src, /\/daily_4\.mp3$/);
+  assert.match(audio.at(-1).src, /\/daily_6\.mp3$/);
   ambient.setMood('tension');
   assert.equal(audio.length, 2);
 
@@ -60,7 +60,7 @@ function app({ enabled = true, story = 'hogwarts' } = {}) {
   assert.equal(opera.src, '');
   opera.ended();
   assert.equal(audio.length, 5);
-  assert.match(audio.at(-1).src, /\/daily_5\.mp3$/);
+  assert.match(audio.at(-1).src, /\/daily_7\.mp3$/);
 }
 
 {
