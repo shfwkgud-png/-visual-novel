@@ -168,6 +168,34 @@ T('one corrective pass for malformed output is shared by the next input and comm
   assert.equal(c.calls.requests.length,2);
 });
 
+T('the recorder reads one complete JSON block even when its preamble contains braces', async () => {
+  const record = JSON.stringify({ state_update: { gold: 4 }, chronicle: ['동전 네 개를 받았다'] });
+  const c = sandbox({ respond: () => '참고 형식은 {}입니다.\n```json\n' + record + '\n```' });
+  assert.equal(await fire(c), true);
+  assert.equal(c.calls.requests.length, 1);
+  assert.equal(c.calls.apply.length, 1);
+  assert.equal(c.sb.gameState.gold, 14);
+  assert.deepEqual(c.sb.gameState.chronicle, ['동전 네 개를 받았다']);
+});
+
+for (const [kind, response, expected] of [
+  ['incomplete JSON', '{"state_update": {', /JSON을 읽지 못했습니다/],
+  ['null state_update', '{"state_update":null,"choices":[]}', /state_update 객체가 없습니다/],
+  ['multiple records', '```json\n{"state_update":{"gold":4}}\n```\n```json\n{"state_update":{"gold":8}}\n```', /JSON을 읽지 못했습니다/],
+]) {
+  T('the recorder preserves the pending turn and reports the cause for ' + kind, async () => {
+    const c = sandbox({ respond: () => response });
+    c.sb.gameState._turnStats = { turn: c.sb.turnCount };
+    assert.equal(await fire(c), false);
+    assert.equal(c.calls.requests.length, 2);
+    assert.equal(c.calls.apply.length, 0);
+    assert.equal(c.sb.gameState.gold, 10);
+    assert.equal(c.entry._stateExtract.status, 'failed');
+    assert.equal(c.entry._stateExtract.correction, 'format');
+    assert.match(c.sb.gameState._turnStats.extractError, expected);
+  });
+}
+
 T('a reload in the middle of corrective extraction preserves the used allowance and discards the abandoned result', async () => {
   const repair=deferred();
   let count=0;
@@ -744,7 +772,7 @@ T('failed previous state keeps the new draft and creates no snapshot or model re
     oldHistory.map(h => ({ role: h.role, content: h.content })));
   assert.equal(c.sb.userInput.textContent, '보관할 입력');
   assert.equal(c.sb.sendBtn.disabled, false, 'failed barrier locked input indefinitely');
-  assert.match(c.calls.toasts.at(-1), /기록 형식.*입력을 보관/);
+  assert.match(c.calls.toasts.at(-1), /JSON을 읽지 못했습니다.*입력을 보관/);
   assert.equal(c.calls.toasts.length,2,'a failed send should show one notice with both the reason and retry action');
 });
 
