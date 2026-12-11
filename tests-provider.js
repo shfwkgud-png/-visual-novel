@@ -579,7 +579,11 @@ test('a Vertex recorder format retry receives healed JSON without changing the n
   const scene = { task:'main', json:true, onChunk(){} };
   await h.sb.callLlmTask('scene',[],scene);
   await h.sb.llmSmall('record','same scene',2500,0.3,{task:'state'});
-  assert.equal(await h.sb.llmSmall('record','same scene',2500,0.3,{task:'state',repairJson:true}),record);
+  const latency = {clickedAt:Date.now(),attempts:0};
+  assert.equal(await h.sb.llmSmall('record','same scene',2500,0.3,{task:'state',repairJson:true,latency}),record);
+  assert.equal(latency.recordFinish,'stop');
+  assert.equal(latency.recordChars,record.length);
+  assert.ok(!JSON.stringify(latency).includes('동전 네 개를 받았다'));
   await h.sb.callLlmTask('scene',[],{...scene,repairJson:true});
   assert.equal(h.calls.length,4);
   const [before, normal, repair, after] = h.calls;

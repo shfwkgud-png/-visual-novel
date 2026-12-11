@@ -249,7 +249,7 @@ test('recorder receives current state and distinguishes completed movement from 
   assert.ok(locationRule.includes('{"location":"지하 서고"}'));
   assert.equal((sent[1].match(/a=동료/g) || []).length, 1);
   assert.ok(!sent[1].includes('invalid'));
-  assert.deepEqual(copy(sent[4]), { task: 'state', json: true });
+  assert.deepEqual(copy(sent[4]), { task: 'state', json: true, repairJson: true });
 });
 test('custom recorder requires numeric cash deltas for completed coin trades and excludes recalled payments', async () => {
   let sent;

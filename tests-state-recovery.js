@@ -159,7 +159,7 @@ T('one corrective pass for malformed output is shared by the next input and comm
   assert.equal(c.calls.apply.length, 0);
   assert.equal(c.calls.toasts.length,0);
   assert.match(c.calls.requests[1][1], /직전 상태 기록 재검토.*완전한 JSON/);
-  assert.equal(c.calls.requests[0][4].repairJson,undefined);
+  assert.equal(c.calls.requests[0][4].repairJson,true);
   assert.equal(c.calls.requests[1][4].repairJson,true);
   repair.resolve(JSON.stringify({state_update:{gold:4}}));
   assert.deepEqual(await Promise.all([original,waiting]),[true,true]);
@@ -179,6 +179,21 @@ T('an already saved format failure uses JSON repair before moving on to the next
   assert.equal(restored.calls.requests.length,1);
   assert.equal(restored.calls.apply.length,1);
   assert.equal(restored.sb.gameState.gold,14);
+});
+
+T('two consecutive turns request complete recorder JSON on their first attempt', async () => {
+  const c=sandbox({respond:(_system,_user,_max,_temp,options)=>
+    options.repairJson ? '{"state_update":{"gold":4}}' : '{"state_update":{'});
+  assert.equal(await fire(c),true);
+  const input='책을 반납한다';
+  const scene={narration:'책을 반납했다.',dialogue:[]};
+  c.sb.turnCount++;
+  c.sb.gameHistory.push({role:'user',content:input},{role:'assistant',content:JSON.stringify(scene)});
+  assert.equal(await c.sb.fireStateExtract(input,scene,[],c.sb.gameHistory.length-1),true);
+  assert.equal(c.calls.requests.length,2);
+  assert.ok(c.calls.requests.every(r=>r[4].repairJson===true && !r[1].includes('[직전 상태 기록 재검토]')));
+  assert.equal(c.calls.apply.length,2);
+  assert.equal(c.sb.gameState.gold,18);
 });
 
 T('the recorder reads one complete JSON block even when its preamble contains braces', async () => {
