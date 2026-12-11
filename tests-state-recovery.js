@@ -159,6 +159,8 @@ T('one corrective pass for malformed output is shared by the next input and comm
   assert.equal(c.calls.apply.length, 0);
   assert.equal(c.calls.toasts.length,0);
   assert.match(c.calls.requests[1][1], /직전 상태 기록 재검토.*완전한 JSON/);
+  assert.equal(c.calls.requests[0][4].repairJson,undefined);
+  assert.equal(c.calls.requests[1][4].repairJson,true);
   repair.resolve(JSON.stringify({state_update:{gold:4}}));
   assert.deepEqual(await Promise.all([original,waiting]),[true,true]);
   assert.equal(c.sb.gameState.gold, 14);
@@ -166,6 +168,17 @@ T('one corrective pass for malformed output is shared by the next input and comm
   await c.sb.ensureStateExtractReady();
   assert.equal(c.calls.apply.length, 1);
   assert.equal(c.calls.requests.length,2);
+});
+
+T('an already saved format failure uses JSON repair before moving on to the next turn', async () => {
+  const failed=sandbox({respond:()=> '기록 형식을 반환하지 못했습니다.'});
+  assert.equal(await fire(failed),false);
+  const restored=sandbox({globals:clone(failed.calls.saves.at(-1)),respond:(_sys,_user,_max,_temp,options)=>
+    options.repairJson ? '{"state_update":{"gold":4}}' : '{broken'});
+  assert.equal(await restored.sb.ensureStateExtractReady(),true);
+  assert.equal(restored.calls.requests.length,1);
+  assert.equal(restored.calls.apply.length,1);
+  assert.equal(restored.sb.gameState.gold,14);
 });
 
 T('the recorder reads one complete JSON block even when its preamble contains braces', async () => {

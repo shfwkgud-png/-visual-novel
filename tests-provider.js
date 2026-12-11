@@ -567,6 +567,42 @@ test('Vertex state recorder requests JSON, ordinary text requests keep text outp
   assert.deepEqual(h.calls[0].body.response_format,{type:'json_object'});
   assert.equal(h.calls[1].body.response_format,undefined);
 });
+
+test('a Vertex recorder format retry receives healed JSON without changing the next scene request', async () => {
+  const record = '{"state_update":{"gold":4},"chronicle":["동전 네 개를 받았다"]}';
+  const h = harness({ curORModel: () => 'google/gemini-3.8-flash', SYNC_URL:'https://fixture.invalid/relay',
+    crypto:{randomUUID:()=>'state-fixture-id'}, fetch: async (_url, options) => {
+      if (JSON.parse(options.body).stream) return answer();
+      return { ok:true, status:200, json:async()=>({ choices:[{ message:{content:record}, finish_reason:'stop' }],
+        usage:{prompt_tokens:8,completion_tokens:12} }) };
+    } });
+  const scene = { task:'main', json:true, onChunk(){} };
+  await h.sb.callLlmTask('scene',[],scene);
+  await h.sb.llmSmall('record','same scene',2500,0.3,{task:'state'});
+  assert.equal(await h.sb.llmSmall('record','same scene',2500,0.3,{task:'state',repairJson:true}),record);
+  await h.sb.callLlmTask('scene',[],{...scene,repairJson:true});
+  assert.equal(h.calls.length,4);
+  const [before, normal, repair, after] = h.calls;
+  assert.match(normal.url,/\/gen\?id=/);
+  assert.equal(repair.url,h.sb.OPENROUTER_URL);
+  assert.equal(repair.headers.Authorization,'Bearer fixture-only');
+  assert.equal(repair.headers['X-OR-Key'],undefined);
+  const {stream_options,...stateBody} = normal.body;
+  assert.deepEqual(repair.body,{...stateBody,stream:false,plugins:[{id:'response-healing'}]});
+  assert.deepEqual(h.tokens[2],[8,12,false,0]);
+  assert.deepEqual(after.body,before.body);
+  assert.equal(after.url,before.url);
+});
+
+test('a recorder JSON repair never accepts an incomplete or filtered reply', async () => {
+  for (const [finish, expected] of [[undefined,/INCOMPLETE_RESPONSE/], ['length',/출력 한도/], ['content_filter',/차단/]]) {
+    const h=harness({curORModel:()=> 'google/gemini-3.8-flash',fetch:async()=>({ok:true,status:200,json:async()=>({
+      choices:[{message:{content:'{"state_update":{"gold":900}}'},finish_reason:finish}]
+    })})});
+    await assert.rejects(h.sb.llmSmall('JSON','record this scene',2500,0.3,{task:'state',repairJson:true}),expected);
+    assert.equal(h.calls.length,1);
+  }
+});
 test('native Gemini finishes on the terminal candidate with usage even if HTTP stays open', async () => {
   const event = {candidates:[{content:{parts:[{text:'완료'}]},finishReason:'STOP'}],
     usageMetadata:{candidatesTokenCount:3}};
