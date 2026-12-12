@@ -62,8 +62,9 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history,
   const sb = {
     console, JSON, Math, String, Number, Object, Array, Set, Map, Date, Promise,
     gameHistory: copy(data), gameState: stateFixture(), turnCount: 3, dialogueLog: [], lastBg: null,
+    PandoraConsistency: require('./pandora-consistency.js'),
     playerName: '테스터', playerDesc: '신중하게 관찰하는 여행자', PROVIDER: provider, NIM_MODEL: 'fixture',
-    FREE_TEST_MODE: free, curORModel: () => model, GEMINI_SCENE_NOTE: 'fixture scene direction',
+    FREE_TEST_MODE: free, curORModel: () => model, START_FLOW: '[앱의 프롤로그 지시]',
     localStorage: { getItem: key => key === 'vn_gemini38_scene_note' && sceneNote ? '1' : null },
     STORY: { id: storyId, protagonist: { name: '원래이름' }, customBgs: {} },
     BUILTIN_STORIES: { academy: {}, lovediary: {}, idol: {}, hero: {} }, RPG_STORIES: new Set(['academy', 'hero']),
@@ -82,29 +83,72 @@ function captureMain({ source = SRC, storyId = 'academy', split = true, history,
   };
   sb.window = sb;
   vm.createContext(sb);
-  const names = ['stateExtractContract', 'sceneOutputContract', 'isSoftRefusal', 'providerHistoryContent', 'buildMessages', 'geminiSceneNoteEnabled', 'callGemini']
+  const names = ['createTurnConsistency', 'stateExtractContract', 'sceneOutputContract', 'isSoftRefusal', 'providerHistoryContent', 'buildMessages', 'geminiSceneNoteEnabled', 'callGemini']
     .filter(n => source.includes('function ' + n + '('));
-  vm.runInContext(names.map(n => grab(n, source)).join('\n'), sb, { timeout: 5000 });
+  const note = (source.match(/^const GEMINI_(?:SCENE|SETUP)_NOTE = .*;$/gm) || []).join('\n');
+  vm.runInContext([note, ...names.map(n => grab(n, source))].join('\n'), sb, { timeout: 5000 });
   sb.callGemini(['npc']);
   assert.equal(requests.length, 1, 'main prompt did not reach the mock provider');
   return requests[0];
 }
 
 test('only opted-in paid Gemini 3.8 scenes send the direction once as a system instruction', () => {
-  const model = 'google/gemini-3.8-flash', prefix = 'fixture scene direction\n\n';
+  const model = 'google/gemini-3.8-flash';
+  const prefix = vm.runInNewContext(SRC.match(/^const GEMINI_SCENE_NOTE = .*;$/m)[0] + '\nGEMINI_SCENE_NOTE') + '\n\n';
   for (const split of [true, false]) {
     const cfg = { provider: 'openrouter', model, split };
     const original = captureMain(cfg), trial = captureMain({...cfg, sceneNote:true});
     assert.equal(trial.system, prefix + original.system);
-    assert.equal(original.system.includes('fixture scene direction'), false);
+    assert.ok(!original.system.includes('[이번 장면 집필 지시]'));
+    assert.ok(trial.system.includes('[이번 플레이어 입력]'));
+    assert.ok(!original.system.includes('입력(행동/대사)은 이미 일어난 것으로 간주한다'));
+    assert.ok(original.system.includes('질문·가정·제안만으로 그 내용이 실제로 벌어졌다고 단정하지 않는다'));
+    assert.ok(!JSON.stringify(trial.messages).includes('문체 예시(현재 사건에 포함하지 않음)'));
     assert.deepEqual(trial.messages, original.messages);
     assert.equal(trial.messages.at(-1).role, 'user');
     assert.ok(original.messages.at(-1).content.endsWith('문 앞에서 기다린다.'));
     for (const change of [{model:'google/gemini-3.6-flash'}, {free:true}, {provider:'nim'}]) {
       const control = captureMain({...cfg, ...change});
       const other = captureMain({...cfg, ...change, sceneNote:true});
+      assert.ok(control.system.includes('입력(행동/대사)은 이미 일어난 것으로 간주한다'));
       assert.equal(other.system, control.system);
       assert.deepEqual(other.messages, control.messages);
+    }
+  }
+});
+test('scripted setup is not labelled as an in-character line in Gemini 3.8', () => {
+  const cfg = { provider:'openrouter', model:'google/gemini-3.8-flash', sceneNote:true };
+  for (const entry of [
+    { role:'user', content:'도입을 시작한다. [앱의 프롤로그 지시]' },
+    { role:'user', content:'앱에서 정한 사건의 연출', openingCast:['npc'] },
+    { role:'user', content:'선택 결과와 앱의 연출 지시', _memoryInput:'선택지' }
+  ]) {
+    const out = captureMain({...cfg, history:[entry]});
+    assert.ok(!out.messages.at(-1).content.includes('[이번 플레이어 입력]'));
+    assert.ok(out.messages.at(-1).content.endsWith(entry.content));
+    assert.ok(out.system.includes('[이번 장면 집필 지시]'));
+    assert.ok(!out.system.includes('문체 예시(현재 사건에 포함하지 않음)'));
+  }
+});
+test('Gemini 3.8 sees one current line even after an unanswered turn and a change of mind', () => {
+  const previous = '우리 둘만 남아서 어제 일을 더 얘기할까?';
+  const latest = '아까 한 말은 취소할게.\n오늘은 함께 걸어 줄래?';
+  const attempted = { role: 'user', content: previous };
+  const failure = { role: 'assistant', content: JSON.stringify({ narration: '해당 요청은 생성할 수 없습니다.' }) };
+  const current = { role: 'user', content: latest };
+  for (const split of [true, false]) {
+    for (const sceneNote of [true, false]) {
+      for (const history of [[current], [attempted, failure, current]]) {
+        const cfg = { storyId: 'hogwarts', provider: 'openrouter', model: 'google/gemini-3.8-flash', split, sceneNote, history };
+        const sent = captureMain(cfg).messages.at(-1).content;
+        assert.equal(sent.split(latest).length - 1, 1, 'the current line also appeared inside the record of prior events');
+        assert.ok(sent.endsWith('[이번 플레이어 입력]\n' + latest));
+        assert.ok(sent.includes('[이전 확정 사실]'), 'settled evidence still accompanies the scene');
+        if (history.length > 1) {
+          assert.ok(sent.includes('[이전 입력 · 결과 미확정]\n' + previous));
+          assert.ok(!sent.includes('해당 요청은 생성할 수 없습니다.'));
+        }
+      }
     }
   }
 });

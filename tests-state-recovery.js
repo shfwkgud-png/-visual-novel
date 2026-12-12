@@ -932,6 +932,7 @@ function installMainRequest(c, responder) {
     presentCharIds: () => [], eraToneRule: () => '', buildStatePrompt: () => '',
     buildMessages: () => c.sb.gameHistory.map(h => ({ role: h.role, content: h.content })),
     resetDialogueLift: () => {}, PROVIDER: 'test', NIM_MODEL: 'test-model', FREE_TEST_MODE: false,
+    curORModel: () => 'google/gemini-3.8-flash',
     extractStreamUnits: () => { main.streamParses++; return { narration: null, narrationPartial: null, dialogues: [] }; },
     isSoftRefusal: () => false, fixSpeakerIds: () => {}, recTokens: () => {},
     showDialogue: lines => main.visible.push(clone(lines)),

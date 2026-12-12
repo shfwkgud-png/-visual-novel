@@ -124,8 +124,10 @@ function fixtureReply(kind, user) {
   // The recorder now also receives a settled-event ledger. Select the fixture
   // from its current scene, never from old quoted transactions in that ledger.
   const sceneMarker = '[이번 턴 장면]';
+  const inputMarker = '[이번 플레이어 입력]\n';
   const currentAction = /\[이번 행동과 이미 끝난 사건\]\n이번 플레이어 입력: ([\s\S]*?)\n현재 위치:/.exec(user);
   const current = user.includes(sceneMarker) ? user.slice(user.lastIndexOf(sceneMarker) + sceneMarker.length)
+    : user.includes(inputMarker) ? user.slice(user.lastIndexOf(inputMarker) + inputMarker.length)
     : currentAction ? currentAction[1] : user;
   if (current.includes('사례금 열 닢')) {
     if (kind === 'state') return { state_update: { gold: 10 },
@@ -2635,7 +2637,13 @@ async function recorderJsonRecoveryCheck(origin,mobile) {
       }
       assert.equal(net.calls.filter(c=>c.kind==='main').length,3);
       assert.equal(await page.evaluate(()=>pendingStateExtractEntry()),null);
-      assert.ok(net.prompts.filter(p=>p.kind==='main').every(p=>!JSON.stringify(p).includes('failed_response')));
+      const mainPrompts = net.prompts.filter(p=>p.kind==='main');
+      assert.ok(mainPrompts.every(p=>!JSON.stringify(p).includes('failed_response')));
+      for (const [index, input] of [[1, SECOND_INPUT], [2, THIRD_INPUT]]) {
+        const lastUser = mainPrompts[index].messages.at(-1).content;
+        assert.ok(lastUser.endsWith('[이번 플레이어 입력]\n' + input));
+        assert.equal(lastUser.split(input).length - 1, 1);
+      }
       await drainDialogue(page);
       await page.screenshot({path:path.join(ARTIFACTS,'recorder-json-recovered-'+(mobile?'mobile':'desktop')+'.png')});
     });

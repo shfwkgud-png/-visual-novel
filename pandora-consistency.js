@@ -69,11 +69,12 @@
           try { return sceneText(JSON.parse(h.content)).slice(0, 16000); } catch { return ''; }
         }).filter(Boolean) };
   }
-  function contextPrompt(context) {
+  function contextPrompt(context, { inputAtEnd = false } = {}) {
     if (!context || context.version !== VERSION || !object(context.ledger)
         || !Array.isArray(context.ledger.receipts) || !Array.isArray(context.facts)) return '';
     const rows = context.ledger.receipts.slice(-12).map(r => `${r.id}: ${r.kind} | ${r.item} | ${r.counterparty || '상대 미상'} | ${r.delta > 0 ? '+' : ''}${r.delta}G | ${text(r.evidence).slice(0, 140)}`);
-    return `\n[이번 행동과 이미 끝난 사건]\n이번 플레이어 입력: ${context.userText || '(자동 진행)'}\n현재 위치: ${context.location || '미정'} · 시각: ${context.time || '미정'}\n아래 기록은 이미 끝나 현재 상태에 반영된 일이다. 회상·요약·약속은 새 사건이 아니다. 이번 입력부터 이어가며 이전 구매·지급·첫 만남을 다시 시작하지 않는다. 실제 새 반복 행동은 이전 일과 구별되는 이번 행동과 결과를 서술한다.\n${rows.length ? '[앱이 확정한 거래 ID]\n' + rows.join('\n') : '[이전 확정 사실]\n' + (context.facts.join('\n') || '없음')}\n`;
+    const heading = inputAtEnd ? '[현재 상태와 이전 기록]' : '[이번 행동과 이미 끝난 사건]\n이번 플레이어 입력: ' + (context.userText || '(자동 진행)');
+    return `\n${heading}\n현재 위치: ${context.location || '미정'} · 시각: ${context.time || '미정'}\n아래 기록은 이미 끝나 현재 상태에 반영된 일이다. 회상·요약·약속은 새 사건이 아니다. 이번 입력부터 이어가며 이전 구매·지급·첫 만남을 다시 시작하지 않는다. 실제 새 반복 행동은 이전 일과 구별되는 이번 행동과 결과를 서술한다.\n${rows.length ? '[앱이 확정한 거래 ID]\n' + rows.join('\n') : '[이전 확정 사실]\n' + (context.facts.join('\n') || '없음')}\n`;
   }
   function responseContract() {
     return '\n거래 근거: state_update.gold가 0이 아니면 최상위 transactions 배열에 모든 실제 거래를 적는다. 각 항목의 구조 예시는 {"kind":"purchase","item":"대상 물건·보상 사유","counterparty":"상대 이름","delta":-3,"evidence":"이번 장면에서 금액과 실제 주고받은 행동을 함께 보여주는 정확한 짧은 인용","action_evidence":"이번 플레이어 입력의 실제 새 거래 요청 부분을 그대로 인용. 없으면 빈 문자열","repeat_of":"같은 대상·상대·금액의 이전 거래 ID. 없으면 빈 문자열"}다. kind는 purchase, sale, payment, reward, gift, refund, loss, other 중 하나만 선택한다. delta는 예시값을 복사하지 말고 실제 부호 있는 변화량을 적으며 그 합은 gold와 같아야 한다. 회상·가정·가격 안내만으로 거래를 만들지 않는다. 같은 거래를 새로 하는 경우 기존 item/counterparty 표기를 유지하고 이번 새 행동 근거를 인용한다. NPC가 자발적으로 주는 추가 보상은 이번 별도 지급 근거를 장면에 명시한다. 새 거래가 없으면 transactions:[]이고 gold:0이다. 거래 ID는 앱이 발급하므로 새 ID를 지어내지 않는다.';
