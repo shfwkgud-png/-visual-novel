@@ -206,6 +206,68 @@ T('the recorder reads one complete JSON block even when its preamble contains br
   assert.deepEqual(c.sb.gameState.chronicle, ['동전 네 개를 받았다']);
 });
 
+T('format correction includes the actual failed reply and removes it after one commit', async () => {
+  const broken = '{"state_update":{"gold":4,"player":{"note":"장부에 "수령 완료"라고 적었다."}}}';
+  let attempt = 0;
+  const c = sandbox({respond:(_system,user)=> {
+    if (++attempt === 1) return broken;
+    assert.ok(user.includes(JSON.stringify({failed_response:broken})), 'format retry discarded the failed reply');
+    return '{"state_update":{"gold":4}}';
+  }});
+  assert.equal(await fire(c),true);
+  assert.equal(c.calls.requests.length,2);
+  assert.equal(c.calls.apply.length,1);
+  assert.equal(c.sb.gameState.gold,14);
+  assert.equal(c.entry._stateExtract.failedReply,undefined);
+  assert.ok(!JSON.stringify(c.calls.saves.at(-1)).includes('failed_response'));
+});
+
+T('a saved repeated format failure retries its own reply, then releases the next input exactly once', async () => {
+  const broken = '{"state_update":{"gold":4,}}';
+  const c = sandbox({respond:()=>broken});
+  assert.equal(await fire(c),false);
+  assert.equal(c.calls.requests.length,2);
+  const saved = clone(c.calls.saves.at(-1));
+  assert.equal(saved.gameHistory.at(-1)._stateExtract.failedReply,broken);
+  const restored = sandbox({globals:saved,respond:(_system,user)=> {
+    assert.ok(user.includes(JSON.stringify({failed_response:broken})));
+    return '{"state_update":{"gold":4}}';
+  }});
+  assert.equal(await restored.sb.ensureStateExtractReady(),true);
+  assert.equal(await restored.sb.ensureStateExtractReady(),true);
+  assert.equal(restored.calls.requests.length,1);
+  assert.equal(restored.calls.apply.length,1);
+  assert.equal(restored.sb.gameState.gold,14);
+  assert.equal(restored.sb.pendingStateExtractEntry(),null);
+  assert.equal(restored.entry._stateExtract.failedReply,undefined);
+});
+
+T('a complete but invalid state shape is sent back for correction without inventing an empty state', async () => {
+  const broken = '{"state_update":null,"choices":["기다린다"]}';
+  const c = sandbox({respond:(_system,user)=>user.includes(JSON.stringify({failed_response:broken}))
+    ? '{"state_update":{"gold":4}}' : broken});
+  assert.equal(await fire(c),true);
+  assert.equal(c.calls.apply.length,1);
+  assert.equal(c.sb.gameState.gold,14);
+});
+
+T('an abandoned format failure cannot overwrite the same receipt after a successful resumed extraction', async () => {
+  const oldReply=deferred();
+  let calls=0;
+  const c=sandbox({respond:()=>++calls===1 ? oldReply.promise : '{"state_update":{"gold":4}}'});
+  const old=fire(c);
+  await flush();
+  c.sb.resetTurnAsyncWork();
+  assert.equal(await fire(c),true);
+  oldReply.resolve('{broken');
+  await old;
+  await flush();
+  assert.equal(c.entry._stateExtract.status,'applied');
+  assert.equal(c.entry._stateExtract.failedReply,undefined);
+  assert.equal(c.entry._stateExtract.correction,undefined);
+  assert.equal(c.sb.gameState.gold,14);
+});
+
 for (const [kind, response, expected] of [
   ['incomplete JSON', '{"state_update": {', /JSON을 읽지 못했습니다/],
   ['null state_update', '{"state_update":null,"choices":[]}', /state_update 객체가 없습니다/],

@@ -108,7 +108,7 @@ async function startServer() {
 }
 
 function sse(value) {
-  const raw = JSON.stringify(value);
+  const raw = typeof value === 'string' ? value : JSON.stringify(value);
   const events = [];
   for (let i = 0; i < raw.length; i += 53) {
     events.push('data: ' + JSON.stringify({ model: 'fixture/model:free', choices: [{ delta: { content: raw.slice(i, i + 53) } }] }));
@@ -183,7 +183,7 @@ async function createFixturePage(origin, mobile, options = {}) {
   const net = { calls: [], prompts: [], syncCalls: [], errors: [], externalBlocked: 0,
     holdState: null, nextMainStatus: null, nextStateStatus: null, mainTurn: 0, quotaCalls: 0 };
   const story = options.story || FIXTURE;
-  await context.addInitScript(({ story, id, freeMode }) => {
+  await context.addInitScript(({ story, id, freeMode, model }) => {
     if (sessionStorage.getItem('pandora_fixture_seeded')) return;
     sessionStorage.setItem('pandora_fixture_seeded', '1');
     // Credentials here are intentionally invalid. External traffic is never continued.
@@ -194,10 +194,10 @@ async function createFixturePage(origin, mobile, options = {}) {
     localStorage.setItem('vn_cfg', JSON.stringify({
       provider: 'openrouter', orKey: 'sk-or-v1-test-no-network',
       apiKey: 'AIza-test-no-network', nimUrl: 'https://nim-fixture.invalid',
-      orModel: 'google/gemini-3.6-flash', orModelBy: { nakin: 'google/gemini-3.1-pro-preview' },
+      orModel: model || 'google/gemini-3.6-flash', orModelBy: { nakin: 'google/gemini-3.1-pro-preview' },
       freeTestMode: freeMode, freeTestModel: 'openrouter/free', splitPipe: true,
     }));
-  }, { story, id: story.id, freeMode: options.freeMode === true });
+  }, { story, id: story.id, freeMode: options.freeMode === true, model: options.model });
   await context.route('**/*', async route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -254,12 +254,23 @@ async function createFixturePage(origin, mobile, options = {}) {
       if (options.capturePrompts) net.prompts.push({ kind,
         messages: messages.map(message => ({ role: message.role, content: String(message.content || '') })) });
       try {
+        if (options.model) {
+          assert.equal(body.model,options.model);
+          assert.deepEqual(body.provider.only,['google-vertex']);
+          assert.equal(body.stream,kind !== 'state');
+          if (kind === 'state') {
+            assert.equal(url.hostname,'openrouter.ai');
+            assert.equal(body.response_format.type,'json_schema');
+            assert.deepEqual(body.response_format.json_schema.schema.required,['state_update']);
+          } else assert.equal(body.response_format,undefined);
+        } else {
         assert.ok(body.model === 'openrouter/free' || /:free$/.test(body.model), 'free mode selected a paid model');
         assert.ok(!body.provider?.only?.includes('google-vertex'), 'free request retained Google Vertex-only routing');
         assert.equal(body.provider?.max_price?.prompt, 0, 'free request lacks a zero input-price cap');
         assert.equal(body.provider?.max_price?.completion, 0, 'free request lacks a zero output-price cap');
         assert.ok(body.max_tokens <= 8000, 'small/main request retained an unbounded 16K output budget');
         if (kind === 'probe') assert.ok(body.max_tokens <= 128, 'connection probe requested more than 128 output tokens');
+        }
       } catch (e) { net.errors.push(e.message); }
       if (kind === 'main' && net.nextMainStatus) {
         const status = net.nextMainStatus; net.nextMainStatus = null;
@@ -279,7 +290,11 @@ async function createFixturePage(origin, mobile, options = {}) {
       const reply = options.reply ? options.reply(kind, user, body) : options.longSession ? longSessionReply(kind, net.mainTurn) : fixtureReply(kind, user);
       if (options.integrated && kind === 'main') Object.assign(reply,
         options.reply ? options.reply('state', user, body) : fixtureReply('state', user));
-      await route.fulfill({ status: 200, contentType: 'text/event-stream', body: sse(reply) });
+      await route.fulfill(body.stream === false
+        ? {status:200,contentType:'application/json',body:JSON.stringify({
+          choices:[{message:{content:typeof reply === 'string' ? reply : JSON.stringify(reply)},finish_reason:'stop'}],
+          usage:{prompt_tokens:100,completion_tokens:100,cost:0}})}
+        : { status: 200, contentType: 'text/event-stream', body: sse(reply) });
       return;
     }
     // Default deny is essential: newly introduced provider endpoints cannot escape.
@@ -2570,6 +2585,63 @@ async function hogwartsLooksCheck(ctx){
   });
 }
 
+async function recorderJsonRecoveryCheck(origin,mobile) {
+  let repairAllowed = false;
+  const ctx = await createFixturePage(origin,mobile,{model:'google/gemini-3.8-flash',capturePrompts:true,
+    reply:(kind,user)=> {
+      const marker = '\n[직전 형식 오류 응답';
+      const scene = user.includes(marker) ? user.slice(0,user.indexOf(marker)) : user;
+      const reply = fixtureReply(kind,scene);
+      if (kind !== 'state') return reply;
+      const broken = JSON.stringify(reply).replace(/}$/,',}');
+      if (!repairAllowed) return broken;
+      if (!user.includes(marker)) return broken;
+      assert.ok(user.includes(JSON.stringify({failed_response:broken})), 'retry lost the actual malformed JSON');
+      return reply;
+    }});
+  const {page,net} = ctx;
+  try {
+    await check(ctx,'Gemini recorder format failure preserves draft, recovers after reload, and sends two more turns',async()=>{
+      await page.locator('#tabMy').click();
+      await page.locator('#myStories .play-item').filter({hasText:FIXTURE.title}).click();
+      await page.locator('#detailNewBtn').click();
+      await drainDialogue(page);
+      await page.locator('#choiceBox .choice-btn').filter({hasText:'스토리 모드'}).click();
+      await drainDialogue(page);
+      await enterText(page,FIRST_INPUT);
+      await page.waitForFunction(()=>gameHistory.at(-1)?._stateExtract?.status==='failed'&&!window._splitExtractPending);
+      await drainDialogue(page);
+      assert.equal(await page.evaluate(()=>gameState.gold),10);
+      await enterText(page,SECOND_INPUT);
+      await page.waitForFunction(()=>!window._inputRequest&&!sendBtn.disabled);
+      assert.equal(await page.locator('#userInput').innerText(),SECOND_INPUT);
+      assert.equal(net.calls.filter(c=>c.kind==='main').length,1);
+      const savedFailure=await page.evaluate(()=>gameHistory.at(-1)._stateExtract.failedReply);
+      assert.ok(savedFailure.includes('"state_update"'));
+      await flushLocalSave(page);
+      repairAllowed = true;
+      await page.reload({waitUntil:'domcontentloaded'});
+      await page.locator('#libraryHeader').waitFor({state:'visible'});
+      await page.locator('#tabMy').click();
+      await page.locator('#myStories .play-item').filter({hasText:FIXTURE.title}).click();
+      await page.locator('#detailContinueBtn').click();
+      await waitGold(page,14);
+      assert.equal(net.calls.filter(c=>c.kind==='main').length,1,'reload regenerated the scene');
+      assert.equal(await page.evaluate(()=>gameHistory.at(-1)._stateExtract.failedReply),undefined);
+      for (const [input,gold] of [[SECOND_INPUT,21],[THIRD_INPUT,23]]) {
+        await drainDialogue(page);
+        await enterText(page,input);
+        await waitGold(page,gold);
+      }
+      assert.equal(net.calls.filter(c=>c.kind==='main').length,3);
+      assert.equal(await page.evaluate(()=>pendingStateExtractEntry()),null);
+      assert.ok(net.prompts.filter(p=>p.kind==='main').every(p=>!JSON.stringify(p).includes('failed_response')));
+      await drainDialogue(page);
+      await page.screenshot({path:path.join(ARTIFACTS,'recorder-json-recovered-'+(mobile?'mobile':'desktop')+'.png')});
+    });
+  } finally { await ctx.context.close(); }
+}
+
 (async () => {
   try {
     const origin = await startServer();
@@ -2579,6 +2651,7 @@ async function hogwartsLooksCheck(ctx){
     if (process.env.PANDORA_BROWSER_EXECUTABLE) launch.executablePath = process.env.PANDORA_BROWSER_EXECUTABLE;
     browser = await playwright[engineName].launch(launch);
     for (const mobile of engineName === 'webkit' ? [true] : [false, true]) {
+      await recorderJsonRecoveryCheck(origin,mobile);
       const hogwartsCtx = await createFixturePage(origin, mobile, {
         freeMode: true, integrated: true, reply: hogwartsArtReply, capturePrompts: true
       });

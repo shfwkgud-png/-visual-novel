@@ -592,7 +592,16 @@ test('a Vertex recorder format retry receives healed JSON without changing the n
   assert.equal(repair.headers.Authorization,'Bearer fixture-only');
   assert.equal(repair.headers['X-OR-Key'],undefined);
   const {stream_options,...stateBody} = normal.body;
-  assert.deepEqual(repair.body,{...stateBody,stream:false,plugins:[{id:'response-healing'}]});
+  const format = repair.body.response_format;
+  assert.equal(format.type,'json_schema');
+  assert.equal(format.json_schema.strict,true);
+  assert.deepEqual(format.json_schema.schema.required,['state_update']);
+  assert.equal(format.json_schema.schema.additionalProperties,false);
+  assert.deepEqual(format.json_schema.schema.properties.state_update,{type:'object',additionalProperties:true});
+  assert.deepEqual(format.json_schema.schema.properties.choices,{type:'array',items:{type:'string'}});
+  assert.deepEqual(format.json_schema.schema.properties.chronicle,{type:'array',items:{type:'string'}});
+  assert.deepEqual(format.json_schema.schema.properties.transactions,{type:'array',items:{type:'object',additionalProperties:true}});
+  assert.deepEqual(repair.body,{...stateBody,response_format:format,stream:false,plugins:[{id:'response-healing'}]});
   assert.deepEqual(h.tokens[2],[8,12,false,0]);
   assert.deepEqual(after.body,before.body);
   assert.equal(after.url,before.url);
