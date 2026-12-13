@@ -804,27 +804,67 @@
     if(notes.length>14)notes.shift();
     return true;
   }
+  // Keep the exact on-screen text in the save. Never match paraphrases or user input.
+  function normalizeOutcome(st,result,scene,actors) {
+    if(!result || typeof result!=='object' || Array.isArray(result))return;
+    if(typeof result.evidence==='string' && typeof scene==='string'){
+      const text=result.evidence.trim();
+      const quotes={'“':'”','‘':'’','"':'"',"'":"'"};
+      const bare=quotes[text[0]]===text.at(-1) ? text.slice(1,-1).trim() : text;
+      for(const fragment of new Set([text,bare])){
+        if(!fragment)continue;
+        if(fragment.length>=8 && scene.includes(fragment)){result.evidence=fragment;break;}
+        // A complete short utterance can be cited with its original speaker.
+        const matching=[...new Set(scene.split('\n').filter(line=>{
+          const colon=line.indexOf(': ');
+          return colon>0 && line.length>=8 && line.slice(colon+2).trim()===fragment;
+        }))];
+        if(matching.length===1){result.evidence=matching[0];break;}
+      }
+    }
+    for(const key of ['event_id','choice']){
+      if(typeof result[key]==='string')result[key]=result[key].trim()==='null'?null:result[key].trim();
+    }
+    if(result.complete==='true'||result.complete==='false')result.complete=result.complete==='true';
+    // The recorder sees full button captions. Only accept the current event's exact option.
+    if(st.active && result.event_id===st.active.id && typeof result.choice==='string'){
+      const ev=getEvent(st.active.id,st);
+      if(ev && optionsFor(ev,st).includes(result.choice)){
+        const parsed=parseChoice(result.choice);
+        if(parsed?.eventId===ev.id && parsed.optionId!=='skip')result.choice=parsed.optionId;
+      }
+    }
+    // Apply the same cast boundary as state_update.chars. A stray key must not
+    // discard a valid outcome, unrelated character updates, or the entire turn.
+    if(result.ties && typeof result.ties==='object' && !Array.isArray(result.ties)){
+      for(const [id,delta] of Object.entries(result.ties)){
+        if(!actors.includes(id))delete result.ties[id];
+        else if(typeof delta==='string' && /^[+-]?[0-5]$/.test(delta.trim()))result.ties[id]=Number(delta);
+      }
+    }
+  }
   // Only the displayed scene can confirm an outcome; player intent is not proof.
-  function recordOutcome(st,result,scene,{date,turn,actors=[]}={}) {
+  function recordOutcome(st,result,scene,{date,turn,actors=[],onIssue}={}) {
     ensure(st);
-    if(!result || typeof result!=='object' || Array.isArray(result) ||
-       typeof result.summary!=='string' || !result.summary.trim() ||
-       typeof result.evidence!=='string' || result.evidence.trim().length<8 ||
-       typeof scene!=='string' || !scene.includes(result.evidence) ||
-       typeof result.complete!=='boolean' || !Number.isInteger(turn) ||
+    const fail=code=>{onIssue?.(code);return false;};
+    if(!result || typeof result!=='object' || Array.isArray(result) || !Number.isInteger(turn) ||
        (result.canon!=null&&!Array.isArray(result.canon)) ||
-       !/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return false;
+       !/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return fail('format');
     const active=st.active,expected=active?.id||null;
-    if((result.event_id||null)!==expected)return false;
+    if((result.event_id??null)!==expected)return fail('event_id');
+    if(typeof result.summary!=='string' || !result.summary.trim())return fail('summary');
+    if(typeof result.evidence!=='string' || result.evidence.trim().length<8 ||
+       typeof scene!=='string' || !scene.includes(result.evidence))return fail('evidence');
+    if(typeof result.complete!=='boolean')return fail('complete');
     if(st.lastResultTurn===turn)return true;
     const ev=active&&getEvent(active.id,st);
     const choice=result.choice==null?null:String(result.choice);
     const opt=choice && choice!=='freeform' && ev && selectedOption(ev,choice,st);
-    if(choice && choice!=='freeform' && !opt)return false;
+    if(choice && choice!=='freeform' && !opt)return fail('choice');
     const ties={};
-    if(result.ties!=null && (typeof result.ties!=='object'||Array.isArray(result.ties)))return false;
+    if(result.ties!=null && (typeof result.ties!=='object'||Array.isArray(result.ties)))return fail('ties');
     for(const [id,delta] of Object.entries(result.ties||{})){
-      if(!actors.includes(id) || !Number.isInteger(delta) || Math.abs(delta)>5)return false;
+      if(!actors.includes(id) || !Number.isInteger(delta) || Math.abs(delta)>5)return fail('ties');
       ties[id]=delta;
     }
     const prior=active?.outcome;
@@ -1048,6 +1088,6 @@
     if(!st.decisions.some(item=>item.id===battle.id))st.decisions.push({id:battle.id,...record});
   }
   function titleFor(id){ const e=getEvent(id,{decisions:[]});return e&&e.title; }
-  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,restoreLatestAppointments,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
+  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,restoreLatestAppointments,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,normalizeOutcome,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
     isNext,isFinish,fastChoice,titleFor,EVENTS:EVENTS.map(x=>({...x,options:x.options.map(y=>({...y}))}))});
 });

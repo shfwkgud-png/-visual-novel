@@ -1295,6 +1295,41 @@ async function hogwartsRPCheck(ctx){
     assert.equal(net.mainTurn,prior+1);
     await drainDialogue(page);
   });
+  await check(ctx,'Hogwarts old blocked save resumes locally and the preserved draft sends only once',async()=>{
+    const draft='다음에는 몇 시에 만날지 물어본다.';
+    const oldCalls=net.calls.length;
+    await page.evaluate(()=>{
+      const entry=gameHistory.at(-1);
+      const scene=JSON.parse(entry.content);
+      delete scene.state_update;
+      entry.content=JSON.stringify(scene);
+      entry._stateExtract={status:'failed',correction:'outcome',attempts:2,turn:turnCount,
+        activeCharIds:[],userText:gameHistory.at(-2).content,
+        failureReason:'호그와트 사건 기록이 방금 진행한 장면과 맞지 않습니다.'};
+      autoSave();
+    });
+    await flushLocalSave(page);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#libraryHeader').waitFor({state:'visible'});
+    await page.locator('[onclick="openStoryDetail(\'hogwarts\')"]:visible').first().click();
+    await page.locator('#detailContinueBtn').click();
+    await drainDialogue(page);
+    const keep=page.locator('#stateRepair .defer-outcome');
+    await keep.waitFor({state:'visible'});
+    await page.locator('#userInput').fill(draft);
+    const snapshot=()=>page.evaluate(()=>JSON.stringify([gameHistory.at(-1).content,gameState.hogwarts.world,gameState.gold]));
+    const before=await snapshot();
+    await keep.click();
+    await keep.waitFor({state:'hidden'});
+    assert.equal(await snapshot(),before);
+    assert.equal(await page.locator('#userInput').innerText(),draft);
+    assert.equal(net.calls.length,oldCalls);
+    await page.locator('#sendBtn').click();
+    await page.waitForFunction(t=>gameHistory.at(-2)?.content.includes(t)&&gameHistory.at(-1)?._stateExtract?.status==='applied',draft);
+    assert.deepEqual(net.calls.slice(oldCalls).map(r=>r.kind),['main','state']);
+    assert.ok(await page.evaluate(()=>gameHistory.at(-3)._stateExtract.outcomeDeferred));
+    await drainDialogue(page);
+  });
   await check(ctx,'Hogwarts displays the first streamed sentence while the HTTP response is still open',async()=>{
     const sentence='부엉이가 창가에 내려앉았다.', gate=deferred();
     const event=content=>'data: '+JSON.stringify({choices:[{delta:{content}}]})+'\n\n';

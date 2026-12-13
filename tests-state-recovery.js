@@ -452,6 +452,69 @@ T('Hogwarts action retries with time and event feedback, then commits the unchan
   assert.equal(c.calls.requests.length,3);
 });
 
+function outcomeCase(overrides) {
+  const time=require('./storypacks/hogwarts-au/time.js'),w=require('./storypacks/hogwarts-au/world.js');
+  const hp={...time.createState(),house:'그리핀도르',date:'1991-09-03',slot:1,world:w.createState()};
+  const ev=w.EVENTS.find(e=>e.id==='first_invitations');
+  const button=w.offer(hp.world,ev).choices.find(x=>x.includes('] hermione —'));
+  w.start(hp.world,button);
+  const record={event_id:ev.id,choice:button,summary:'기다리겠다고 했다.',evidence:'“기다릴게.”',
+    complete:'false',ties:{hermione:'+1',unknown:5},canon:[],...overrides};
+  const c=sandbox({respond:()=>JSON.stringify({state_update:{gold:4,hogwarts:record}})});
+  Object.assign(c.sb,{STORY:{id:'hogwarts'},PandoraHogwartsTime:time,PandoraHogwartsWorld:w,
+    HOGWARTS_CANON_BUNDLE:null,CHARACTERS:{hermione:{name:'헤르미온느'}},
+    fixSpeakerIds(data){for(const d of data.dialogue){d.char_id='hermione';d.speaker='헤르미온느';}}});
+  c.sb.gameState.hogwarts=hp;
+  c.entry.content=JSON.stringify({dialogue:[{speaker:'hermione',text:'기다릴게.'}]});
+  vm.runInContext(grabFn('hogwartsOutcomeContract')+grabFn('applyHogwartsSceneState'),c.sb);
+  const apply=c.sb.processResponse;
+  c.sb.processResponse=(...args)=>{apply(...args);c.sb.applyHogwartsSceneState(args[0],args[1],args[4]);};
+  return c;
+}
+
+T('a short Hogwarts line uses its exact speaker, saved button and valid actor changes once',async()=>{
+  const c=outcomeCase();
+  assert.equal(await fire(c,[]),true);
+  assert.equal(c.calls.requests.length,1);
+  assert.match(c.calls.requests[0][1],/hermione=헤르미온느/);
+  assert.match(c.calls.requests[0][1],/헤르미온느: 기다릴게\./);
+  const record=JSON.parse(c.entry.content).state_update.hogwarts;
+  assert.equal(record.evidence,'헤르미온느: 기다릴게.');
+  assert.equal(record.choice,'hermione');
+  assert.equal(record.complete,false);
+  assert.deepEqual(record.ties,{hermione:1});
+  assert.equal(c.sb.gameState.hogwarts.world.active.outcome.evidence,record.evidence);
+  assert.equal(await c.sb.ensureStateExtractReady(),true);
+  assert.equal(c.sb.gameState.gold,14);
+  assert.equal(c.sb.gameState.hogwarts.world.ties.hermione,1);
+});
+
+for(const [key,bad] of Object.entries({event_id:'unrelated',evidence:'나중에 문을 열기로 했다.',
+  choice:'capture',ties:{hermione:6},complete:'maybe',summary:''})){
+  T('mismatched Hogwarts '+key+' rolls back and a local deferral preserves the draft and unconfirmed action',async()=>{
+    const c=outcomeCase({[key]:bad});
+    assert.equal(await fire(c,[]),false);
+    const before=c.entry.content;
+    assert.equal(c.entry._stateExtract.outcomeIssue,key);
+    assert.ok(c.calls.requests[1][1].includes(c.entry._stateExtract.failureReason));
+    assert.equal(c.sb.stateRepairRequired(),true);
+    assert.equal(c.sb.gameState.gold,10);
+    const world=c.sb.gameState.hogwarts.world;
+    assert.equal(world.active.needsResult,true);
+    assert.equal(world.ties.hermione,undefined);
+    c.sb.userInput.textContent='다음 대사';
+    assert.equal(c.sb.deferHogwartsOutcome(clone(c.entry)),false);
+    assert.equal(c.sb.deferHogwartsOutcome(c.entry),true);
+    assert.equal(c.sb.deferHogwartsOutcome(c.entry),false);
+    assert.equal(c.sb.userInput.textContent,'다음 대사');
+    assert.equal(c.entry.content,before);
+    assert.equal(c.calls.saves.at(-1).gameHistory.at(-1)._stateExtract.outcomeDeferred,true);
+    assert.equal(await c.sb.ensureStateExtractReady(),true);
+    assert.equal(c.calls.requests.length,2);
+    assert.equal(c.sb.PandoraHogwartsWorld.finish(world),null);
+  });
+}
+
 T('afternoon class dismissal survives a next-morning recorder timestamp and receipt reload',async()=>{
   const time=require('./storypacks/hogwarts-au/time.js'),world=require('./storypacks/hogwarts-au/world.js');
   const narration='오후 마법 수업이 끝났다. 플리트윅이 교재를 덮는다.';
