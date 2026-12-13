@@ -50,6 +50,7 @@ function harness(options = {}) {
     RPG_STORIES: new Set(['library']), BUILTIN_STORIES: { library: {} },
     CHARACTERS: { minseo: { name: '민서' }, junho: { name: '준호' } },
     dialogueQueue: [], dialogueLog: [], historyMode: false, replaying: false, isShowing: false, waitingForTap: false,
+    lastBg:null, storySummary:'',summaryIndex:0,histDropped:0,dlogDropped:0,
     sendBtn: { disabled: false }, userInput: { textContent: '', innerText: '' },
     document: { getElementById: id => elements.get(id) || null, createElement: node, body: node('body') },
     performance: { now: () => time += 5 },
@@ -237,7 +238,7 @@ T('manual regenerate restores pre-turn state and ledger while retaining player i
   const h = harness(); await fire(h);
   appendScene(h, '준호에게 인사한다.'); await fire(h);
   let received;
-  h.sb.callGemini = async () => { received = copy({ state: h.sb.gameState, history: h.sb.gameHistory, turn: h.sb.turnCount }); };
+  h.sb.callGemini = async () => { received = copy({ state: h.sb.gameState, history: h.sb.gameHistory, turn: h.sb.turnCount }); h.sb._replacementTurn=null; };
   await h.sb.regenerate();
   assert.equal(received.state.gold, 7);
   assert.equal(received.state.settledEvents.receipts.length, 1);
@@ -250,7 +251,7 @@ T('manual regenerate restores pre-turn state and ledger while retaining player i
 T('undoing a valid purchase restores money and removes its receipt before new generation', async () => {
   const h = harness(); await fire(h);
   let received;
-  h.sb.callGemini = async () => { received = copy(h.sb.gameState); };
+  h.sb.callGemini = async () => { received = copy(h.sb.gameState); h.sb._replacementTurn=null; };
   await h.sb.regenerate();
   assert.equal(received.gold, 10);
   assert.equal(received.settledEvents, undefined);

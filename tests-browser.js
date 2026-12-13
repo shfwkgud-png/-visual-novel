@@ -539,6 +539,8 @@ async function playthrough(ctx) {
     await page.locator('#slotPanel').getByRole('button',{name:'닫기',exact:true}).click();
     await enterText(page, SECOND_INPUT);
     await waitGold(page, 21);
+    assert.ok(!await page.locator('#redoBar').isVisible());
+    await page.locator('#manageReply').click();
     const actions=page.locator('#redoBar button');
     assert.equal(await actions.count(),3);
     for(const action of await actions.all()) assert.ok(await action.isVisible());
@@ -548,6 +550,7 @@ async function playthrough(ctx) {
     await actions.filter({ hasText: '다시 답변' }).click();
     await waitGold(page, 21);
     assert.equal(net.calls.filter(c => c.kind === 'main').length, 3);
+    await page.locator('#manageReply').click();
     await page.locator('#redoBar button').filter({ hasText: '되돌리기' }).click();
     await page.waitForFunction(() => gameState.gold === 14 && !sendBtn.disabled);
     assert.ok((await page.locator('#userInput').innerText()).includes('일곱 닢'));
@@ -1423,15 +1426,16 @@ async function hogwartsArtCheck(ctx) {
       const buttons=[...choices.querySelectorAll('button')];
       return {
         top:choices.getBoundingClientRect().top,headerBottom:document.querySelector('#topBar').getBoundingClientRect().bottom,
+        bottom:choices.getBoundingClientRect().bottom,dock:document.querySelector('#inputBar').getBoundingClientRect().top,
         first:buttons[0].getBoundingClientRect().top,screenHeight:choices.parentElement.clientHeight,
         stacked:buttons.every((button,i)=>!i || button.getBoundingClientRect().top>=buttons[i-1].getBoundingClientRect().bottom),
         background:getComputedStyle(buttons[0]).backgroundColor,
         noHorizontalScroll:choices.scrollWidth===choices.clientWidth
       };
     });
-    assert.ok(geometry.top>=geometry.headerBottom-1 && geometry.first<geometry.screenHeight/2,'choices sit just below the header');
+    assert.ok(geometry.top>=geometry.headerBottom-1 && geometry.first>geometry.screenHeight/2 && geometry.bottom<=geometry.dock+1 && geometry.bottom>=geometry.dock-15,'choices sit just above the composer');
     assert.ok(geometry.stacked && geometry.noHorizontalScroll,'choice bubbles form one vertical list');
-    assert.equal(geometry.background,'rgba(16, 16, 22, 0.55)');
+    assert.equal(geometry.background,'rgba(19, 23, 32, 0.9)');
     const controls = await page.locator('#choiceBox .choice-btn').allTextContents();
     assert.ok(controls.every(text => !/다음 장면|장면 마치기|마법 도감/.test(text)));
     await chooseHogwartsMenu(page,'호그와트 달력');
@@ -2587,6 +2591,79 @@ async function hogwartsLooksCheck(ctx){
   });
 }
 
+async function readerProtectionChecks(origin,mobile) {
+  const ctx=await createFixturePage(origin,mobile,{model:'google/gemini-3.8-flash'});
+  const {page,net}=ctx;
+  const open=async id=>page.locator('#'+id).click();
+  try {
+    await check(ctx,'closing unsaved settings leaves the active provider, RP option and pipeline intact',async()=>{
+      await open('tabMy');
+      const read=()=>page.evaluate(()=>[PROVIDER,geminiSceneNoteEnabled(),splitPipeOn(),AI_CONTEXT_MODE]);
+      const initial=await read();
+      await page.locator('#pageMy button').filter({hasText:'AI 연결 설정'}).click();
+      await open('geminiSceneNote');await open('provGemini');
+      await page.locator('#aiPipelineSel').selectOption('integrated');
+      await page.locator('#aiContextSel').selectOption('full');
+      assert.deepEqual(await read(),initial);
+      await open('settingsCloseBtn');
+      assert.deepEqual(await read(),initial);
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('vn_cfg')).provider),initial[0]);
+    });
+    await check(ctx,'reader controls, search and bookmarks preserve the original transcript',async()=>{
+      await page.locator('#myStories .play-item').filter({hasText:FIXTURE.title}).click();
+      await open('detailNewBtn');await drainDialogue(page);
+      await page.locator('#choiceBox .choice-btn').filter({hasText:'스토리 모드'}).click();
+      await drainDialogue(page);
+      for (const [text,gold] of [[FIRST_INPUT,14],[SECOND_INPUT,21],[THIRD_INPUT,23]]) {
+        await enterText(page,text);await waitGold(page,gold);await drainDialogue(page);
+      }
+      const before=await page.evaluate(()=>gameHistory.map(e=>e.content));
+      await open('moreBtn');await open('readOptions');
+      await page.locator('#readerSize').selectOption('18');
+      await page.locator('#readerSpeed').selectOption('0');
+      await open('artView');await open('restoreControls');
+      await page.getByRole('button',{name:'대화 기록',exact:true}).click();
+      await page.locator('#logQuery').fill('서가');
+      await page.locator('.log-mark').last().click();
+      await open('onlyMarks');
+      assert.equal(await page.locator('.log-entry').count(),1);
+      await open('backlogClose');
+      assert.deepEqual(await page.evaluate(()=>gameHistory.map(e=>e.content)),before);
+    });
+    await check(ctx,'token quota failure preserves saved rewind points',async()=>{
+      await flushLocalSave(page);
+      const checkpoints=()=>page.evaluate(()=>[turnSnaps.length,JSON.parse(bulkGet(snapKeyFor(STORY.id))||'[]').length]);
+      const before=await checkpoints();assert.ok(before.every(n=>n>0));
+      await page.evaluate(()=>{
+        const orig=Storage.prototype.setItem;
+        Storage.prototype.setItem=function(k,v){
+          if(k==='vn_tokens')throw new DOMException('test only','QuotaExceededError');
+          return orig.call(this,k,v);
+        };
+        try {recTokens(2,1,false,0);}finally{Storage.prototype.setItem=orig;}
+      });
+      await flushLocalSave(page);assert.deepEqual(await checkpoints(),before);
+    });
+    await check(ctx,'a failed replacement cannot persist a rollback when leaving through Home',async()=>{
+      const read=()=>page.evaluate(()=>[turnCount,gameState.gold,gameHistory.at(-1).content,dialogueLog.at(-1).text]);
+      const before=await read(),count=net.calls.length;
+      net.nextMainStatus=429;
+      await open('manageReply');
+      await page.locator('#redoBar button').first().click();
+      await page.waitForFunction(()=>!window._replacementTurn && !sendBtn.disabled);
+      assert.equal(net.calls.length,count+1);
+      assert.deepEqual(await read(),before);
+      await open('moreBtn');await page.locator('#topMenu button').filter({hasText:'홈으로'}).click();
+      await flushLocalSave(page);
+      const saved=await page.evaluate(()=>{
+        const x=JSON.parse(bulkGet(saveKeyFor(STORY.id)));
+        return [x.turnCount,x.gameState.gold,x.gameHistory.at(-1).content,x.dialogueLog.at(-1).text];
+      });
+      assert.deepEqual(saved,before);
+    });
+  } finally {await ctx.context.close();}
+}
+
 async function recorderJsonRecoveryCheck(origin,mobile) {
   let repairAllowed = false;
   const ctx = await createFixturePage(origin,mobile,{model:'google/gemini-3.8-flash',capturePrompts:true,
@@ -2595,7 +2672,7 @@ async function recorderJsonRecoveryCheck(origin,mobile) {
       const scene = user.includes(marker) ? user.slice(0,user.indexOf(marker)) : user;
       const reply = fixtureReply(kind,scene);
       if (kind !== 'state') return reply;
-      const broken = JSON.stringify(reply).replace(/}$/,',}');
+      const broken = JSON.stringify(reply).replace(/}$/,',"missing":}');
       if (!repairAllowed) return broken;
       if (!user.includes(marker)) return broken;
       assert.ok(user.includes(JSON.stringify({failed_response:broken})), 'retry lost the actual malformed JSON');
@@ -2627,7 +2704,11 @@ async function recorderJsonRecoveryCheck(origin,mobile) {
       await page.locator('#tabMy').click();
       await page.locator('#myStories .play-item').filter({hasText:FIXTURE.title}).click();
       await page.locator('#detailContinueBtn').click();
+      await drainDialogue(page);
+      const count=net.calls.length;
+      await page.locator('#stateRepair button').click();
       await waitGold(page,14);
+      assert.equal(net.calls.length,count+1,'only one manual repair');
       assert.equal(net.calls.filter(c=>c.kind==='main').length,1,'reload regenerated the scene');
       assert.equal(await page.evaluate(()=>gameHistory.at(-1)._stateExtract.failedReply),undefined);
       for (const [input,gold] of [[SECOND_INPUT,21],[THIRD_INPUT,23]]) {
@@ -2659,6 +2740,7 @@ async function recorderJsonRecoveryCheck(origin,mobile) {
     if (process.env.PANDORA_BROWSER_EXECUTABLE) launch.executablePath = process.env.PANDORA_BROWSER_EXECUTABLE;
     browser = await playwright[engineName].launch(launch);
     for (const mobile of engineName === 'webkit' ? [true] : [false, true]) {
+      await readerProtectionChecks(origin,mobile);
       await recorderJsonRecoveryCheck(origin,mobile);
       const hogwartsCtx = await createFixturePage(origin, mobile, {
         freeMode: true, integrated: true, reply: hogwartsArtReply, capturePrompts: true

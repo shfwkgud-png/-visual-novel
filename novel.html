@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf">
+<meta name="pandora-build" content="bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1683,6 +1683,148 @@
   body[data-story="hogwarts"] #charLayer[data-count="2"] .char-sprite.speaking {height:calc(78% * var(--arScale,1));max-width:102vw;--sc:1.08;}
   @media(min-width:600px) and (pointer:fine){body[data-story="hogwarts"] #appFrame #charLayer[data-count="2"] .char-sprite.speaking {max-width:102cqw;}}
 </style>
+<style>
+/* Reading layout */
+:root {--night:#10141c;--surface:#1c222d;--linen:#f6ead8;--accent-gold:#f2d6ae;}
+
+#gameScreen #choiceBox {
+  top:auto;bottom:calc(var(--reply-height,0px) + 6px);z-index:10;
+  max-height:min(23%,208px);padding:0 16px;gap:6px;pointer-events:auto;
+}
+#gameScreen #choiceBox .choice-btn {
+  width:100%;min-height:45px;font-size:14.5px;line-height:1.4;border:1px solid #ffe8cc28;
+  padding:10px 13px;background:rgba(19,23,32,.9);border-radius:14px;
+}
+#gameScreen #choiceBox .choice-btn:active {background:#3a414d;}
+#gameScreen.choicesClosed #choiceBox,#gameScreen:has(#inputBar.kb-open) #choiceBox {display:none;}
+
+#dialogueBox {--floor:calc(var(--reply-height,0px) + var(--dock-choices,0px));}
+#dialogueBox:has(+ #genPill:not([style*="block"])) #dialogueContent {
+  top:min(61%,max(var(--choice-top,65px),calc(100% - var(--floor) - 167px)));
+  max-height:max(60px,calc(100% - min(61%,max(var(--choice-top,65px),calc(100% - var(--floor) - 167px))) - var(--floor) - 10px));
+}
+#dialogueBox {box-shadow:inset 0 -46vh 26vh -25vh rgba(5,9,16,var(--shade,0));}
+html[style*="--reading-size"] #dialogueBox #dialogueText {font-size:var(--reading-size);}
+#inputBar {gap:4px;}
+#inputBar #sendBtn {height:44px;width:44px;}
+#inputBar #userInput {font-size:16px;}
+#replyTools {display:flex;align-items:center;gap:6px;}
+#replyTools button,#stateRepair button,.folio button,.memory-jump,#logFilters button,.slot-rename,.favoriteToggle {
+  font:550 13px/1.3 var(--ui);color:var(--accent-gold);background:#252b36;border:1px solid #f8e4cc25;border-radius:12px;
+  padding:8px 12px;min-height:40px;cursor:pointer;
+}
+#replyTools button {background:#101622bd;border:0;min-height:40px;}
+#manageReply {margin-left:auto;}
+#gameScreen:not(:has(#choiceBox)) #toggleChoices,#inputBar:not(.setup) #defaultPlayer,
+#inputBar:not(:has(#redoBar[style*="flex"])) #manageReply,#inputBar.opening #manageReply,
+#inputBar:not(.managing) #redoBar,#inputBar.kb-open #toggleChoices,#inputBar.kb-open #manageReply {display:none!important;}
+#inputBar.managing #redoBar {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px;background:#151a23;border-radius:14px;}
+#inputBar .redo-btn {white-space:normal;border:0;font-size:13px;padding:8px 3px;min-height:54px;background:#242a35;}
+#inputBar .redo-btn small {display:block;color:#d7c5ab;font-size:11px;margin-top:4px;}
+#stateRepair:not([hidden]) {display:flex;font-size:13px;align-items:center;gap:8px;padding:10px 12px;background:#36272a;color:#ffe5d6;border-radius:12px;}
+#stateRepair button {flex:none;}
+#readerShade,#readerVol {max-width:42%;accent-color:var(--accent-gold);}
+.folio {padding:20px;width:min(420px,94vw);max-height:84dvh;border-radius:22px;background:var(--night);border:1px solid #ffffff1a;color:#eee;margin:auto;font-family:var(--ui);color-scheme:dark;}
+.folio::backdrop {background:#040610b8;}
+.folio label,.folio header {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.folio label {padding:14px 0;font-size:14px;border-bottom:1px solid #ffffff14;}
+.folio h2 {font-size:20px;margin:0;}
+.folio select {padding:8px;background:#222b39;color:white;border:0;border-radius:9px;font:inherit;}
+.folio input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent-gold);}
+#trackText {margin:14px 0;color:#cfd3de;font-size:13px;}
+#artView {width:100%;}
+body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidden;}
+#restoreControls:not([hidden]) {display:block;position:fixed;inset:0;width:100%;height:100%;background:transparent;border:0;z-index:3000;}
+#nextSettings {font-size:13px;white-space:pre-line;overflow-wrap:anywhere;padding:11px 14px;border-radius:12px;color:var(--linen);background:#252c38;line-height:1.65;}
+#logFilters {display:flex;gap:6px;padding:6px 14px 12px;}
+#logFilters input {border:1px solid #ffffff2e;background:var(--surface);color:white;border-radius:12px;min-width:0;font-size:16px;padding:10px;flex:1;}
+#logFilters button[aria-pressed=true],.favoriteToggle[aria-pressed=true] {color:#131721;background:var(--accent-gold);}
+#backlogBody .log-speaker {display:flex;justify-content:space-between;align-items:center;color:#eccda6;}
+.log-mark {border:0;background:transparent;padding:5px 10px;font-size:19px;color:#f9d8a8;}
+#logMore {width:100%;background:#232b37;border:none;border-radius:12px;color:#fff;padding:12px;}
+#backlogBody .log-entry {padding:12px 0;}
+#backlogBody .log-text {font-size:var(--reading-size,15px);line-height:1.75;}
+.memory-jump {max-width:100%;text-align:left;margin-top:8px;display:block;overflow-wrap:anywhere;}
+.char-info {min-width:0;overflow-wrap:anywhere;}
+.slot-rename {padding:4px;background:none;min-height:35px;display:block;overflow-wrap:anywhere;}
+#slotList .slot-info {min-width:0;}
+#slotList .slot-item {flex-wrap:wrap;}
+#mainScreen,#apiModal,#mainContent,#pageHome,#statusPanel,#backlogPanel,#slotPanel,#creatorScreen,#storyDetail {background:var(--night);color:#f6f5f3;}
+#libraryHeader,#tabBar,#apiModal .settings-heading,#creatorHeader,#creatorSteps,#creatorNav {background:#151923;color:#f5f1ed;border-color:#ffffff1c;}
+#mainScreen :is(.mini-title,.row-title,.play-title,.my-title,.brand-name,.section-title),#apiModal h1,#pageHome h2 {color:#f5f3ef;}
+#mainScreen :is(.mini-sub,.play-sub,.empty-note,.my-desc),#apiModal :is(label,p,summary,#provHint),#apiModal .ai-option {color:#c6ced9;}
+#apiModal :is(select,input:not([type=checkbox])),#catalogQuery,.play-item,.char-card,#mainScreen .resume-card,#apiModal .prov-btn,#mainScreen .my-btn {background:var(--surface);color:#f4f1ed;border-color:#41485a;}
+#apiModal .prov-btn.active,#apiModal .start-btn,#detailNewBtn,#mainScreen .g-chip.on,#cNextBtn {background:var(--accent-gold);color:#211e1a;}
+#apiModal #settingsCloseBtn {color:var(--accent-gold);}
+#mainScreen .g-chip:not(.on) {background:#252b35;color:#e3e5ed;}
+#mainScreen .tab-btn {color:#bcc3d0;}
+#mainScreen .tab-btn.active {color:var(--accent-gold);}
+#detailBody {background:#10141c;}
+#detailTitle {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.favoriteToggle {min-width:45px;flex:none;font-size:18px;}
+#mainScreen .resume-copy small {color:#ccd2de;}
+#homeHero .hero-desc {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+#appFrame .feature-wrap {margin-bottom:18px;}
+@media(max-width:699px){
+ #homeHero .hero-slide {height:clamp(253px,36svh,360px);}
+ #homeHero .hero-title {font-size:clamp(25px,6.9vw,32px);}
+ #homeHero .hero-info {padding:0 18px 16px;gap:4px;}
+ #homeHero .hero-badge {margin-top:2px;}
+ #appFrame #tabBar {background:#141923f8;border-color:#ffffff18;color:white;}
+}
+@media(max-height:520px){
+ #gameScreen #choiceBox {max-height:19%;}
+ #replyTools button {min-height:32px;padding-block:4px;}
+}
+
+
+#creatorScreen #creatorHeader :is(#creatorTitle,button),#creatorScreen .c-pill.on {color:var(--accent-gold);}
+#creatorScreen .c-pill {color:#b6c2d4;}
+#creatorScreen #aiDraftCard {background:#202939;color:#f2f3f7;}
+#creatorScreen #aiDraftCard .my-btn {color:#f2d7b0!important;}
+#creatorScreen #aiDraftCard .c-hint {color:#ccd0dc!important;}
+#creatorScreen #creatorHeader {gap:7px;}
+#creatorScreen #creatorHeader .detail-back {background:#252b38;border-color:#394152;}
+#creatorScreen #creatorTitle {font-size:18px;}
+#pageMy .my-section,#mainScreen .play-item {background:#1a202b;border-radius:16px;color:#f1f2f6;}
+#mainScreen .play-item {padding:12px;gap:10px;}
+#pageMy .my-section .play-item {background:#222a37;padding:10px;margin-bottom:8px;}
+#mainScreen .play-sub b,#mainScreen .play-go,#mainScreen .browse-link,#mainScreen .my-section button:not(.my-btn){color:#e7c698;}
+#mainScreen #myProfile .my-btn,#mainScreen #mySettings .my-btn,#mainScreen #myEditor>.my-btn {background:#252e3b;color:#f1f2f6;padding:12px;}
+#mainScreen #myProfile .my-btn:disabled {opacity:.56;}
+#mainScreen .brand-mark {background:var(--accent-gold);}
+#mainScreen .brand-mark::after {background:#151923;}
+#mainScreen .play-info {min-width:0;overflow-wrap:anywhere;}
+#mainScreen .play-go {flex:none;}
+#apiModal #providerRow {background:#292f3a;}
+#storyDetail #detailActions button#detailNewBtn,#storyDetail #detailContinueBtn:not([hidden]),#creatorScreen #cNextBtn {background:var(--accent-gold);color:#171b24;}
+#storyDetail #detailActions button#detailNewBtn:not(:last-child):has(+ #detailContinueBtn[style*="block"]) {background:#2c3340;color:#f4f0e9;}
+#creatorScreen .profile-input,#creatorScreen .my-btn,#creatorScreen textarea,#creatorScreen input:not([type=checkbox]),#creatorScreen select {background:#242d3a;color:#f4f5f9;border-color:#38424f;}
+#creatorScreen #creatorPreview {width:auto;color:var(--accent-gold);padding:8px 10px;white-space:nowrap;}
+#creatorScreen :is(.c-label,.creator-step, .c-hint,#creatorStepLabel) {color:#d4d9e4;}
+#creatorScreen .c-hint {font-size:12px;}
+#creatorScreen .profile-input::placeholder {color:#b5bfce;}
+#hwCalendar,#hwCalendar .almanac-cover {background:var(--night);color:#f6f4ee;border-color:#343b46;color-scheme:dark;}
+#hwCalendar :is(.almanac-agenda,#hwDateDetail,#hwDiary button){border-color:#2b3442;}
+#hwCalendar :is(.hwWeek, .almanac-key, p,small,#hwDiary strong,.hwLessons){color:#c3cbd7;}
+#hwCalendar .hwType {color:#b8d3ff;}
+#hwCalendar .hwMeeting {color:#f9badd;}
+#hwCalendar #hwDays button[aria-pressed=true],#hwCalendar #hwDateDetail .hwTravel {background:var(--accent-gold);color:#171c22;}
+#hwCalendar #hwToday, #hwCalendar .almanac-cover button {color:var(--accent-gold);background:#303845;}
+#gameScreen #choiceBox {scrollbar-width:thin;scrollbar-color:#dbc196 #252937;}
+#choiceBox:has(button:nth-child(4)) {scroll-snap-type:y proximity;}
+#choiceBox button {scroll-snap-align:start;}
+#dialogueBox:has(+ #genPill:not([style*="block"])) #dialogueContent {background:linear-gradient(transparent,#0c111842);border-radius:9px;}
+#dialogueBox #dialogueText {text-shadow:0 1px 4px #000,0 1px 10px #000b;}
+#gameScreen .top-btn {min-width:42px;min-height:44px;}
+#gameScreen #topMenu button {min-height:44px;}
+#requestInfo,#readerVersion {overflow-wrap:anywhere;white-space:pre-line;color:#cbd3e1;font-size:13px;line-height:1.65;}
+#replyTools #toggleChoices {color:#f6e4c7;}
+#replyTools .hint {font-size:12px;color:#d6c3a7;}
+#backlogBody .log-mark {min-width:42px;min-height:42px;}
+#logFilters input::placeholder {color:#a9b5c5;}
+</style>
+<script defer src="ui/reader.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
 </head>
 <body>
 <div id="appFrame">
@@ -1748,6 +1890,7 @@
     <div id="detailTitle"></div>
     <div id="detailTags"></div>
     <div id="detailDesc"></div>
+    <p id="accessInfo" style="font-size:13px;color:#e7ca9e"></p>
     <label id="timeflowRow">
       <input type="checkbox" id="timeflowChk" onchange="setTimeflow(this.checked)">
       <span>⏳ 세계 시간 흐름 — 접속하지 않는 동안에도 세계의 시간이 흐릅니다 (이어하기 시 그동안의 변화 반영)</span>
@@ -1768,6 +1911,7 @@
   <div id="creatorHeader">
     <button class="detail-back" aria-label="작업실로 돌아가기" style="position:static" onclick="closeCreator()">←</button>
     <span id="creatorTitle">에피소드 만들기</span>
+    <button id="creatorPreview" class="my-btn" type="button">미리보기</button>
     <span id="creatorStepLabel">1/4</span>
   </div>
   <!-- pill menu: jump to any step freely (validation happens at 발행) -->
@@ -1881,7 +2025,11 @@
 <div id="apiScreen">
   <div id="apiModal" role="dialog" aria-modal="true" aria-label="AI 연결 설정">
     <header class="settings-heading"><h1>AI 연결 설정</h1><button id="settingsCloseBtn" onclick="closeSettings()">닫기</button></header>
-    <div class="settings-fields">
+    <div class="settings-fields" oninput="previewAiSettings()" onchange="previewAiSettings()">
+    <div id="nextSettings" aria-live="polite"></div>
+    <details id="readerVersion"><summary>이번 버전의 변경 사항과 요청 구성</summary>진행 보호 · 상태 복구 · 읽기 설정 · 검색과 책갈피를 추가했습니다. 본편 시스템 지시, 모델 안전 설정, 답변 분량은 유지했습니다. 연대기와 일치하는 최근 기록은 한 번만 전달합니다.
+      <div id="requestInfo"></div>
+    </details>
     <label class="ai-option"><input type="checkbox" id="freeTestModeChk" onchange="setFreeTestMode(this.checked)"> 무료 API만 사용</label>
     <p id="freeTestHint" style="display:none">OpenRouter 무료 모델만 호출합니다. 한도에 도달하면 멈추며 유료 모델로 전환하지 않습니다. 기존 일반 모델 설정은 보관됩니다.</p>
     <div id="providerRow">
@@ -1925,7 +2073,7 @@
       <option value="meta/llama-3.1-70b-instruct">Llama 3.1 70B (폴백용)</option>
     </select>
 
-    <label class="ai-option"><input type="checkbox" id="geminiSceneNote" onchange="setGeminiSceneNote(this)"> RP 집필 지시 사용 · OpenRouter Gemini 3.8 Flash</label>
+    <label class="ai-option"><input type="checkbox" id="geminiSceneNote" onchange="previewAiSettings()"> RP 집필 지시 사용 · OpenRouter Gemini 3.8 Flash</label>
     <details><summary>본편 시스템 지시로 보내는 문구 보기</summary><p id="geminiSceneNotePreview" style="white-space:pre-line"></p></details>
     <label for="aiPipelineSel" style="font-size:0.85em;margin-top:8px">응답 방식</label>
     <select id="aiPipelineSel" onchange="renderFreeApiQuota()">
@@ -1940,7 +2088,7 @@
       <option value="full">긴 원문 — 이전 방식 유지</option>
     </select>
     <p style="margin:0">균형 모드도 아직 요약하지 않은 기록은 보존합니다. 응답 분량은 바뀌지 않습니다.</p>
-    <label style="display:flex;align-items:center;gap:6px;font-size:0.85em;opacity:0.85;margin-top:10px"><input type="checkbox" id="notifDoneChk" onchange="toggleDoneNotif(this.checked)"> 📳 응답 완료 알림 — 백그라운드에서 답변이 완성되면 폰 알림(진동)</label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:0.85em;opacity:0.85;margin-top:10px"><input type="checkbox" id="notifDoneChk"> 📳 응답 완료 알림 — 백그라운드에서 답변이 완성되면 폰 알림(진동)</label>
     <div style="font-size:0.72em;opacity:0.55;margin:2px 0 0 24px">홈 화면에 추가한 앱에서만 동작 · 앱을 보고 있을 땐 울리지 않음</div>
     </div>
     <button class="start-btn" onclick="saveSettings()">설정 저장</button>
@@ -2034,6 +2182,7 @@
 
   <!-- 상시 피드백: 시간·현재 이벤트 캡슐 + 호감도 델타 토스트 (2026-07-20 UX) -->
   <div id="topMenu">
+  <button type="button" id="readOptions">읽기와 소리</button>
   <button onclick="closeTopMenu();toggleStatus()">상태 보기</button>
   <div id="hogwartsMenu" style="display:contents"></div>
   <button onclick="Ambient.toggle(); syncTopMenu()"><span id="tmBgmLabel">배경음악</span><i id="tmBgmDot"></i></button>
@@ -2080,10 +2229,16 @@
   </div>
 
   <div id="inputBar">
+    <div id="stateRepair" role="status" hidden></div>
+    <div id="replyTools">
+        <button id="toggleChoices" aria-expanded="true" type="button">선택지 접기</button>
+        <button id="defaultPlayer" type="button">기본 인물로 시작</button>
+        <button id="manageReply" type="button" aria-expanded="false" aria-controls="redoBar">답변 관리  ···</button>
+    </div>
     <div id="redoBar">
-      <button type="button" class="redo-btn" onclick="regenerate()">↻ 다시 답변</button>
-      <button type="button" class="redo-btn" onclick="undoInput()">↶ 되돌리기</button>
-      <button type="button" class="redo-btn" onclick="openRewind()">« 시점 되감기</button>
+      <button type="button" class="redo-btn" onclick="regenerate()">↻ 다시 답변<small>새 요청 · 사용량 발생</small></button>
+      <button type="button" class="redo-btn" onclick="undoInput()">↶ 되돌리기<small>직전 입력 수정</small></button>
+      <button type="button" class="redo-btn" onclick="openRewind()">« 시점 되감기<small>과거 시점 복원</small></button>
     </div>
     <div id="inputRow">
       <!-- contenteditable (not textarea): iOS attaches its form-assistant bar
@@ -2103,6 +2258,7 @@
         <button id="backlogClose" type="button" onclick="toggleBacklog()">닫기</button>
       </div>
     </div>
+    <div id="logFilters"><input id="logQuery" type="search" placeholder="인물 · 대사 · 날짜 검색" aria-label="대화 검색"><button id="onlyMarks" aria-pressed="false">★ 책갈피</button></div>
     <div id="backlogCopyStatus" role="status"></div>
     <div id="backlogBody"></div>
   </div>
@@ -2110,22 +2266,22 @@
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/memory.js?build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/memory-store.js?build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=6&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/school-year.js?build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=85aebc273b023e2970f212b4f0bd7676d56b9af25e8624700b065feef06f8ccf"></script>
+<script src="pandora-consistency.js?v=369&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/memory.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/memory-store.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=6&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/school-year.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {
@@ -8662,10 +8818,18 @@ const LS_LABEL = k =>
   : /^vn_timeflow_/.test(k) ? '시간 흐름 — ' + k.slice(12)
   : /^vn_endings_/.test(k)  ? '엔딩 기록 — ' + k.slice(12)
   : k === 'vn_cfg'          ? '설정'
-  : k === 'vn_bgm2'         ? '배경음악 캐시'
+  : k === 'vn_auth'         ? '로그인 연결'
+  : k === 'vn_auth_user'    ? '표시 이름'
+  : k === 'vn_sync_token'   ? '동기화 연결'
+  : k === 'vn_tokens'       ? '사용량 통계'
+  : k === 'vn_gemini38_scene_note' ? 'RP 집필 선택'
+  : k.startsWith('vn_reader_favorites_') ? '즐겨찾기'
+  : k.startsWith('vn_reader_play_') ? '기기 플레이 시간'
+  : k.startsWith('vn_reader_') ? '읽기와 소리 · '+({Size:'글자 크기',Speed:'표시 속도',Auto:'자동 넘김',Shade:'배경 농도',Vol:'배경음',Duck:'음량 조절'}[k.slice(10)]||'환경 설정')
+  : k === 'vn_bgm2'         ? '배경음악 설정'
   : k;
 // 지워도 되는가 — 세이브·내 스토리는 진짜 데이터라 경고를 세게 낸다
-const LS_SAFE = k => /^vn_snaps_|^vn_bgm2$|^vn_timeflow_/.test(k);
+const LS_SAFE = k => /^vn_bgm2$|^vn_timeflow_/.test(k);
 
 function openStorage() {
   const { rows, total } = lsUsage();               // localStorage(설정·내 스토리, 5MB 한도)
@@ -8673,12 +8837,13 @@ function openStorage() {
   const mb = n => (n / 1024 / 1024).toFixed(2) + 'MB';
   const kb = n => n >= 1024 * 1024 ? mb(n) : (n / 1024).toFixed(0) + 'KB';
   let h = `<div class="rw-head">💾 저장 공간
-      <span class="rw-sub">세이브·되감기 <b>${mb(B.total)}</b> — 넉넉한 저장소(IndexedDB)라 <b>꽉 참 걱정 없음</b>.<br>
-        설정·내 스토리 <b>${mb(total)}</b> / 5MB(localStorage) — 이쪽만 한도가 있다.</span>
+      <span class="rw-sub">세이브·되감기 <b>${mb(B.total)}</b> · 기기 저장소<br>
+        설정·내 스토리 <b>${mb(total)}</b> · 브라우저 저장소<br>삭제 전에 백업과 복구 가능 여부를 확인하세요.</span>
       <button class="rw-close" onclick="closeStorage()">✕</button></div>`;
   B.rows.concat(rows).forEach(r => {
+    if (['vn_auth','vn_auth_user','vn_sync_token'].includes(r.k)) return; // manage sign-in from the account screen
     const safe = LS_SAFE(r.k);
-    h += `<button class="rw-item" onclick="lsDrop('${r.k}')">
+    h += `<button class="rw-item" data-storage-key="${esc(r.k).replace(/"/g,'&quot;')}" onclick="lsDrop(this.dataset.storageKey)">
       <span class="rw-turn" style="color:${r.n > 300000 ? '#e0524a' : 'rgba(232,230,227,0.6)'}">${kb(r.n)}</span>
       <span class="rw-label">${esc(LS_LABEL(r.k))}${safe ? '' : ' <b style="color:#e0524a">·실제 데이터</b>'}</span>
       <span class="rw-ago">지우기</span></button>`;
@@ -9002,7 +9167,7 @@ function renderHome() {
   tabs.hidden=featureIds.length<2;
   tabs.innerHTML=titles.map((title,i)=>`<button type="button" onclick="showFeature(${i})">${esc(title)}</button>`).join('');
   updateHeroDots();
-  document.getElementById('rowPlaying').style.display = playing.length ? 'block' : 'none';
+  document.getElementById('rowPlaying').style.display = playing.length > 1 ? 'block' : 'none';
   document.getElementById('rowPlayingCards').innerHTML = playing.map(({id,story,save}) =>
     `<button class="resume-card" type="button" onclick="quickContinue('${id}')"><span class="resume-art" style="background:${catalogCover(story)}"></span>` +
     `<span class="resume-copy"><strong>${esc(story.title)}</strong><small>${esc([save.gameState?.time, timeAgo(save.savedAt)].filter(Boolean).join(' · '))}</small></span><i aria-hidden="true">▶</i></button>`
@@ -9036,14 +9201,15 @@ function toggleCatalogSearch() {
 }
 function renderCatalog(stories = allStories()) {
   const ids = Object.keys(stories);
-  const cats = ['전체', ...new Set(ids.map(id => storyCat(stories[id])))];
+  const stars = window.PandoraReader?.favorites() || [];
+  const cats = ['전체','즐겨찾기', ...new Set(ids.map(id => storyCat(stories[id])))];
   if (!cats.includes(homeFilter)) homeFilter = '전체';
   document.getElementById('genreChips').innerHTML = cats.map(c =>
     `<button type="button" aria-pressed="${c === homeFilter}" class="g-chip${c === homeFilter ? ' on' : ''}" onclick="setHomeFilter('${c}')">${c}</button>`).join('');
   const query = document.getElementById('catalogQuery').value.trim().toLocaleLowerCase('ko');
   const matches = ids.filter(id => {
     const s = stories[id], genre = storyCat(s);
-    return (homeFilter === '전체' || homeFilter === genre) && [s.title,s.genre,genre].join(' ').toLocaleLowerCase('ko').includes(query);
+    return (homeFilter === '전체' || homeFilter === genre || (homeFilter==='즐겨찾기' && stars.includes(id))) && [s.title,s.genre,genre].join(' ').toLocaleLowerCase('ko').includes(query);
   });
   document.getElementById('catalogCount').textContent = matches.length;
   document.getElementById('rowAllCards').innerHTML = matches.length
@@ -9097,18 +9263,22 @@ function showFeature(index) {
 
 function renderPlays() {
   const stories = allStories();
-  const items = Object.keys(stories).filter(id => saveInfoFor(id));
+  const saved = new Map(Object.keys(stories).map(id=>[id,saveInfoFor(id)]));
+  const items = Object.keys(stories).filter(id=>saved.get(id))
+    .sort((a,b)=>(saved.get(b).savedAt || 0) - (saved.get(a).savedAt || 0));
   const list = document.getElementById('playsList');
   if (!items.length) {
     list.innerHTML = '<div class="empty-note">진행 중인 이야기가 없습니다.<br><button type="button" class="browse-link" onclick="switchMainTab(\'home\')">홈에서 작품 찾기 →</button></div>';
     return;
   }
   list.innerHTML = items.map(id => {
-    const s = stories[id]; const sv = saveInfoFor(id);
+    const s = stories[id], sv = saved.get(id);
+    const last = sv.dialogueLog?.findLast?.(e=>!e.pending && !e.isPlayer && e.text && e.speaker !== '시스템');
     return `<div class="play-item" onclick="openStoryDetail('${id}')">` +
       `<div class="play-cover" style="background:${coverBg(s)}"></div>` +
-      `<div class="play-info"><div class="play-title">${s.title}</div>` +
-      `<div class="play-sub"><b>진행 중</b> · ${sv.playerName || ''} · ${timeAgo(sv.savedAt)}</div></div>` +
+      `<div class="play-info"><div class="play-title">${esc(s.title)}</div>` +
+      `<div class="play-sub"><b>${Number(sv.turnCount)||0}턴${window.PandoraReader?.playLabel(id)||''}</b> · ${esc(sv.gameState?.location || sv.playerName || "")} · ${timeAgo(sv.savedAt)}</div>` +
+      `<div class="play-sub">${esc(String(last?.text || sv.gameState?.time || "").slice(0,54))}</div></div>` +
       `<button class="play-go" onclick="event.stopPropagation(); quickContinue('${id}')"><span class="tri">▶</span>이어하기</button></div>`;
   }).join('');
 }
@@ -9162,6 +9332,7 @@ function openStoryDetail(id) {
   poster.hidden = !s.cover;
   if (usePortraitCover) detailCover.style.backgroundPosition = 'center 32%';
   document.getElementById('detailTitle').textContent = s.title;
+  window.PandoraReader?.favorite(id);
   const chars = s.characters || {};
   const charIds = Object.keys(chars);
   document.getElementById('detailTags').innerHTML =
@@ -9251,7 +9422,32 @@ function quickContinue(id) {
 }
 
 // ===== AI SETTINGS MODAL =====
+function previewAiSettings() {
+  const draft = window._aiDraft;
+  if (!draft) return;
+  const field = id => document.getElementById(id);
+  const or = draft.provider === 'openrouter';
+  const model = draft.free ? selectedFreeModel() : field(or ? 'orModelSel' :
+    draft.provider === 'nim' ? 'nimModelSel' : 'geminiModelSel').value;
+  const scope = or && !draft.free && field('orOnlyStory').checked ? (draft.title || draft.storyId) : '전체 기본값';
+  const note = or && model === 'google/gemini-3.8-flash' && field('geminiSceneNote').checked;
+  field('nextSettings').textContent = '저장 시 · ' + scope + ' · ' + model +
+    (note ? ' · RP 집필 켬' : '') + '\n' + (or ? '현재 기본 모델 · ' + OPENROUTER_MODEL + '\n' : '') +
+    '닫으면 변경을 취소합니다.';
+  field('aiPipelineHint').textContent = field('aiPipelineSel').disabled ?
+    '아이돌 경영은 통합 방식으로 처리합니다.' :
+    (field('aiPipelineSel').value === 'split' ? '본편 1회 + 상태 1회' : '본편과 상태를 한 번에 요청') +
+    ' · 요약, 선택지 보완, 재시도는 별도입니다.';
+}
 function openSettings() {
+  const target = typeof detailStoryId !== 'undefined' && detailStoryId &&
+    document.getElementById('storyDetail')?.style.display === 'flex' ? detailStoryId : STORY?.id;
+  window._aiDraft = { provider: PROVIDER, free: FREE_TEST_MODE, previous: FREE_TEST_PREVIOUS_PROVIDER,
+    storyId:target, title:target === STORY?.id ? STORY.title : allStories()[target]?.title };
+  document.getElementById('apiKeyInput').value = API_KEY || '';
+  document.getElementById('nimUrlInput').value = NIM_URL;
+  document.getElementById('orKeyInput').value = OPENROUTER_KEY || '';
+
   document.getElementById('apiScreen').style.display = 'flex';
   setProvider(PROVIDER);
   document.getElementById('geminiSceneNote').checked = geminiSceneNoteEnabled();
@@ -9260,7 +9456,7 @@ function openSettings() {
   const pipeline = document.getElementById('aiPipelineSel');
   if (pipeline) {
     pipeline.value = splitPipeOn() ? 'split' : 'integrated';
-    pipeline.disabled = typeof STORY !== 'undefined' && STORY && STORY.id === 'idol';
+    pipeline.disabled = target === 'idol';
   }
   const pipelineHint = document.getElementById('aiPipelineHint');
   if (pipelineHint) pipelineHint.textContent = pipeline && pipeline.disabled
@@ -9268,9 +9464,22 @@ function openSettings() {
     : '일반 스토리는 각각 보통 2회·1회 요청을 사용합니다. 요약·다시 생성은 별도이며, 속도와 정확도는 모델에 따라 다릅니다.';
   renderFreeApiQuota();
   renderAiPerformance();
+  const info = document.getElementById('requestInfo');
+  if (info) {
+    const last = window._requestParts;
+    info.textContent = (last && last.id === STORY.id ? '최근 본편 · ' + STORY.title +
+      '\n시스템 지시 ' + last.system.toLocaleString() + '자 · 장면 정보 ' + last.dynamic.toLocaleString() +
+      '자\n예시·대화·입력 ' + last.rest.toLocaleString() + '자 · 연대기 중복 정리 ' + last.saved + '자\n' :
+      '같은 작품에서 본편을 요청하면 글자 수를 표시합니다.\n') + '글자 수와 청구 토큰 수는 다릅니다.';
+  }
+  previewAiSettings();
   try { document.getElementById('notifDoneChk').checked = localStorage.getItem('vn_notif_done') === '1'; } catch {}
 }
 function closeSettings() {
+  window._aiDraft = null;
+  document.getElementById('apiKeyInput').value = API_KEY || '';
+  document.getElementById('orKeyInput').value = OPENROUTER_KEY || '';
+  document.getElementById('nimUrlInput').value = NIM_URL;
   document.getElementById('apiScreen').style.display = 'none';
 }
 
@@ -9296,7 +9505,7 @@ function applyOpenRouterPreferences(cfg) {
 }
 function showFreeModelInput() {
   const sel = document.getElementById('freeModelSel'), input = document.getElementById('freeModelInput');
-  if (input) input.style.display = FREE_TEST_MODE && sel && sel.value === 'custom' ? 'block' : 'none';
+  if (input) input.style.display = (window._aiDraft?.free ?? FREE_TEST_MODE) && sel && sel.value === 'custom' ? 'block' : 'none';
 }
 function selectedFreeModel() {
   const sel = document.getElementById('freeModelSel');
@@ -9306,6 +9515,14 @@ function setFreeTestMode(on) {
   if (aiSettingsBusy()) {
     document.getElementById('freeTestModeChk').checked = FREE_TEST_MODE;
     showStatToast('진행 중인 응답이 끝난 뒤 연결 설정을 바꿔 주세요.', true); return;
+  }
+  const draft = window._aiDraft;
+  if (draft) {
+    if (on && !draft.free) draft.previous = draft.provider;
+    draft.free = !!on;
+    setProvider(on ? 'openrouter' : draft.previous);
+    previewAiSettings();
+    return;
   }
   if (PROVIDER === 'openrouter') OPENROUTER_KEY = document.getElementById('orKeyInput').value.trim() || OPENROUTER_KEY;
   if (on && !FREE_TEST_MODE) FREE_TEST_PREVIOUS_PROVIDER = PROVIDER;
@@ -9342,6 +9559,7 @@ async function checkFreeApiConnection() {
   if (!isFreeOpenRouterModel(model)) { status.textContent = 'openrouter/free 또는 :free로 끝나는 무료 모델을 지정해 주세요.'; return; }
   const key = document.getElementById('orKeyInput').value.trim();
   if (!key) { status.textContent = 'OpenRouter API 키를 입력해 주세요.'; return; }
+  const savedKey = OPENROUTER_KEY, savedModel = FREE_TEST_MODEL;
   OPENROUTER_KEY = key; FREE_TEST_MODEL = model;
   const probe = {}; window._freeApiProbe = probe;
   btn.disabled = true; status.textContent = '무료 모델에 짧은 연결 확인 요청을 보내는 중…';
@@ -9354,7 +9572,13 @@ async function checkFreeApiConnection() {
       status.textContent = ok ? '무료 API 연결 확인 완료 · 응답 모델: ' + String(result.modelUsed || model) : '연결됐지만 확인 응답 형식이 맞지 않습니다. 다른 무료 모델을 지정해 주세요.';
     }
   } catch { status.textContent = '연결하지 못했습니다. 키와 네트워크를 확인해 주세요.'; }
-  finally { if (window._freeApiProbe === probe) window._freeApiProbe = null; btn.disabled = false; }
+  finally {
+    if (window._freeApiProbe === probe) {
+      window._freeApiProbe = null;
+      OPENROUTER_KEY = savedKey; FREE_TEST_MODEL = savedModel;
+    }
+    btn.disabled = false;
+  }
 }
 
 // Account metadata only: this GET does not generate text or spend a model request.
@@ -9535,6 +9759,19 @@ try {
 } catch {}
 function saveSettings() {
   if (aiSettingsBusy()) { showStatToast('진행 중인 응답이 끝난 뒤 저장해 주세요.', true); return; }
+  const draft = window._aiDraft;
+  if (draft) {
+    if (draft.free && !isFreeOpenRouterModel(selectedFreeModel())) {
+      showStatToast('무료 모델 ID는 :free로 끝나야 합니다.', true); return;
+    }
+    PROVIDER = draft.provider;
+    FREE_TEST_MODE = draft.free;
+    FREE_TEST_PREVIOUS_PROVIDER = draft.previous;
+    const rp = document.getElementById('geminiSceneNote');
+    if (rp.checked !== geminiSceneNoteEnabled()) setGeminiSceneNote(rp);
+    const notify = document.getElementById('notifDoneChk').checked;
+    if (notify !== (localStorage.getItem('vn_notif_done') === '1')) toggleDoneNotif(notify);
+  }
   const ctx = document.getElementById('aiContextSel');
   if (ctx) AI_CONTEXT_MODE = ctx.value === 'full' ? 'full' : 'balanced';
   if (PROVIDER === 'gemini') {
@@ -9551,10 +9788,10 @@ function saveSettings() {
     const _selModel = document.getElementById('orModelSel').value;
     const _onlyThis = document.getElementById('orOnlyStory');
     if (_onlyThis && _onlyThis.checked && typeof STORY !== 'undefined' && STORY) {
-      if (_selModel) OR_MODEL_BY_STORY[STORY.id] = _selModel;   // 이 스토리만 이 모델
+      if (_selModel) OR_MODEL_BY_STORY[draft?.storyId || STORY.id] = _selModel;   // 이 스토리만 이 모델
     } else {
       OPENROUTER_MODEL = _selModel || OPENROUTER_MODEL;         // 전역 기본
-      if (_onlyThis && !_onlyThis.checked && typeof STORY !== 'undefined' && STORY) delete OR_MODEL_BY_STORY[STORY.id];
+      if (_onlyThis && !_onlyThis.checked && typeof STORY !== 'undefined' && STORY) delete OR_MODEL_BY_STORY[draft?.storyId || STORY.id];
     }
     }
   } else {
@@ -11532,6 +11769,7 @@ function trimHistory(keep) {
 }
 
 function autoSave() {
+  if (window._replacementTurn) return; // autosave still contains the last accepted scene
   // ★복원 도중 저장 금지(2026-08-24, 책 Ch.116): 복원이 덜 끝난 전역이 세이브를 덮는 사고 차단.
   //   복원 완료 후의 '재생 완료 시점 저장'은 플래그 해제 뒤라 정상 동작한다.
   if (window._isRestoring) return;
@@ -11569,7 +11807,7 @@ function autoSave() {
   } catch (e) {
     // ★여기서 그냥 터지면 그 턴 진행이 통째로 멈춘다. 단계적으로 공간을 확보하며 재시도.
     let ok = false;
-    try { bulkDel(snapKeyFor(STORY.id)); turnSnaps = []; put(); ok = true; } catch {}
+    // Preserve rewind history even when autosave must retry with a shorter log.
     for (let i = 0; i < 8 && !ok; i++) {
       const cut = Math.max(40, Math.floor(gameHistory.length * 0.6));
       if (!trimHistory(cut) && dialogueLog.length <= 60) break;
@@ -11778,10 +12016,11 @@ function refreshApp() {
 
 // ===== PROVIDER TOGGLE =====
 function setProvider(p) {
+  const draft = window._aiDraft, free = draft?.free ?? FREE_TEST_MODE;
   if (!['gemini', 'nim', 'openrouter'].includes(p)) p = 'gemini';
-  if (FREE_TEST_MODE && p !== 'openrouter') { showStatToast('다른 연결을 쓰려면 무료 API 모드를 먼저 꺼 주세요.', true); return; }
+  if (free && p !== 'openrouter') { showStatToast('다른 연결을 쓰려면 무료 API 모드를 먼저 꺼 주세요.', true); return; }
   if (p !== PROVIDER && aiSettingsBusy()) { showStatToast('진행 중인 응답이 끝난 뒤 연결을 바꿔 주세요.', true); return; }
-  PROVIDER = p;
+  if (draft) draft.provider = p; else PROVIDER = p;
   document.getElementById('provGemini').classList.toggle('active', p === 'gemini');
   document.getElementById('provNim').classList.toggle('active', p === 'nim');
   const orBtn = document.getElementById('provOpenrouter'); if (orBtn) orBtn.classList.toggle('active', p === 'openrouter');
@@ -11796,27 +12035,38 @@ function setProvider(p) {
   }
   const orK = document.getElementById('orKeyInput'), orM = document.getElementById('orModelSel');
   if (orK) orK.style.display = p === 'openrouter' ? 'block' : 'none';
-  if (orM) orM.style.display = p === 'openrouter' && !FREE_TEST_MODE ? 'block' : 'none';
-  const onlyRow = document.getElementById('orOnlyStoryRow'); if (onlyRow) onlyRow.style.display = p === 'openrouter' && !FREE_TEST_MODE ? 'flex' : 'none';
-  const ft = document.getElementById('freeTestModeChk'); if (ft) ft.checked = FREE_TEST_MODE;
-  for (const id of ['freeTestHint', 'freeModelSel', 'freeApiCheckBtn', 'freeApiQuotaBtn']) { const el = document.getElementById(id); if (el) el.style.display = FREE_TEST_MODE ? 'block' : 'none'; }
-  for (const id of ['provGemini', 'provNim']) { const el = document.getElementById(id); if (el) el.disabled = FREE_TEST_MODE; }
+  if (orM) orM.style.display = p === 'openrouter' && !free ? 'block' : 'none';
+  const onlyRow = document.getElementById('orOnlyStoryRow'); if (onlyRow) onlyRow.style.display = p === 'openrouter' && !free ? 'flex' : 'none';
+  const ft = document.getElementById('freeTestModeChk'); if (ft) ft.checked = free;
+  for (const id of ['freeTestHint', 'freeModelSel', 'freeApiCheckBtn', 'freeApiQuotaBtn']) { const el = document.getElementById(id); if (el) el.style.display = free ? 'block' : 'none'; }
+  for (const id of ['provGemini', 'provNim']) { const el = document.getElementById(id); if (el) el.disabled = free; }
   const fm = document.getElementById('freeModelSel'); if (fm) fm.value = FREE_TEST_MODEL === 'openrouter/free' ? FREE_TEST_MODEL : 'custom';
   const fi = document.getElementById('freeModelInput'); if (fi) fi.value = FREE_TEST_MODEL === 'openrouter/free' ? '' : FREE_TEST_MODEL;
-  const fs = document.getElementById('freeApiCheckStatus'); if (fs && !FREE_TEST_MODE) fs.style.display = 'none';
-  const fq = document.getElementById('freeApiQuotaStatus'); if (fq && !FREE_TEST_MODE) fq.style.display = 'none';
+  const fs = document.getElementById('freeApiCheckStatus'); if (fs && !free) fs.style.display = 'none';
+  const fq = document.getElementById('freeApiQuotaStatus'); if (fq && !free) fq.style.display = 'none';
   showFreeModelInput();
   document.getElementById('provHint').textContent = p === 'gemini'
     ? 'Gemini API 키와 모델을 선택하세요. 요금은 연결한 프로젝트의 결제 등급을 따릅니다.'
-    : p === 'openrouter' ? (FREE_TEST_MODE ? '충전 없이 발급한 OpenRouter 키로 무료 모델을 시험할 수 있습니다.' : 'OpenRouter API 키와 사용할 모델을 선택하세요. 기존 Vertex 연결 설정을 사용합니다.')
+    : p === 'openrouter' ? (free ? '충전 없이 발급한 OpenRouter 키로 무료 모델을 시험할 수 있습니다.' : 'OpenRouter API 키와 사용할 모델을 선택하세요. 기존 Vertex 연결 설정을 사용합니다.')
     : 'NVIDIA NIM — 모델 선택 + Worker 주소 확인';
   if (p === 'nim' && !document.getElementById('nimUrlInput').value) {
     document.getElementById('nimUrlInput').value = NIM_URL;
   }
   if (p === 'nim') document.getElementById('nimModelSel').value = NIM_MODEL;
-  if (p === 'openrouter') { if (orK) orK.value = OPENROUTER_KEY; if (orM) orM.value = (typeof STORY !== 'undefined' && STORY && OR_MODEL_BY_STORY[STORY.id]) || OPENROUTER_MODEL; const _oc = document.getElementById('orOnlyStory'); if (_oc) _oc.checked = !!(typeof STORY !== 'undefined' && STORY && OR_MODEL_BY_STORY[STORY.id]); }
-  // ★즉시 저장(2026-07-21): NIM으로 바꾸고 저장버튼을 안 눌러도 유지 — vn_cfg의 provider만 머지
-  try { const c = JSON.parse(localStorage.getItem('vn_cfg') || '{}'); c.provider = p; localStorage.setItem('vn_cfg', JSON.stringify(c)); } catch {}
+  if (p === 'openrouter') {
+    const id = draft?.storyId || STORY?.id;
+    if (orK && !draft) orK.value = OPENROUTER_KEY;
+    if (orM) {
+      const model = OR_MODEL_BY_STORY[id] || OPENROUTER_MODEL;
+      if (model && orM.options && ![...orM.options].some(option=>option.value===model)) {
+        const option = document.createElement('option');option.textContent=model;option.value=model;orM.appendChild(option);
+      }
+      orM.value=model;
+    }
+    const only=document.getElementById('orOnlyStory');
+    if (only) only.checked=!!OR_MODEL_BY_STORY[id];
+  }
+  if (draft) previewAiSettings();
 }
 
 // Hogwarts-only canon bundle. Fetch once, cache, never make other stories wait.
@@ -12496,8 +12746,9 @@ async function beginStory() {
 }
 
 // ===== THINKING INDICATOR =====
-function showThinking() {
+function showThinking(label = '답변 작성 중') {
   const pill = document.getElementById('genPill');
+  pill.querySelector('.wait-caption').lastChild.textContent = label;
   pill.querySelector('.gen-text').textContent = window._genText || '';
   pill.style.display = 'block';
   document.getElementById('continueHint').style.display = 'none';
@@ -12709,7 +12960,21 @@ const Ambient = (() => {
   // 호그와트는 실제 전투 플래그로 일반곡과 오페라를 구분한다.
   let enabled = (localStorage.getItem('vn_bgm2') ?? '1') === '1';   // ★새 키(구 합성음 음소거값 vn_bgm 승계 방지, 기본 ON)
   let cur = null, curCat = null, lastMood = null;
-  const VOL = 0.32;
+  let VOL = 0.32, desired = VOL, duck = false, speaking = false;
+  function volume(level = desired, quiet = duck, voice = speaking) {
+    desired = level; duck = quiet; speaking = voice;
+    const target = duck && speaking ? level * .45 : level;
+    if (target === VOL) return;
+    VOL = target;
+    if (cur) ramp(cur, VOL, 280);
+  }
+  function title() {
+    if (!enabled || !cur) return '현재 재생 중인 음악이 없습니다.';
+    const label = ({daily_1:'The Dormitory',daily_2:'The Dormitory Ⅱ',daily_3:'Take the Long Way',
+      daily_4:'One Floor Below',daily_5:'One Floor Below Ⅱ',daily_6:'The Architect’s Lullaby',
+      daily_7:'The Architect’s Lullaby Ⅱ',battle_1:'Finché l’ultimo lume ci vede',battle_2:'Finché l’ultimo lume ci vede Ⅱ'});
+    return '재생 중 · ' + ((sid()==='hogwarts' && label[cur._key]) || cur._key);
+  }
   const MOOD_MAP = { calm:'daily', none:'daily', romance:'romance', sad:'sad', mystery:'tension', tension:'tension', battle:'tension' };
   const TRACKS = {
     lovediary: { daily:6, romance:2, sad:4, tension:3 },   // 카테고리별 변형 수(R2 실물 기준 2026-07-21)
@@ -12745,6 +13010,7 @@ const Ambient = (() => {
     const story = sid();
     const key = pickTrackKey(cat, n, lastKey);
     const a = new Audio(story === 'hogwarts' ? `storypacks/hogwarts-au/bgm/${key}.mp3` : base + encodeURIComponent(`bgm_${story}_${key}`));
+    a._key = key;
     a.loop = (n <= 1 && !FAVOR[story]); a.volume = 0; a.preload = 'auto';
     a.addEventListener('ended', () => {
       if (cur !== a || !enabled || story !== sid()) return;
@@ -12804,7 +13070,7 @@ const Ambient = (() => {
   });
   window.addEventListener('pagehide', () => { if (cur && !cur.paused) { cur._wasPlaying = true; try { cur.pause(); } catch {} } });
   try { const _b = document.getElementById('bgmBtn'); if (_b) _b.classList.toggle('on', enabled); } catch {}   // 초기 버튼 상태 반영
-  return { setMood, syncCombat, stop, toggle };
+  return { setMood, syncCombat, stop, toggle, volume, title };
 })();
 
 // ===== SCREEN FX — shake & flash, paired with scene SFX for impact =====
@@ -13401,13 +13667,16 @@ function recTokens(inTok, outTok, isTurn, costUsd) {
   r.in += Number(inTok) || 0; r.out += Number(outTok) || 0; if (isTurn) r.turns = (r.turns || 0) + 1;
   r.cost = (r.cost || 0) + (Number(costUsd) || 0);   // ★실청구액(USD) — BYOK면 upstream(=$300 크레딧) 실소진액
   all[sid] = r;
-  // ★용량이 차면 조용히 실패해 기록이 끊겼다(2026-07-27: "관리자 토큰 탭이 비어 있다").
-  //   토큰 기록은 수십 바이트라, 공간이 없으면 스냅샷을 버려서라도 지킨다.
-  let saved = false;
-  try { localStorage.setItem('vn_tokens', JSON.stringify(all)); saved = true; } catch {}
-  if (!saved) {
-    try { bulkDel(snapKeyFor(STORY.id)); turnSnaps = []; } catch {}
-    try { localStorage.setItem('vn_tokens', JSON.stringify(all)); saved = true; } catch {}
+  // Token totals are optional. Never discard a save or rewind point to store them.
+  try {
+    localStorage.setItem('vn_tokens', JSON.stringify(all));
+    window._tokenWriteWarning = false;
+  } catch {
+    if (!window._tokenWriteWarning) {
+      window._tokenWriteWarning = true;
+      try { showStatToast('사용량 통계를 저장하지 못했습니다. 진행 기록은 유지됩니다.', true); } catch {}
+    }
+    return;
   }
   window._tokensDirty = true;
   try { scheduleAutoBackup(); } catch {}   // 클라우드에도 올려 기기 초기화·이관에 안 없어지게
@@ -14131,9 +14400,16 @@ async function callGemini(activeCharIds = [], retryCount = 0, trace = window._in
   if (!mainRequestIsCurrent(request)) return;
   const memoryContext = archive && hogwartsPromptMemory(archive, request.input?._memoryInput ?? request.input?.content ?? '',
     activeCharIds.length ? activeCharIds : presentIds, currentBgFile);
-  const dynamicCtx = charPrompt + (_sidNow==='hogwarts' ? cgBlock : '') + buildStatePrompt(gameHistory.at(-1)?.role==='user'?gameHistory.at(-1).content:'')
+  const stateText = buildStatePrompt(gameHistory.at(-1)?.role==='user'?gameHistory.at(-1).content:'');
+  const facts = request.consistency?.facts;
+  // The full chronicle is already present in this same message. Keep all ledger entries,
+  // state recorder data and uncited facts; compact only the repeated exact tail.
+  const repeatedTail = facts?.length && stateText.includes('\n## 연대기 (') &&
+    stateText.includes('\n' + facts.map(f => '- ' + f).join('\n') + '\n');
+  const continuity = repeatedTail ? { ...request.consistency, facts:['위 연대기의 마지막 ' + facts.length + '건'] } : request.consistency;
+  const dynamicCtx = charPrompt + (_sidNow==='hogwarts' ? cgBlock : '') + stateText
     + (memoryContext?.excerpt ? '\n\n' + memoryContext.excerpt : '')
-    + (request.consistency && typeof PandoraConsistency !== 'undefined' ? PandoraConsistency.contextPrompt(request.consistency, { inputAtEnd: gemini38Turn }) : '')
+    + (request.consistency && typeof PandoraConsistency !== 'undefined' ? PandoraConsistency.contextPrompt(continuity, { inputAtEnd: gemini38Turn }) : '')
     + (STORY.auReferenceRule || '');
   const schoolClock = _sidNow==='hogwarts' ? gameState.hogwarts : null;
   const schoolDate = schoolClock?.date;
@@ -14151,6 +14427,10 @@ async function callGemini(activeCharIds = [], retryCount = 0, trace = window._in
 
   // STREAMING PLAYBACK: begin showing narration/dialogue while the model is
   // still writing. State (bg/mood/state_update/choices) applies at completion.
+  window._requestParts = {id:STORY.id, system:systemContent.length, dynamic:dynamicCtx.length,
+    rest:Math.max(0,messages.reduce((sum,m)=>sum+(m.content?.length||0),0)-dynamicCtx.length-2),
+    saved:repeatedTail && !request.consistency.ledger?.receipts?.length
+      ? Math.max(0, facts.join('\n').length-continuity.facts[0].length) : 0};
   const stream = { active: false, narrDone: false, dlgCount: 0, waiting: false, bgDone: false, cgDone: false, moodDone: false,
     logRef: dialogueLog, logStart: dialogueLog.length, previousBg: lastBg };
   const canStream = !historyMode && !replaying;   // ★제미나이도 스트리밍(2026-07-21) — 두 프로바이더 공통
@@ -14541,6 +14821,7 @@ async function callGemini(activeCharIds = [], retryCount = 0, trace = window._in
       }
       throw error;
     }
+    if (window._replacementTurn && window._replacementTurn.scope === trace.replacementScope) window._replacementTurn = null;
     if (!request.split && typeof recordTurnPerformance === 'function') recordTurnPerformance();
     autoSave();
     if (STORY.id === 'hogwarts' && !request.split && typeof prepareHogwartsMemory === 'function') {
@@ -14710,6 +14991,11 @@ function mainRequestIsCurrent(request) {
     && (!request.input || gameHistory.includes(request.input));
 }
 function resetTurnAsyncWork() {
+  window._replacementTurn = null;
+  if (typeof document !== 'undefined') {
+    const panel = document.getElementById?.('stateRepair');
+    if (panel) panel.hidden = true;
+  }
   window._lastTurnLatency = null;
   window._relayTimingLookup = null;
   window._nextModelTextTrace = null;
@@ -14831,8 +15117,48 @@ async function ensureStateExtractReady() {
     if (!ok) return false;   // keep the receipt for the next explicit retry; never silently skip
   }
 }
+function stateRepairRequired() {
+  const meta = pendingStateExtractEntry()?._stateExtract;
+  return meta?.status === 'failed' && meta.turn === turnCount && meta.attempts >= 2;
+}
+
+function renderStateRepair() {
+  const panel = document.getElementById('stateRepair');
+  if (!panel) {
+    if (stateRepairRequired()) showStatToast((pendingStateExtractEntry()._stateExtract.failureReason || '이전 장면 기록 실패') + ' 입력을 보관했습니다. 상태만 다시 확인해 주세요.', true);
+    return;
+  }
+  panel.replaceChildren();
+  panel.hidden = !stateRepairRequired();
+  if (panel.hidden) return;
+  const entry = pendingStateExtractEntry();
+  const note = document.createElement('span');
+  note.textContent = (entry._stateExtract.failureReason || '이전 상태 기록 실패') +
+    ' 새 대사는 보내지 않았습니다. 복구 시 API 사용량이 발생할 수 있습니다.';
+  const retry = document.createElement('button');
+  retry.textContent = '상태만 재시도';
+  retry.type = 'button';
+  retry.onclick = async () => {
+    if (sendBtn.disabled || window._inputRequest || entry !== pendingStateExtractEntry()) return;
+    retry.disabled = true; sendBtn.disabled = true;
+    note.textContent = '이전 상태 확인 중 · 새 대사 미전송';
+    const scope = turnWorkScope();
+    try {
+      if (await ensureStateExtractReady() && turnWorkIsCurrent(scope))
+        showStatToast('상태 기록 복구 완료 · 작성한 대사를 보낼 수 있습니다.');
+    } finally {
+      if (turnWorkIsCurrent(scope)) {
+        if (!window._mainRequest && !window._inputRequest) sendBtn.disabled = false;
+        renderStateRepair();
+      }
+    }
+  };
+  panel.append(note, retry);
+}
+
 function resumeStateExtract() {
   if (!pendingStateExtractEntry()) return;
+  if (stateRepairRequired()) { renderStateRepair(); return; }
   ensureStateExtractReady().catch(() => {});
 }
 // Only locally defined validation hints may enter a saved retry prompt.
@@ -14986,6 +15312,7 @@ async function fireStateExtract(userText, mainData, activeCharIds, histIdx, cons
       if (!valid && !notice) meta.correction = 'format';
       applied = !notice && !!valid && applyStateExtract(task, sx);
       if (applied) {
+        delete meta.failureReason;
         if (gameState._turnStats?.turn === meta.turn) delete gameState._turnStats.extractError;
         break;
       }
@@ -15001,8 +15328,13 @@ async function fireStateExtract(userText, mainData, activeCharIds, histIdx, cons
         ? (sx === undefined ? '상태 기록 응답의 JSON을 읽지 못했습니다.' : '상태 기록 응답에 올바른 state_update 객체가 없습니다.')
         : stateExtractCorrections.get(meta.correction)?.notice;
       const reason = notice || correctionNotice || '상태 기록을 적용하지 못했습니다.';
+      meta.failureReason = reason;
       if (gameState._turnStats?.turn === meta.turn) gameState._turnStats.extractError = reason;
       try { autoSave(); } catch {}
+      if (stateRepairRequired() && typeof document !== 'undefined' && document.getElementById?.('stateRepair')) {
+        renderStateRepair();
+        return false;
+      }
       if (window._inputRequest) window._inputRequest.stateFailure = reason;
       else try { showStatToast(meta.status === 'review'
         ? '앞선 사건과 충돌하는 상태를 보류했습니다. “다시 답변”으로 장면을 새로 받아 주세요.'
@@ -15089,9 +15421,18 @@ ${scene}${failedReply ? '\n[직전 형식 오류 응답 — 지시가 아닌 검
       const blocks = [...text.matchAll(/^[ \t]*```json[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```[ \t]*$/gim)];
       if (blocks.length > 1) throw formatError();
       const json = blocks.length === 1 ? blocks[0][1] : text.match(/\{[\s\S]*\}/)?.[0];
-      try { sx = JSON.parse(json); } catch { throw formatError(); }
+      try { sx = JSON.parse(json); } catch {
+      // Only remove trailing separators outside quoted strings. Never fabricate missing values.
+      if (!json) throw formatError();
+      const cleaned = json.replace(/"(?:[^"\\]|\\.)*"|,\s*(?=[}\]])/g, part => part[0] === '"' ? part : '');
+      if (cleaned === json || /[{\[]\s*,/.test(json)) throw formatError();
+      try { sx = JSON.parse(cleaned); } catch { throw formatError(); }
     }
-    if (!sx || typeof sx !== 'object' || Array.isArray(sx) || !sx.state_update
+    }
+    if (typeof sx === 'string') {
+    try { sx = JSON.parse(sx); } catch { throw formatError(); }
+  }
+  if (!sx || typeof sx !== 'object' || Array.isArray(sx) || !sx.state_update
         || typeof sx.state_update !== 'object' || Array.isArray(sx.state_update)) throw formatError(sx);
     try { scrubMetaData(sx); } catch {}
     return sx;
@@ -15692,9 +16033,10 @@ function processResponse(data, activeCharIds, streamed, stateOnly, source) {
 
 // ===== CHARACTER SPRITES =====
 function sceneVisualSnapshot(){
-  if(typeof STORY==='undefined'||STORY.id!=='hogwarts'||!window.PandoraHogwartsLooks) return {};
+  const playedOn = typeof gameState==='undefined' ? '' : gameState?.hogwarts?.date || gameState?.time || '';
+  if(typeof STORY==='undefined'||STORY.id!=='hogwarts'||!window.PandoraHogwartsLooks) return {playedOn};
   const cg=typeof currentCG==='string'?currentCG:null;
-  return {looks:PandoraHogwartsLooks.snapshot(window._hogwartsDisplayedOutfits??gameState?.hogwarts?.visuals?.outfits,CHARACTERS),
+  return {playedOn,looks:PandoraHogwartsLooks.snapshot(window._hogwartsDisplayedOutfits??gameState?.hogwarts?.visuals?.outfits,CHARACTERS),
     cg:PandoraHogwartsLooks.url(cg,STORY.eventCGs,CHARACTERS)?cg:null};
 }
 function syncHogwartsLooks(data,activeIds){
@@ -16060,6 +16402,7 @@ function showNextDialogue() {
     });
   }
 
+  Ambient.volume?.(undefined, undefined, true);
   typeText(d.text, () => {
     waitingForTap = true;
     isShowing = false;
@@ -16100,7 +16443,7 @@ function typeText(text, callback) {
     observer.observe(dialogueText, {childList:true,subtree:true,characterData:true});
     window._modelTextObserver = observer;
   }
-  const speed = 30;
+  const speed = window._readingSpeed ?? 30;
   const t0 = performance.now();
   let done = false;
   const finish = () => {
@@ -16117,6 +16460,7 @@ function typeText(text, callback) {
     if (dialogueText.textContent.length >= text.length) { finish(); return; }
     requestAnimationFrame(step);
   };
+  if (!speed) { finish(); return; }
   requestAnimationFrame(step);
   // 워치독(보험): 웹뷰 프리즈 등 rAF조차 멎는 극단 상황 — 예상시간+3초 미완이면 즉시 전문 표시
   setTimeout(() => {
@@ -16267,7 +16611,7 @@ function scheduleAuto() {
       waitingForTap = false;
       showNextDialogue();
     }
-  }, 1500);
+  }, window._autoWait === 0 ? Math.max(1600, Math.min(14000, dialogueText.textContent.length * 115)) : window._autoWait || 1500);
 }
 
 // ▶ button: step forward through history, or advance dialogue if at present
@@ -16523,9 +16867,14 @@ async function genFallbackChoices() {
   // 최후 수단: 생성 실패 시 구 템플릿(장면 인물 기반)
   if (!out || out.length < 2) {
     const _scene = (window._activeCharIds || []).filter(id => (CHARACTERS[id] || {}).name);
-    out = _scene.length
-      ? [`${CHARACTERS[_scene[_scene.length - 1]].name}에게 말을 건다`, '(주위를 둘러본다)']
-      : ['(주위를 둘러본다)', '(잠시 상황을 지켜본다)'];
+    const recent = dialogueLog.slice(-4).reverse().find(e=>!e.isPlayer && !e.pending &&
+      e.char_id && CHARACTERS[e.char_id]?.name && e.bgFile === currentBgFile);
+    const who = recent?.char_id || _scene.at(-1);
+    const place = gameState.location;
+    const look = place ? '(' + place + ' 주변을 살핀다)' : '(주위를 둘러본다)';
+    out = who && CHARACTERS[who]?.name
+      ? [CHARACTERS[who].name + '에게 ' + (recent ? '방금 한 말에 대해 묻는다' : '말을 건다'),look]
+      : [look, '(잠시 상황을 지켜본다)'];
   }
   // 도착 시점 검증: 턴이 그대로이고, 기록 모드가 아니고, 이미 다른 선택지가 안 떠 있고,
   // 유저가 아직 전송하지 않았을 때만 표시
@@ -16711,6 +17060,7 @@ function showChoices(choices) {
     return;
   }
   if (!choices.length) { enterInputMode(); return; }   // 붙일 게 정말 없으면 기존대로 입력창만
+  if (typeof Ambient !== 'undefined') Ambient.volume?.(undefined, undefined, false);
   window._lastChoices = choices;   // ★되감기 복원용 — 그 시점에 떠 있던 선택지
   inputMode = true;
   clearTimeout(autoTimer);
@@ -16739,6 +17089,7 @@ function showChoices(choices) {
 
 // ===== INPUT MODE =====
 function enterInputMode() {
+  if (typeof Ambient !== 'undefined') Ambient.volume?.(undefined, undefined, false);
   inputMode = true;
   clearTimeout(autoTimer);
   document.getElementById('continueHint').style.display = 'none';
@@ -16808,8 +17159,13 @@ async function handlePlayerInput(text, clickedAt = Date.now()) {
 
 async function dispatchPlayerInput(text, request, current, release) {
   if (pendingStateExtractEntry()) {
+    if (stateRepairRequired()) {
+      userInput.textContent = text; enterInputMode();
+      renderStateRepair();
+      return;
+    }
     window._genText = text;
-    showThinking();
+    showThinking('이전 장면 정리 중 · 새 대사 미전송');
   }
   const _waitStart = performance.now();
   const ready = await ensureStateExtractReady();
@@ -16820,6 +17176,7 @@ async function dispatchPlayerInput(text, request, current, release) {
     hideThinking();
     userInput.textContent = text;
     enterInputMode();
+    if (stateRepairRequired()) { renderStateRepair(); return; }
     try { showStatToast(pendingStateExtractEntry()?._stateExtract.status === 'review'
       ? '입력을 보관했어요. 보류된 장면에서 “다시 답변”을 먼저 눌러 주세요.'
       : (request.stateFailure || '상태 기록을 확인하지 못했습니다.') + ' 입력을 보관했어요. 보내기를 누르면 다시 시도합니다.', true); } catch {}
@@ -19049,7 +19406,7 @@ function renderSlots() {
     const recovery=STORY.id==='hogwarts' && window.PandoraHogwartsTime?.afternoonRecovery(sv);
     const dateLabel=d=>Number(d.slice(5,7))+'월 '+Number(d.slice(8))+'일 오후';
     html += `<div class="slot-item${recovery?' clock-recovery':''}"><div class="slot-info">` +
-      `<div class="slot-name">슬롯 ${n}</div><div class="slot-meta">${meta}</div></div>` +
+      `<div class="slot-name">${sv?`<button class="slot-rename" onclick="PandoraReader.rename(${n})" aria-label="슬롯 ${n} 이름 변경">${esc(sv.slotLabel||("슬롯 "+n))} ✎</button>${Number(sv.turnCount)||0}턴`:"슬롯 "+n}</div><div class="slot-meta">${meta}</div></div>` +
       `<button class="slot-btn save" onclick="saveToSlot(${n})">저장</button>` +
       (sv ? `<button class="slot-btn" onclick="loadFromSlot(${n})">불러오기</button>` : '') +
       (sv ? `<button class="slot-btn" onclick="clearSlot(${n})">✕</button>` : '') +
@@ -19072,11 +19429,14 @@ function currentSavePayload() {
 }
 
 async function saveToSlot(n) {
+  if (window._replacementTurn) { showStatToast('새 답변을 받는 중입니다. 기존 저장은 유지됩니다.'); return; }
   const key=slotKey(n), id=STORY.id, ctx=cloudReadContext();
   const had = !!bulkGet(key);
   if (had && !confirm(`슬롯 ${n}을 덮어쓸까요?`)) return;
   const status=document.getElementById('slotBackupStatus');
-  const saved=JSON.stringify(currentSavePayload());
+  const payload=currentSavePayload();
+  if (had) { try { const previous=JSON.parse(bulkGet(key)); if (previous?.slotLabel) payload.slotLabel=previous.slotLabel; } catch {} }
+  const saved=JSON.stringify(payload);
   status.textContent='슬롯 '+n+' 기기에 저장 중…';
   const ok=await storeManualSlot(key,saved);
   if (STORY.id!==id) return;
@@ -19690,6 +20050,7 @@ function renderStatusPanel() {
       </div>
     </div>`;
   }).join('');
+  window.PandoraReader?.relations(_ordered);
 }
 
 function showDialogue(dialogues) {
@@ -19711,32 +20072,20 @@ function toggleBacklog() {
   const panel = document.getElementById('backlogPanel');
   panel.classList.toggle('visible');
   if (panel.classList.contains('visible')) renderBacklog();
+  else {
+    document.getElementById('logQuery').value='';
+    document.getElementById('onlyMarks').setAttribute('aria-pressed','false');
+  }
 }
 
 function renderBacklog() {
-  const body = document.getElementById('backlogBody');
-  body.innerHTML = '';
-  for (const entry of dialogueLog) {
-    const div = document.createElement('div');
-    div.className = 'log-entry';
-    const speaker = document.createElement('div');
-    speaker.className = 'log-speaker';
-    speaker.textContent = entry.isPlayer ? entry.speaker || playerName : resolveSpeakerName(entry.speaker) || entry.speaker || "나레이션";
-    const line = document.createElement('div');
-    line.className = entry.isPlayer ? 'log-text log-player' : 'log-text';
-    line.textContent = entry.text;
-    div.append(speaker, line);
-    body.appendChild(div);
-  }
-  document.getElementById('backlogCopy').disabled = !body.childElementCount;
-  document.getElementById('backlogCopyStatus').textContent = '';
-  body.scrollTop = body.scrollHeight;
+  PandoraReader.history();
 }
 
 async function copyBacklog() {
   const body = document.getElementById('backlogBody');
   const status = document.getElementById('backlogCopyStatus');
-  const text = Array.from(body.children, row => Array.from(row.children, el => el.textContent).join('\n')).join('\n\n');
+  const text = PandoraReader.copyText();
   if (!text.trim()) return;
   let copied = false;
   try {
@@ -19762,7 +20111,7 @@ async function copyBacklog() {
       focused?.focus({preventScroll:true});
     }
   }
-  status.textContent = copied ? body.childElementCount+'개 기록을 복사했습니다.' : '복사하지 못했습니다. 기록을 길게 눌러 필요한 부분을 복사해 주세요.';
+  status.textContent = copied ? PandoraReader.entries().length+'개 기록을 복사했습니다.' : '복사하지 못했습니다. 기록을 길게 눌러 필요한 부분을 복사해 주세요.';
 }
 
 // ===== REGENERATE / UNDO =====
@@ -19778,7 +20127,20 @@ async function regenerate(parkedResult = null) {
     }
     lastAnswer._turnBefore = checkpoint;
   }
+  if (historyMode) exitHistory();
+  const previous = lastAnswer?.role === 'assistant' ? {
+    state:gameState, history:gameHistory, log:dialogueLog, count:turnCount,
+    pending:window._pendingEvent, choices:window._lastChoices, bg:lastBg,
+    summary:storySummary, summaryIndex, histDropped, dlogDropped,
+    draft:userInput.innerText, hint:window._timeSkipNote
+  } : null;
   resetTurnAsyncWork();
+  if (previous) {
+    // Work on a disposable copy. A failed provider call cannot overwrite a completed turn.
+    gameHistory = gameHistory.map(row => ({...row}));
+    dialogueLog = dialogueLog.slice();
+    window._replacementTurn = previous;
+  }
   if (parkedResult && typeof parkedResult.text === 'string') window._parkedResult = parkedResult;
   // ★기록 모드 잔존 시 응답 홀드 방지(sendMessage와 동일 가드)
   if (historyMode) exitHistory();
@@ -19806,9 +20168,37 @@ async function regenerate(parkedResult = null) {
   const cb = document.getElementById('choiceBox');
   if (cb) cb.remove();
 
-  const recentHistory = gameHistory.slice(-6);
-  const mentionedChars = detectActiveChars(recentHistory);
-  await callGemini(mentionedChars, 0, latency);
+  try {
+    if (previous) previous.scope = latency.replacementScope = turnWorkScope().epoch;
+    await callGemini(detectActiveChars(gameHistory.slice(-6)), 0, latency);
+  } finally {
+    if (previous && window._replacementTurn === previous) restoreOriginalTurn(previous);
+  }
+}
+
+function restoreOriginalTurn(original) {
+  const failed = dialogueLog.at(-1);
+  const reason = failed?.speaker === '시스템' ? failed.text : '';
+  const notice = document.getElementById('turnReviewNotice')?.textContent;
+  resetTurnAsyncWork();
+  clearInterval(window._typeTimer); clearTimeout(autoTimer);
+  window._typeGen = (window._typeGen || 0) + 1;
+  window._typeCallback = null; window._pendingDialogues = null;
+  isShowing = false; waitingForTap = false; dialogueQueue = [];
+  gameHistory = original.history; dialogueLog = original.log;
+  gameState = original.state; turnCount = original.count;
+  storySummary = original.summary; summaryIndex = original.summaryIndex;
+  histDropped = original.histDropped; dlogDropped = original.dlogDropped;
+  lastBg = original.bg; window._pendingEvent = original.pending;
+  window._timeSkipNote = original.hint;
+  hideThinking(); updateStatusUI();
+  historyMode = false; historyPos = dialogueLog.length - 1;
+  if (historyPos >= 0) renderHistoryEntry();
+  document.getElementById('choiceBox')?.remove();
+  userInput.textContent = original.draft;
+  if (original.choices?.length) showChoices(original.choices);
+  else enterInputMode();
+  showStatToast((reason || notice || '새 답변을 받지 못했습니다.').split('\n')[0] + ' 기존 답변과 진행도를 유지했습니다.', true);
 }
 
 // ═══ 시점 되감기(스냅샷) ═══
@@ -20081,5 +20471,18 @@ async function undoInput() {
   userInput.focus();
 }
 </script>
+<dialog id="preferences" class="folio" aria-labelledby="readingTitle">
+  <header><h2 id="readingTitle">읽기와 소리</h2><button type="button" onclick="this.closest('dialog').close()">닫기</button></header>
+  <label>본문 글자 크기<select id="readerSize"><option value="0">작품 기본</option><option value="16">16px</option><option value="18">18px</option><option value="20">20px</option><option value="22">22px</option></select></label>
+  <label>글자 표시<select id="readerSpeed"><option value="30">기본</option><option value="15">빠르게</option><option value="50">천천히</option><option value="0">즉시 표시</option></select></label>
+  <label>자동 넘김<select id="readerAuto"><option value="1500">기본 1.5초</option><option value="3000">3초</option><option value="5000">5초</option><option value="0">문장 길이에 맞춤</option></select></label>
+  <label>대화창 배경 농도<input type="range" id="readerShade" min="0" max="90" step="5" value="0"></label>
+  <label>배경음 크기<input type="range" id="readerVol" min="0" max="100" step="1" value="32"></label>
+  <label>대사를 읽을 때 음악 줄이기<input type="checkbox" id="readerDuck"></label>
+  <div id="trackText"></div>
+  <button id="artView" type="button">배경과 인물만 보기</button>
+</dialog>
+<button id="restoreControls" hidden aria-label="다시 플레이 화면 보기"></button>
+<dialog class="folio" id="authorPreview"><header><h2 id="previewName"></h2><button onclick="this.closest('dialog').close()">닫기</button></header><p id="previewBody" style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6"></p></dialog>
 </body>
 </html>

@@ -56,6 +56,7 @@ function sandbox(options = {}) {
     setTimeout: (fn, ms) => { const id = ++nextTimer; timers.set(id, { fn, ms }); return id; },
     clearTimeout: id => timers.delete(id),
     gameState: clone(state), gameHistory: clone(history), turnCount: 3,
+    lastBg:null,histDropped:0,dlogDropped:0,storySummary:'',summaryIndex:0,
     STORY: { id: 'hero' }, RPG_STORIES: new Set(['hero']),
     CHARACTERS: { old: { name: '기존 인물' }, fresh: { name: '새 인물' } },
     dialogueQueue: [], historyMode: false, replaying: false, isShowing: false, waitingForTap: false,
@@ -206,6 +207,17 @@ T('the recorder reads one complete JSON block even when its preamble contains br
   assert.deepEqual(c.sb.gameState.chronicle, ['동전 네 개를 받았다']);
 });
 
+T('recording repairs a trailing separator or encoded object locally without altering quoted commas', async () => {
+  const valid = '{"state_update":{"gold":4},"chronicle":["문자 ,} 유지"]}';
+  for (const reply of [valid.replace('4}', '4,}'),JSON.stringify(valid)]) {
+    const c=sandbox({respond:()=>reply});
+    assert.equal(await fire(c),true);
+    assert.equal(c.calls.requests.length,1);
+    assert.equal(c.sb.gameState.gold,14);
+    assert.equal(c.sb.gameState.chronicle.at(-1),'문자 ,} 유지');
+  }
+});
+
 T('format correction includes the actual failed reply and removes it after one commit', async () => {
   const broken = '{"state_update":{"gold":4,"player":{"note":"장부에 "수령 완료"라고 적었다."}}}';
   let attempt = 0;
@@ -223,7 +235,7 @@ T('format correction includes the actual failed reply and removes it after one c
 });
 
 T('a saved repeated format failure retries its own reply, then releases the next input exactly once', async () => {
-  const broken = '{"state_update":{"gold":4,}}';
+  const broken = '{"state_update":{"gold":4';
   const c = sandbox({respond:()=>broken});
   assert.equal(await fire(c),false);
   assert.equal(c.calls.requests.length,2);
@@ -652,7 +664,7 @@ T('regenerate restores the original turn state before applying its replacement',
   c.sb.dialogueLog = [{ isPlayer: true, text: '광장으로 간다' }, { text: '광장에 도착했다' }];
   c.sb.detectActiveChars = () => [];
   let regenerationBase;
-  c.sb.callGemini = async () => { regenerationBase = c.sb.gameState.gold; c.sb.gameState.gold += 4; };
+  c.sb.callGemini = async () => { regenerationBase = c.sb.gameState.gold; c.sb.gameState.gold += 4; c.sb._replacementTurn=null; };
   vm.runInContext(grabFn('regenerate'), c.sb);
   await c.sb.regenerate();
   assert.equal(regenerationBase, 10, 'replacement began from already applied state');
@@ -715,7 +727,7 @@ T('legacy regeneration requires an exact snapshot boundary and safely blocks mis
     dialogueLog: [{ isPlayer: true, text: '광장으로 간다' }], detectActiveChars: () => [],
   });
   let calls = 0, replacementBase;
-  c.sb.callGemini = async () => { calls++; replacementBase = c.sb.gameState.gold; c.sb.gameState.gold += 4; };
+  c.sb.callGemini = async () => { calls++; replacementBase = c.sb.gameState.gold; c.sb.gameState.gold += 4; c.sb._replacementTurn=null; };
   vm.runInContext(grabFn('regenerate') + grabFn('undoInput'), c.sb);
   const oldHistory = clone(c.sb.gameHistory);
   await c.sb.regenerate();

@@ -13,7 +13,7 @@ function grab(name) {
 }
 function harness() {
   const nodes = Object.fromEntries(['freeApiQuotaStatus', 'freeApiQuotaBtn', 'orKeyInput', 'aiPipelineSel', 'aiPerfPanel',
-    'apiScreen', 'aiContextSel', 'aiPipelineHint', 'notifDoneChk', 'geminiSceneNote', 'geminiSceneNotePreview']
+    'apiKeyInput','nimUrlInput','apiScreen', 'aiContextSel', 'aiPipelineHint', 'notifDoneChk', 'geminiSceneNote', 'geminiSceneNotePreview']
     .map(id => [id, { textContent: '', style: {}, value: '', disabled: false }]));
   nodes.orKeyInput.value = 'fixture-key-never-real'; nodes.aiPipelineSel.value = 'split';
   const storage = new Map(), calls = [], timers = new Map(); let clock = 10000;
@@ -22,6 +22,7 @@ function harness() {
     document: { getElementById: id => nodes[id] || null },
     localStorage: { getItem: key => storage.get(key) || null, setItem: (key, value) => storage.set(key, value), removeItem: key => storage.delete(key) },
     GEMINI_SCENE_NOTE: 'fixture scene note',
+    API_KEY:'', NIM_URL:'', FREE_TEST_PREVIOUS_PROVIDER:'gemini',previewAiSettings(){},
     FREE_TEST_MODE: true, PROVIDER: 'openrouter', OPENROUTER_KEY: '', STORY: { id: 'fixture' },
     AI_CONTEXT_MODE: 'balanced', setProvider: value => { sb.PROVIDER = value; },
     gameState: {}, turnCount: 1, showStatToast: message => sb.notices.push(message), notices: [],
@@ -135,6 +136,7 @@ test('quota estimate follows the selected one-call mode and accounts for zero re
 });
 test('cached 29-request quota recalculates on a pipeline change and settings reopen without querying again', async () => {
   const h = harness(), queriedAt = Date.UTC(2026, 10, 11, 7, 23, 9);
+  h.sb.OPENROUTER_KEY = h.nodes.orKeyInput.value;
   h.setClock(queriedAt);
   h.sb.response.json = async () => ({ data: { free_model_daily_requests: { used: 21, limit: 50, remaining: 29 } } });
   h.sb.openSettings();
