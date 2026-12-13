@@ -44,7 +44,7 @@
     setHomeFilter(active ? '전체' : '즐겨찾기');
     el('genreChips').scrollIntoView({block:'start'});
   };
-  const settings = ['Size','Speed','Auto','Shade','Vol','Duck'];
+  const settings = ['Font','Size','Speed','Auto','Shade','Vol','Duck'];
   for (const id of settings) {
     const field = el('reader'+id), saved = get(storyLabel(id));
     if (saved !== null) {
@@ -55,6 +55,7 @@
   function apply() {
     const value = id => Number(el('reader'+id).value);
     const style = document.documentElement.style;
+    document.documentElement.dataset.readingFont = el('readerFont').value;
     if (value('Size')) style.setProperty('--reading-size',value('Size')+'px');
     else style.removeProperty('--reading-size');
     style.setProperty('--shade',value('Shade')/100);

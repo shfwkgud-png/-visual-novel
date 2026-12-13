@@ -1345,9 +1345,18 @@ async function libraryNavigationCheck(ctx) {
     assert.ok(await page.locator('#rowAllCards .mini-card').count()>1);
     assert.ok(await page.evaluate(async()=> (await document.fonts.load('600 16px "Pretendard Variable"','판도라')).length>0));
     const designs=()=>page.evaluate(()=>[document.documentElement.dataset.homeDesign,document.documentElement.dataset.playDesign]);
-    const readingFont=()=>page.locator('#dialogueText').evaluate(el=>getComputedStyle(el).fontFamily);
+    const checkOriginalFont=async()=> {
+      const font=await page.locator('#dialogueText').evaluate(el=>{
+        const s=getComputedStyle(el);
+        return [s.fontFamily,parseFloat(s.fontSize)/parseFloat(getComputedStyle(document.documentElement).fontSize),
+          s.fontWeight,parseFloat(s.lineHeight)/parseFloat(s.fontSize)];
+      });
+      assert.match(font[0],/Noto Serif KR/);
+      assert.ok(Math.abs(font[1]-0.92)<0.001 && Math.abs(font[3]-1.75)<0.001);
+      assert.equal(font[2],'400');
+    };
     assert.deepEqual(await designs(),['a','b']);
-    assert.match(await readingFont(),/Pretendard Variable/);
+    await checkOriginalFont();
     await page.locator('#tabMy').click();
     await page.locator('#homeDesignBtn').click();
     await page.locator('input[name=homeDesign][value=b]').check();
@@ -1358,7 +1367,7 @@ async function libraryNavigationCheck(ctx) {
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('#libraryHeader').waitFor({state:'visible'});
     assert.deepEqual(await designs(),['b','a']);
-    assert.match(await readingFont(),/Noto Serif KR/);
+    await checkOriginalFont();
     await page.locator('#tabMy').click();
     await page.locator('#homeDesignBtn').click();
     await page.locator('input[name=homeDesign][value=a]').check();
@@ -2653,6 +2662,12 @@ async function readerProtectionChecks(origin,mobile) {
       const before=await page.evaluate(()=>gameHistory.map(e=>e.content));
       await open('moreBtn');await open('readOptions');
       await page.locator('#readerSize').selectOption('18');
+      await page.locator('#readerFont').selectOption('sans');
+      assert.match(await page.locator('#dialogueText').evaluate(el=>getComputedStyle(el).fontFamily),/Pretendard Variable/);
+      assert.equal(await page.evaluate(()=>localStorage.getItem('vn_reader_Font')),'sans');
+      await page.locator('#readerFont').selectOption('serif');
+      assert.match(await page.locator('#dialogueText').evaluate(el=>getComputedStyle(el).fontFamily),/Noto Serif KR/);
+      assert.equal(await page.locator('#dialogueText').evaluate(el=>getComputedStyle(el).fontSize),'18px');
       await page.locator('#readerSpeed').selectOption('0');
       await open('artView');await open('restoreControls');
       await page.getByRole('button',{name:'대화 기록',exact:true}).click();
