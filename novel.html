@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-home-design="a" data-play-design="b">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128">
+<meta name="pandora-build" content="1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -119,8 +119,6 @@
   #libraryHeader {display:flex;align-items:center;gap:20px;flex:none;padding:calc(6px + env(safe-area-inset-top)) max(18px,calc((100% - 1160px)/2)) 6px;background:var(--bg);}
   .library-brand,.search-toggle,.tab-btn {border:0;background:transparent;color:inherit;cursor:pointer;}
   .library-brand {display:inline-flex;align-items:center;gap:8px;padding:6px 0;font-size:25px;font-weight:830;letter-spacing:-.07em;}
-  .brand-mark {display:inline-block;width:19px;height:23px;border-radius:5px 9px 8px 2px;background:#3a63db;transform:skew(-12deg);position:relative;}
-  .brand-mark::after {content:'';position:absolute;right:4px;top:5px;width:7px;height:7px;background:#fff;border-radius:2px 3px 3px 1px;}
   .search-toggle {margin-left:auto;width:44px;height:44px;display:grid;place-items:center;}
   .search-icon {width:17px;height:17px;border:2px solid currentColor;border-radius:50%;display:inline-block;position:relative;flex:none;}
   .search-icon::after {content:'';position:absolute;right:-5px;bottom:-3px;width:7px;height:2px;border-radius:1px;transform:rotate(45deg);background:currentColor;}
@@ -1654,9 +1652,6 @@
   #heroDots button[aria-pressed=true] {color:#fff1e0;border-bottom-color:#ead3b1;}
   .home-row {width:calc(100% - 32px);max-width:1160px;margin-inline:auto;}
   @media(max-width:699px){
-    #mainScreen:has(#tabHome.active):has(#catalogSearch[hidden]) #libraryHeader {background:#15161b;color:#fff;}
-    #mainScreen:has(#tabHome.active):has(#catalogSearch[hidden]) .brand-mark {background:#f1d6af;}
-    #mainScreen:has(#tabHome.active):has(#catalogSearch[hidden]) .brand-mark::after {background:#15161b;}
     #tabBar {color:#17191c;}
     .hero-slide[data-feature="idol"] .feature-art {background-size:100% auto,cover !important;background-position:center 15%,center !important;background-color:#111217;}
     .hero-slide[data-feature="idol"]::after {background:linear-gradient(0deg,#111217 10%,#111217d5 30%,transparent 65%);}
@@ -1792,8 +1787,6 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
 #mainScreen .play-sub b,#mainScreen .play-go,#mainScreen .browse-link,#mainScreen .my-section button:not(.my-btn){color:#e7c698;}
 #mainScreen #myProfile .my-btn,#mainScreen #mySettings .my-btn,#mainScreen #myEditor>.my-btn {background:#252e3b;color:#f1f2f6;padding:12px;}
 #mainScreen #myProfile .my-btn:disabled {opacity:.56;}
-#mainScreen .brand-mark {background:var(--accent-gold);}
-#mainScreen .brand-mark::after {background:#151923;}
 #mainScreen .play-info {min-width:0;overflow-wrap:anywhere;}
 #mainScreen .play-go {flex:none;}
 #apiModal #providerRow {background:#292f3a;}
@@ -1824,20 +1817,247 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
 #backlogBody .log-mark {min-width:42px;min-height:42px;}
 #logFilters input::placeholder {color:#a9b5c5;}
 </style>
-<script defer src="ui/reader.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<style id="appearance">
+/* Library palette is scoped to the home shell. Play uses its own preference. */
+:root {
+  --lib-bg:#fff; --lib-ink:#191918; --lib-dim:#686763; --lib-line:#e8e7e4;
+  --lib-card:#f5f4f2; --lib-button:#eeeDEA; --lib-action:#fa4c2d; --lib-label:#bf3218; --lib-on:#fff;
+}
+:root[data-home-design=b] {
+  --lib-bg:#101310; --lib-ink:#fcfbf8; --lib-dim:#b2b7b3; --lib-line:#ffffff26;
+  --lib-card:#1c201d; --lib-button:#292e2b; --lib-action:#a5efd4; --lib-label:#a5efd4; --lib-on:#10271d;
+}
+#appFrame :is(#mainScreen,#mainContent,#pageHome,#libraryHeader,#tabBar) {background:var(--lib-bg);color:var(--lib-ink);border-color:var(--lib-line);}
+#mainScreen {--soft:var(--lib-dim);--text:var(--lib-ink);--line:var(--lib-line);--ui-link:var(--lib-label);letter-spacing:-.035em;}
+#appFrame #mainScreen #libraryHeader {gap:8px;background:var(--lib-bg);color:var(--lib-ink);}
+#mainScreen .library-brand {font:900 27px/1.25 var(--ui);letter-spacing:-1.5px;gap:6px;min-height:44px;}
+.pandora-emblem {width:27px;height:30px;color:var(--lib-action);}
+#libraryFavorites {width:44px;height:44px;display:grid;place-items:center;background:none;border:none;color:inherit;cursor:pointer;}
+#libraryFavorites[aria-pressed=true] svg {fill:currentColor;}
+#appFrame #tabBar .tab-btn {color:var(--lib-dim);gap:6px;min-height:49px;}
+#appFrame #tabBar .tab-btn.active {color:var(--lib-ink);font-weight:740;}
+#tabBar .tab-btn.active .nav-icon {color:var(--lib-ink);filter:drop-shadow(.4px 0 currentColor);}
+#mainContent :is(.page-title,.row-title,.mini-title,.play-title,.my-label,.my-title,#catalogQuery,#catalogSearch button) {color:var(--lib-ink);}
+#mainScreen #mainContent :is(.mini-sub,.play-sub,.empty-note,.my-desc,.c-hint,.resume-copy small,#catalogCount) {color:var(--lib-dim);}
+#mainContent #catalogSearch label,#mainContent #catalogQuery {background:var(--lib-card);}
+#mainContent #catalogQuery::placeholder,#mainContent #catalogSearch label {color:var(--lib-dim);}
+#mainScreen #mainContent :is(.play-item,.my-section) {background:var(--lib-card);color:var(--lib-ink);}
+#mainScreen #pageMy :is(#myProfile,#mySettings,#myEditor,#myAdmin) :is(.my-btn,.profile-input,.play-item) {background:var(--lib-button);color:var(--lib-ink);border-color:var(--lib-line);}
+#mainScreen #pageMy .profile-input::placeholder {color:var(--lib-dim);}
+#mainScreen #mainContent :is(.play-sub b,.play-go,.browse-link,.my-section button:not(.my-btn)) {color:var(--lib-label);}
+#mainContent .home-row {width:calc(100% - 40px);max-width:1160px;margin:0 auto 26px;}
+#pageHome .row-title {margin:0 0 5px;font:780 22px/1.28 var(--ui);letter-spacing:-.05em;}
+#mainScreen #catalogCount {font:540 16px var(--ui);vertical-align:baseline;margin-left:2px;}
+#genreChips {gap:10px;margin:4px -20px 12px;padding:0 20px;scroll-padding-inline:20px;}
+#mainScreen #genreChips .g-chip {background:none;border:0;color:var(--lib-dim);font:530 15px var(--ui);letter-spacing:-.035em;position:relative;min-height:44px;min-width:44px;padding:0 4px;}
+#mainScreen #genreChips .g-chip.on {font-weight:760;color:var(--lib-ink);}
+#genreChips .g-chip.on::after {position:absolute;left:4px;right:4px;bottom:1px;height:3px;background:var(--lib-action);content:'';border-radius:2px;}
+#rowAllCards .mini-cover {aspect-ratio:.76;border-radius:9px;}
+#rowAllCards .mini-title {font:670 15px/1.32 var(--ui);letter-spacing:-.035em;margin-top:9px;word-break:keep-all;overflow-wrap:anywhere;}
+#rowAllCards .mini-sub {font-size:13px;margin-top:3px;}
+#pageHome #rowPlaying {border-bottom:1px solid var(--lib-line);margin-bottom:19px;padding-bottom:21px;}
+#rowPlaying .row-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+#rowPlayingCards {scroll-snap-type:x mandatory;gap:12px;padding:0;}
+#mainScreen #rowPlaying .resume-card {min-width:0;border:0;scroll-snap-align:start;gap:14px;padding:0;background:none;color:var(--lib-ink);flex-basis:min(350px,92%);}
+#mainScreen #rowPlaying .resume-card:only-child {flex-basis:min(100%,430px);}
+#rowPlaying .resume-art {width:58px;height:74px;border-radius:8px;}
+#rowPlaying .resume-copy {min-width:0;flex:1 1 0;}
+.resume-copy b {font:750 13px var(--ui);color:var(--lib-label);}
+#rowPlaying .resume-copy strong {margin:5px 0 4px;font:740 17px/1.3 var(--ui);letter-spacing:-.045em;}
+#rowPlaying .resume-card i {width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--lib-action);color:var(--lib-on);font-size:15px;padding:0 0 0 3px;}
+#appFrame #pageHome .feature-wrap {background:var(--lib-bg);margin:0 auto 22px;}
+#homeHero .hero-slide {background:#131613;overflow:hidden;}
+#homeHero .feature-cast {inset:0;z-index:-2;width:auto;}
+#homeHero .hero-title {display:-webkit-box;font-family:'Noto Serif KR','Apple Myungjo',serif;font-size:clamp(27px,8.6vw,43px);font-weight:700;line-height:1.23;letter-spacing:-.085em;margin:3px 0 6px;}
+#homeHero .hero-badge {min-height:44px;gap:9px;margin-top:13px;padding:0 17px;border-radius:24px;border:none;background:#fff;color:#181b19;font:680 14px var(--ui);}
+#homeHero .feature-genre {color:inherit;font:730 12px/1.4 var(--ui);letter-spacing:.04em;}
+#homeHero .hero-desc {font-weight:500;letter-spacing:-.04em;line-height:1.45;word-break:keep-all;}
+#homeHero .hero-info {pointer-events:none;}
+#pageHome #heroDots {position:absolute;inset:auto 5px 3px auto;width:auto;height:44px;display:flex;align-items:center;justify-content:center;gap:0;padding:0;background:none;}
+#pageHome #heroDots button {width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;}
+#heroDots button span {width:7px;height:7px;background:#fffd;border-radius:10px;box-shadow:0 0 0 1px #0005,0 1px 6px #0007;}
+#heroDots button[aria-pressed=true] span {width:21px;background:var(--lib-action);box-shadow:0 0 0 1px #0006,0 0 0 2px #fff8;}
+[data-home-design=a] #pageHome .feature-wrap {width:calc(100% - 36px);max-width:1160px;border-radius:20px;}
+[data-home-design=a] #homeHero .hero-info {padding:0 5.9% 7%;gap:2px;}
+[data-home-design=a] #homeHero .hero-slide::after {background:linear-gradient(90deg,#000d,transparent 95%),linear-gradient(transparent,#0005);}
+[data-home-design=a] #homeHero .hero-slide[data-feature=nakin] {background:#ebe6dc;color:#1d1a17;}
+[data-home-design=a] #homeHero [data-feature=nakin] .feature-art {filter:grayscale(.85);mix-blend-mode:multiply;opacity:.35;}
+[data-home-design=a] #homeHero [data-feature=nakin]::after {background:linear-gradient(90deg,#f1eee6 15%,#f1eee6ca 40%,transparent 92%);z-index:-2;}
+[data-home-design=a] #homeHero [data-feature=nakin] .feature-cast {z-index:-1;}
+[data-home-design=a] #homeHero [data-feature=nakin] .feature-cast::before {content:"";position:absolute;top:13%;right:-2%;width:56%;aspect-ratio:1;border-radius:50%;background:#ed4b2e;}
+[data-home-design=a] #homeHero [data-feature=nakin] .feature-genre::before {content:'';display:inline-block;width:15px;height:2px;margin:0 7px 3px 0;background:#eb4727;}
+[data-home-design=a] #homeHero [data-feature=nakin] .hero-desc {color:inherit;max-width:42%;}
+[data-home-design=a] #homeHero [data-feature=nakin] .hero-title {font-size:clamp(30px,9.4vw,44px);}
+[data-home-design=a] #homeHero [data-feature=nakin] .hero-badge {background:#1e1c1a;color:white;}
+[data-home-design=a] #homeHero .person-nakin {height:120%;right:-12%;top:6%;}
+[data-home-design=a] #homeHero .person-hermione {height:101%;right:-5%;top:8%;}
+[data-home-design=a] #homeHero [data-feature=hogwarts] .hero-desc {max-width:54%;}
+[data-home-design=b] #homeHero .hero-slide::after {background:linear-gradient(180deg,#070907bc,transparent 28%,transparent 36%,#0c100ee0 68%,#101310 98%);}
+[data-home-design=b] #homeHero .hero-info {padding:0 12px 45px;gap:2px;align-items:center;text-align:center;text-shadow:0 2px 10px #000b;}
+[data-home-design=b] #homeHero .hero-title {font-size:clamp(31px,9vw,46px);}
+[data-home-design=b] #homeHero [data-feature=nakin] .hero-title {font-size:clamp(37px,12vw,51px);}
+[data-home-design=b] #homeHero .hero-desc {color:#fff;font-size:15px;}
+[data-home-design=b] #homeHero .hero-badge {text-shadow:none;padding-inline:22px;}
+[data-home-design=b] #homeHero .feature-person {height:100%;top:11%;right:50%;transform:translateX(50%);}
+[data-home-design=b] #homeHero .person-hermione {height:90%;}
+[data-home-design=b] #pageHome #heroDots {inset:auto 0 0;}
+[data-home-design=b] #appFrame #pageHome .feature-wrap {margin-bottom:12px;}
+@media(max-width:699px){
+  #appFrame #mainScreen #libraryHeader {padding:calc(10px + env(safe-area-inset-top)) 12px 10px 20px;}
+  #mainScreen #homeHero .hero-slide {height:clamp(233px,70vw,360px);}
+  [data-home-design=b] #mainScreen #homeHero .hero-slide {height:clamp(388px,108vw,508px);}
+  [data-home-design=b] #appFrame #mainScreen:has(#tabHome.active):has(#catalogSearch[hidden]) #libraryHeader {background:linear-gradient(#0d110fe6,transparent);z-index:2;margin-bottom:-64px;}
+  [data-home-design=b] #mainScreen:has(#tabHome.active):has(#catalogSearch[hidden]) #mainContent {scroll-padding-top:66px;}
+  #pageHome #rowAllCards {gap:19px 12px;grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media(max-width:360px){
+  #mainContent .home-row {width:calc(100% - 30px);}
+  #genreChips {margin-inline:-15px;padding-inline:15px;}
+  [data-home-design=a] #pageHome .feature-wrap {width:calc(100% - 24px);}
+  [data-home-design=a] #homeHero .person-nakin {height:111%;right:-15%;top:9%;}
+  [data-home-design=a] #homeHero .hero-desc {font-size:13px;}
+  #mainScreen #rowPlaying .resume-card {gap:10px;}
+  #rowPlaying .resume-art {width:49px;height:66px;}
+  #rowPlaying .resume-copy strong {font-size:15px;}
+  #rowAllCards .mini-title {font-size:14px;}
+}
+@media(min-width:700px){
+  #mainScreen #libraryHeader #tabBar {margin-left:30px;}
+  #homeHero .hero-slide {height:clamp(350px,46vh,490px);}
+  [data-home-design=a] #homeHero .hero-info {padding:20px 5%;gap:7px;width:65%;}
+  [data-home-design=a] #homeHero [data-feature=nakin] .feature-cast::before {top:6%;right:6%;width:min(41%,48vh);}
+  [data-home-design=a] #homeHero .person-nakin {right:3%;top:0;height:129%;}
+  [data-home-design=a] #homeHero .person-hermione {right:5%;}
+  [data-home-design=a] #homeHero [data-feature=nakin] .hero-title {font-size:clamp(44px,6vw,72px);}
+  [data-home-design=a] #homeHero [data-feature=nakin] .hero-desc {max-width:74%;}
+  [data-home-design=b] #homeHero .hero-info {width:100%;align-self:end;}
+  [data-home-design=b] #pageHome .feature-wrap {border-radius:18px;}
+  #rowPlayingCards {flex-wrap:wrap;}
+}
+/* The two groups are intentionally independent. */
+#displayDesign {width:min(410px,94vw);background:var(--lib-bg);color:var(--lib-ink);color-scheme:light;padding:20px 22px;border:1px solid var(--lib-line);}
+[data-home-design=b] #displayDesign {color-scheme:dark;}
+#displayDesign fieldset {border:none;min-width:0;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+#displayDesign legend {padding:0;margin-bottom:10px;font:700 16px var(--ui);}
+#displayDesign label {display:grid;grid-template-columns:1fr auto;gap:6px;align-content:start;position:relative;padding:10px;border:1.5px solid var(--lib-line);border-radius:15px;cursor:pointer;}
+#displayDesign label:has(:checked) {border-color:var(--lib-label);box-shadow:0 0 0 .5px var(--lib-label);}
+#displayDesign input {grid-area:2/2;margin:0;accent-color:var(--lib-label);width:17px;height:17px;}
+#displayDesign strong {grid-area:2/1;font-size:15px;}
+#displayDesign small,#designNotice {grid-column:1/-1;color:var(--lib-dim);font:480 13px/1.4 var(--ui);word-break:keep-all;}
+#designNotice {margin-top:18px;}
+#displayDesign .swatch {grid-area:1/1/2/-1;display:block;position:relative;border-radius:8px;height:76px;overflow:hidden;margin-bottom:3px;}
+#displayDesign .shelf-a {background:url('character/25_upper/106_1.webp') right -7px top/auto 128% no-repeat,radial-gradient(circle at 69% 60%,#ed5435 0 29%,transparent 30%),#efece5;}
+#displayDesign .shelf-b {background:linear-gradient(transparent 44%,#0a1310),url('character/25_upper/106_1.webp') center top/auto 120% no-repeat,url('sd_samples/backgrounds/nakin/harbor_docks.webp') center/cover;}
+#displayDesign .read-a,#displayDesign .read-b {background:url('sd_samples/backgrounds/hogwarts/slytherin_common_room_portrait.webp') center 39%/cover;}
+#displayDesign .swatch::after {position:absolute;left:0;right:0;bottom:0;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px 0;}
+#displayDesign .shelf-a::after,#displayDesign .shelf-b::after {content:'낙인의 검';font-family:'Noto Serif KR',serif;}
+#displayDesign .shelf-a::after {inset:28% auto auto 7%;color:#221c18;}
+#displayDesign .read-a::after,#displayDesign .read-b::after {content:'잘 자요. 내일 봐요.';background:linear-gradient(transparent,#06120df5);text-shadow:0 1px 2px #000;}
+#displayDesign .read-a::after {border-radius:8px 8px 0 0;background:white;color:#151514;font-family:'Noto Serif KR',serif;text-shadow:none;}
+#designDone {min-height:44px;background:var(--lib-card);border-color:var(--lib-line);color:var(--lib-ink);}
+@media(max-width:370px){#displayDesign{padding:14px;}#displayDesign fieldset{gap:8px;}#displayDesign label{padding:7px;}}
+@media(max-height:635px){#displayDesign .swatch{height:48px;}#displayDesign fieldset{margin-top:10px;}}
+/* Shared measurements keep the text above the current input and choice heights. */
+:root[data-play-design=a] {
+  --read-bg:#fff;--read-ink:#191916;--read-soft:#635f5b;--read-rule:#e5e3df;
+  --read-fg:#bc3219;--read-accent:#fa4c2d;--read-input:#f4f3f1;--read-key:#191918;--read-icon:white;
+}
+:root[data-play-design=b] {
+  --read-bg:#090e0d;--read-ink:#fcfbf8;--read-soft:#becbc4;--read-rule:#ffffff29;
+  --read-fg:#a5efd4;--read-accent:#a5efd4;--read-input:#1d2221;--read-key:#a5efd4;--read-icon:#11271e;
+}
+#dialogueBox {
+  --text-top:min(61%,max(var(--choice-top,65px),calc(100% - var(--floor) - var(--reading-space,146px))));
+  background:none;color:var(--read-ink);
+}
+#dialogueBox:has(+ #genPill[style*="block"]) {--text-top:var(--reading-top);}
+#dialogueBox::before {content:"";position:absolute;inset:calc(var(--text-top) - 23px) 0 0;background:var(--read-bg);border-radius:22px 22px 0 0;pointer-events:none;}
+[data-play-design=a] #dialogueBox::before {background:rgba(255,255,255,calc(.985 - var(--shade,0)*.12));}
+[data-play-design=b] #dialogueBox::before {top:calc(var(--text-top) - 115px);background:linear-gradient(transparent,rgba(5,12,10,.78) 111px,#090e0df8 225px,#090e0d);border-radius:0;}
+#dialogueBox:has(+ #genPill:not([style*="block"])) #dialogueContent {
+  top:var(--text-top);max-height:max(60px,calc(100% - var(--text-top) - var(--floor) - 10px));background:none;border-radius:0;
+}
+#dialogueBox #dialogueContent {padding:0 22px;scrollbar-color:var(--read-soft) transparent;}
+#dialogueBox #nameplate {margin:0 0 10px;padding:0;border:0;}
+#dialogueBox #speakerName {font:740 14px/1.35 var(--ui);color:var(--read-fg);letter-spacing:-.035em;text-shadow:none;}
+#dialogueBox #speakerName::before {content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:var(--read-accent);margin:0 8px 2px 0;}
+#dialogueBox #dialoguePanel #dialogueText {font-size:var(--reading-size,18px);font-weight:500;word-break:keep-all;line-height:1.72;letter-spacing:-.035em;color:var(--read-ink);text-shadow:none;overflow-wrap:anywhere;}
+[data-play-design=b] #dialogueBox #dialoguePanel #dialogueText {font-family:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-size:var(--reading-size,19px);font-weight:490;line-height:1.65;letter-spacing:-.026em;text-shadow:0 2px 7px #080f0d;}
+#dialogueBox #continueHint {color:var(--read-soft);font:550 12px/1.4 var(--ui);opacity:1;}
+#gameScreen #choiceBox {padding:0 22px;gap:0;scrollbar-color:var(--read-soft) transparent;}
+#gameScreen #choiceBox .choice-btn {font:550 15px/1.4 var(--ui);min-height:51px;gap:13px;border:0;border-bottom:1px solid var(--read-rule);padding:11px 1px;letter-spacing:-.035em;color:var(--read-ink);text-shadow:none;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;}
+#gameScreen #choiceBox .choice-btn:first-child {border-top:1px solid var(--read-rule);}
+#gameScreen #choiceBox .choice-btn::after {content:"";width:7px;height:7px;flex:none;transform:rotate(45deg);border:solid var(--read-soft);border-width:1.5px 1.5px 0 0;margin:0 5px 0 auto;}
+#gameScreen #choiceBox .choice-num {color:var(--read-soft);font:550 12px var(--ui);letter-spacing:0;}
+#gameScreen #choiceBox .choice-btn:nth-child(-n+9) .choice-num::before {content:"0";}
+[data-play-design=b] #gameScreen #choiceBox {gap:8px;}
+[data-play-design=b] #gameScreen #choiceBox .choice-btn {border:1px solid var(--read-rule);border-radius:12px;min-height:49px;padding:10px 15px;background:#151b19ed;}
+[data-play-design=b] #gameScreen #choiceBox .choice-num {color:var(--read-accent);}
+#gameScreen #choiceBox .choice-btn:active {box-shadow:inset 3px 0 var(--read-accent);background:var(--read-input);}
+#gameScreen #inputBar {background:var(--read-bg);padding-bottom:calc(14px + env(safe-area-inset-bottom));}
+#gameScreen #inputBar.kb-open {padding-bottom:6px;}
+#gameScreen #inputRow {background:var(--read-input);border-color:var(--read-rule);border-radius:26px;}
+#gameScreen #inputRow:focus-within {border-color:var(--read-fg);}
+#gameScreen #userInput {color:var(--read-ink);padding-inline:12px;}
+#gameScreen #userInput:empty::before {color:var(--read-soft);}
+#gameScreen #sendBtn {background:var(--read-key);color:var(--read-icon);}
+#gameScreen #sendBtn:disabled {opacity:.5;}
+#gameScreen #sendBtn svg {stroke-width:2.2;}
+#gameScreen #replyTools button {min-height:44px;background:none;color:var(--read-soft);font:590 14px/1.3 var(--ui);letter-spacing:-.03em;padding-inline:6px;}
+#gameScreen #replyTools #defaultPlayer {color:var(--read-fg);}
+#toggleChoices::after {content:"";display:inline-block;transform:rotate(-45deg);width:6px;height:6px;border:solid currentColor;border-width:1.5px 1.5px 0 0;margin-left:8px;}
+#toggleChoices[aria-expanded=false]::after {transform:rotate(135deg);vertical-align:3px;}
+#gameScreen #inputBar.managing #redoBar {background:var(--read-bg);gap:5px;padding:4px;}
+#gameScreen .redo-btn {color:var(--read-ink);background:var(--read-input);}
+#gameScreen .redo-btn small {color:var(--read-soft);}
+#gameScreen #topBar #autoBtn.active {color:var(--read-accent);}
+#gameScreen #topMenu {background:var(--read-bg);border-color:var(--read-rule);color:var(--read-ink);}
+#gameScreen #topMenu button {color:var(--read-ink);}
+#gameScreen #topMenu button:active {background:var(--read-input);}
+#gameScreen #topMenu .on {background:var(--read-accent);}
+#preferences {background:var(--read-bg);color:var(--read-ink);color-scheme:light;border-color:var(--read-rule);}
+[data-play-design=b] #preferences {color-scheme:dark;}
+#preferences label {border-color:var(--read-rule);}
+#preferences :is(select,button) {background:var(--read-input);color:var(--read-ink);border-color:var(--read-rule);}
+#preferences input {accent-color:var(--read-fg);}
+#preferences #trackText {color:var(--read-soft);}
+@media(max-width:360px){
+  #dialogueBox #dialogueContent,#gameScreen #choiceBox {padding-inline:17px;}
+  #gameScreen #choiceBox .choice-btn {font-size:14px;gap:10px;}
+}
+@media(max-height:650px){
+  #dialogueBox {--text-top:min(61%,max(var(--choice-top,65px),calc(100% - var(--floor) - var(--reading-space,130px))));}
+  #gameScreen #choiceBox .choice-btn {min-height:45px;padding-block:8px;}
+  #gameScreen #inputBar {padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+}
+@media(orientation:portrait){
+  html[style*="--reading-size"] #dialogueBox {--reading-space:max(146px,calc(43px + 5.2 * var(--reading-size)));}
+}
+@media(max-width:360px) and (orientation:portrait){
+  #dialogueBox {--reading-space:145px;}
+  html[style*="--reading-size"] #dialogueBox {--reading-space:calc(43px + 6.9 * var(--reading-size));}
+}
+@media(max-height:480px){
+  #gameScreen #replyTools button {min-height:34px;padding-block:3px;}
+  [data-play-design=b] #gameScreen #choiceBox .choice-btn {min-height:45px;padding-block:8px;}
+  #gameScreen #choiceBox {max-height:clamp(46px,calc(100% - var(--reply-height,0px) - var(--choice-top,65px) - 110px),104px);}
+}
+</style>
+<script defer src="ui/reader.js?build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
 </head>
 <body>
 <div id="appFrame">
 
 <div id="mainScreen">
   <header id="libraryHeader">
-    <button class="library-brand" aria-label="판도라 홈" onclick="switchMainTab('home')"><i class="brand-mark" aria-hidden="true"></i>판도라</button>
+    <button class="library-brand" aria-label="판도라 홈" onclick="switchMainTab('home')"><svg class="pandora-emblem" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 8 15 1q2-1 4 0l11 6v15L16 30v-9l6.6-3.7v-5.7l-6.3-3.4L10 11.6V25L2 29Zm13 3.5 5 2.7v1.6l-8 4.4v-7Z"/></svg>Pandora</button>
     <nav id="tabBar" aria-label="주요 메뉴">
       <button class="tab-btn active" id="tabHome" aria-current="page" onclick="switchMainTab('home')"><i class="nav-icon nav-home" aria-hidden="true"></i>홈</button>
       <button class="tab-btn" id="tabPlays" onclick="switchMainTab('plays')"><i class="nav-icon nav-plays" aria-hidden="true"></i>내 플레이</button>
       <button class="tab-btn" id="tabMy" onclick="switchMainTab('my')"><i class="nav-icon nav-my" aria-hidden="true"></i>내 작업실</button>
     </nav>
     <button type="button" class="search-toggle" aria-label="작품 검색" aria-controls="catalogSearch" aria-expanded="false" onclick="toggleCatalogSearch()"><i class="search-icon" aria-hidden="true"></i></button>
+    <button type="button" id="libraryFavorites" aria-label="즐겨찾기 목록" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-4.5Z"/></svg></button>
   </header>
   <div id="mainContent">
     <!-- 홈 -->
@@ -1869,6 +2089,7 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
       <div class="my-section" id="myProfile"></div>
       <section class="my-section" id="mySettings">
         <h2 class="my-label">설정</h2>
+        <button class="my-btn" id="homeDesignBtn" type="button">화면 디자인</button>
         <button class="my-btn" onclick="openSettings()">AI 연결 설정</button>
         <button class="my-btn" onclick="openStorage()">저장 공간 및 백업</button>
       </section>
@@ -2027,7 +2248,7 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
     <header class="settings-heading"><h1>AI 연결 설정</h1><button id="settingsCloseBtn" onclick="closeSettings()">닫기</button></header>
     <div class="settings-fields" oninput="previewAiSettings()" onchange="previewAiSettings()">
     <div id="nextSettings" aria-live="polite"></div>
-    <details id="readerVersion"><summary>이번 버전의 변경 사항과 요청 구성</summary>진행 보호 · 상태 복구 · 읽기 설정 · 검색과 책갈피를 추가했습니다. 본편 시스템 지시, 모델 안전 설정, 답변 분량은 유지했습니다. 연대기와 일치하는 최근 기록은 한 번만 전달합니다.
+    <details id="readerVersion"><summary>이번 버전의 변경 사항과 요청 구성</summary>홈과 플레이 디자인을 각각 선택할 수 있습니다. 내 작업실 또는 플레이 메뉴에서 화면 디자인을 여세요. 본편 시스템 지시, 모델 안전 설정, 답변 분량은 유지했습니다. 연대기와 일치하는 최근 기록은 한 번만 전달합니다.
       <div id="requestInfo"></div>
     </details>
     <label class="ai-option"><input type="checkbox" id="freeTestModeChk" onchange="setFreeTestMode(this.checked)"> 무료 API만 사용</label>
@@ -2183,6 +2404,7 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
   <!-- 상시 피드백: 시간·현재 이벤트 캡슐 + 호감도 델타 토스트 (2026-07-20 UX) -->
   <div id="topMenu">
   <button type="button" id="readOptions">읽기와 소리</button>
+  <button type="button" id="playDesignBtn">화면 디자인</button>
   <button onclick="closeTopMenu();toggleStatus()">상태 보기</button>
   <div id="hogwartsMenu" style="display:contents"></div>
   <button onclick="Ambient.toggle(); syncTopMenu()"><span id="tmBgmLabel">배경음악</span><i id="tmBgmDot"></i></button>
@@ -2245,7 +2467,7 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
            (⌄⌄✓) to real form fields only — this way it never appears (Frontia). -->
       <div id="userInput" role="textbox" aria-label="대사 또는 행동 입력" contenteditable="plaintext-only" enterkeyhint="send"
            data-placeholder="대사나 행동을 입력하세요" onkeydown="handleKey(event)"></div>
-      <button id="sendBtn" aria-label="대사 보내기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 13-7-4 14-3-5-6-2zM11 14l7-9"/></svg></button>
+      <button id="sendBtn" aria-label="대사 보내기"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
     </div>
   </div>
 
@@ -2266,22 +2488,22 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/memory.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/memory-store.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=6&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/school-year.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=bbbfecd66aec8d8f5815f01cda9837ee26382f8654e52afd9d50e8807087f128"></script>
+<script src="pandora-consistency.js?v=369&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/memory.js?build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/memory-store.js?build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=6&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/school-year.js?build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=1ad8be5a6dd5fcf524d647d7d9938a005962924b75f954b27971f0856683df2c"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {
@@ -8825,6 +9047,8 @@ const LS_LABEL = k =>
   : k === 'vn_gemini38_scene_note' ? 'RP 집필 선택'
   : k.startsWith('vn_reader_favorites_') ? '즐겨찾기'
   : k.startsWith('vn_reader_play_') ? '기기 플레이 시간'
+  : k === 'vn_reader_homeDesign' ? '화면 디자인 · 홈'
+  : k === 'vn_reader_playDesign' ? '화면 디자인 · 플레이'
   : k.startsWith('vn_reader_') ? '읽기와 소리 · '+({Size:'글자 크기',Speed:'표시 속도',Auto:'자동 넘김',Shade:'배경 농도',Vol:'배경음',Duck:'음량 조절'}[k.slice(10)]||'환경 설정')
   : k === 'vn_bgm2'         ? '배경음악 설정'
   : k;
@@ -9139,10 +9363,12 @@ function renderHome() {
   const playing = Object.entries(stories).map(([id,story]) => ({id,story,save:saveInfoFor(id)}))
     .filter(item => item.save).sort((a,b) => (b.save.savedAt || 0) - (a.save.savedAt || 0));
   const featureEl = document.getElementById('homeHero');
-  const picks = [...new Set([playing[0]?.id,'hogwarts','hero','idol'])].filter(id => stories[id]).slice(0,3);
+  const picks = ['nakin','cyber','hogwarts','hero','idol'].filter(id => stories[id]).slice(0,3);
   const featureIds = picks.length ? picks : ids.slice(0,3);
   const features = {
-    hogwarts:{title:'해리포터: 호그와트의 7년',short:'호그와트',lines:['해리포터','호그와트의 7년'],scene:'sd_samples/backgrounds/hogwarts/hogwarts_courtyard.webp',cast:['hermione','harry'],desc:'1991년, 호그와트에서 시작되는 당신의 7년.'},
+    nakin:{title:'낙인의 검',short:'낙인의 검',scene:'sd_samples/backgrounds/nakin/harbor_docks.webp',cast:['nakin'],desc:'죄인의 낙인을 찬 채, 복수를 꿈꾸다.'},
+    cyber:{title:'네오서울 2087',short:'네오서울',desc:'뒷골목에서 주운 칩, 그 안에서 AI가 깨어났다.'},
+    hogwarts:{title:'해리포터: 호그와트의 7년',short:'호그와트',lines:['해리포터','호그와트의 7년'],scene:'sd_samples/backgrounds/hogwarts/hogwarts_courtyard.webp',cast:['hermione'],desc:'1991년, 호그와트에서 시작되는 당신의 7년.'},
     hero:{title:'가면의 시대',short:'가면의 시대',scene:'sd_samples/backgrounds/hero/starforce_lobby.webp',cast:['siren'],desc:'누구를 믿을 것인가. 스타포스가 지배하는 히어로의 세계.'},
     idol:{title:'무대 뒤 3분',short:'무대 뒤 3분',desc:'무대 뒤에서 다섯 멤버와 함께하는 아이돌 경영 이야기.'}
   };
@@ -9152,7 +9378,7 @@ function renderHome() {
     const feature=base && story.cover===base.cover && story.title===base.title ? features[id] : null;
     titles.push(feature?.short || story.title);
     const background=feature?.scene ? coverBg({...story,cover:feature.scene}) : catalogCover(story);
-    const cast=(feature?.cast || []).map(actor=>`<img class="feature-person person-${actor}" src="ui/feature-${actor}.webp" alt="" draggable="false">`).join('');
+    const cast=(feature?.cast || []).map(actor=>`<img class="feature-person person-${actor}" src="${actor==='nakin' ? 'character/25_upper/106_1.webp' : `ui/feature-${actor}.webp`}" alt="" draggable="false">`).join('');
     const title=feature?.lines && story.title===feature.title ? feature.lines.map(esc).join('<br>') : esc(story.title);
     const save=playing.find(item=>item.id===id)?.save;
     const progress=save && [save.gameState?.time,save.gameState?.location].filter(Boolean).join(' · ');
@@ -9165,12 +9391,12 @@ function renderHome() {
   featureEl.scrollLeft=0;
   const tabs=document.getElementById('heroDots');
   tabs.hidden=featureIds.length<2;
-  tabs.innerHTML=titles.map((title,i)=>`<button type="button" onclick="showFeature(${i})">${esc(title)}</button>`).join('');
+  tabs.innerHTML=titles.map((title,i)=>`<button type="button" aria-label="${esc(title)}" onclick="showFeature(${i})"><span aria-hidden="true"></span></button>`).join('');
   updateHeroDots();
-  document.getElementById('rowPlaying').style.display = playing.length > 1 ? 'block' : 'none';
+  document.getElementById('rowPlaying').style.display = playing.length > 0 ? 'block' : 'none';
   document.getElementById('rowPlayingCards').innerHTML = playing.map(({id,story,save}) =>
     `<button class="resume-card" type="button" onclick="quickContinue('${id}')"><span class="resume-art" style="background:${catalogCover(story)}"></span>` +
-    `<span class="resume-copy"><strong>${esc(story.title)}</strong><small>${esc([save.gameState?.time, timeAgo(save.savedAt)].filter(Boolean).join(' · '))}</small></span><i aria-hidden="true">▶</i></button>`
+    `<span class="resume-copy"><b>이어서 플레이</b><strong>${esc(story.title)}</strong><small>${esc([save.gameState?.time, timeAgo(save.savedAt)].filter(Boolean).join(' · '))}</small></span><i aria-hidden="true">▶</i></button>`
   ).join('');
   renderCatalog(stories);
 }
@@ -9204,6 +9430,7 @@ function renderCatalog(stories = allStories()) {
   const stars = window.PandoraReader?.favorites() || [];
   const cats = ['전체','즐겨찾기', ...new Set(ids.map(id => storyCat(stories[id])))];
   if (!cats.includes(homeFilter)) homeFilter = '전체';
+  document.getElementById('libraryFavorites').setAttribute('aria-pressed',String(homeFilter==='즐겨찾기'));
   document.getElementById('genreChips').innerHTML = cats.map(c =>
     `<button type="button" aria-pressed="${c === homeFilter}" class="g-chip${c === homeFilter ? ' on' : ''}" onclick="setHomeFilter('${c}')">${c}</button>`).join('');
   const query = document.getElementById('catalogQuery').value.trim().toLocaleLowerCase('ko');
@@ -20471,6 +20698,20 @@ async function undoInput() {
   userInput.focus();
 }
 </script>
+<dialog id="displayDesign" class="folio" aria-labelledby="designTitle">
+  <header><h2 id="designTitle">화면 디자인</h2><button type="button" id="designDone">닫기</button></header>
+  <fieldset>
+    <legend>홈 화면</legend>
+    <label><input type="radio" name="homeDesign" value="a"><span class="swatch shelf-a" aria-hidden="true"></span><strong>A · 서가</strong><small>밝은 서가와 표지</small></label>
+    <label><input type="radio" name="homeDesign" value="b"><span class="swatch shelf-b" aria-hidden="true"></span><strong>B · 시네마</strong><small>화면 가득 펼친 표지</small></label>
+  </fieldset>
+  <fieldset>
+    <legend>플레이 화면</legend>
+    <label><input type="radio" name="playDesign" value="a"><span class="swatch read-a" aria-hidden="true"></span><strong>A · 서가</strong><small>흰 대화창과 명조체</small></label>
+    <label><input type="radio" name="playDesign" value="b"><span class="swatch read-b" aria-hidden="true"></span><strong>B · 시네마</strong><small>배경 위에 고딕체</small></label>
+  </fieldset>
+  <p id="designNotice" role="status">선택한 디자인은 이 기기에 자동 저장됩니다.</p>
+</dialog>
 <dialog id="preferences" class="folio" aria-labelledby="readingTitle">
   <header><h2 id="readingTitle">읽기와 소리</h2><button type="button" onclick="this.closest('dialog').close()">닫기</button></header>
   <label>본문 글자 크기<select id="readerSize"><option value="0">작품 기본</option><option value="16">16px</option><option value="18">18px</option><option value="20">20px</option><option value="22">22px</option></select></label>

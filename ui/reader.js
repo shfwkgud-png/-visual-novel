@@ -15,6 +15,35 @@
     b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = action;
     return b;
   }
+  // Independent, device-local appearance. Opening this sheet never applies AI or audio settings.
+  const design = el('displayDesign'), root = document.documentElement;
+  const appearance = { homeDesign:'a', playDesign:'b' };
+  for (const [key, fallback] of Object.entries(appearance)) {
+    const saved = get(storyLabel(key));
+    const value = saved === 'a' || saved === 'b' ? saved : fallback;
+    root.dataset[key] = value;
+    design.querySelector('input[name="'+key+'"][value="'+value+'"]').checked = true;
+  }
+  for (const opener of [el('homeDesignBtn'),el('playDesignBtn')]) {
+    opener.onclick = () => {
+      if (opener === el('playDesignBtn')) closeTopMenu();
+      design.showModal();
+    };
+  }
+  design.addEventListener('click', event => event.stopPropagation());
+  el('designDone').onclick = () => design.close();
+  design.onchange = ({target}) => {
+    if (!Object.hasOwn(appearance,target.name) || !target.checked) return;
+    root.dataset[target.name] = target.value;
+    try { localStorage.setItem(storyLabel(target.name),target.value); }
+    catch { el('designNotice').textContent = '기기 저장 공간이 부족하거나 저장이 차단되어 이번에만 적용됩니다.'; }
+  };
+  el('libraryFavorites').onclick = () => {
+    const active = homeFilter === '즐겨찾기' && el('tabHome').classList.contains('active');
+    switchMainTab('home');
+    setHomeFilter(active ? '전체' : '즐겨찾기');
+    el('genreChips').scrollIntoView({block:'start'});
+  };
   const settings = ['Size','Speed','Auto','Shade','Vol','Duck'];
   for (const id of settings) {
     const field = el('reader'+id), saved = get(storyLabel(id));
