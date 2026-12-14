@@ -834,14 +834,31 @@
         if(parsed?.eventId===ev.id && parsed.optionId!=='skip')result.choice=parsed.optionId;
       }
     }
-    // Apply the same cast boundary as state_update.chars. A stray key must not
-    // discard a valid outcome, unrelated character updates, or the entire turn.
-    if(result.ties && typeof result.ties==='object' && !Array.isArray(result.ties)){
-      for(const [id,delta] of Object.entries(result.ties)){
-        if(!actors.includes(id))delete result.ties[id];
-        else if(typeof delta==='string' && /^[+-]?[0-5]$/.test(delta.trim()))result.ties[id]=Number(delta);
-      }
+    if(result.ties!=null){
+      const {valid,skipped}=readTies(result.ties,actors);
+      result.ties=valid;
+      return skipped;
     }
+    return 0;
+  }
+  // Trust is an optional per-actor delta, not evidence for the event itself.
+  // Never guess, clamp, or round an invalid delta into a relationship change.
+  function readTies(raw,actors) {
+    const valid={};
+    let skipped=0;
+    if(raw==null || (Array.isArray(raw)&&raw.length===0))return {valid,skipped};
+    if(typeof raw!=='object'||Array.isArray(raw))return {valid,skipped:1};
+    for(const [id,value] of Object.entries(raw)){
+      if(!actors.includes(id) || Object.hasOwn(Object.prototype,id))continue;
+      let delta=value;
+      if(typeof value==='string'){
+        const match=/^([+\-−]?[0-5])(?:\.0+)?(?:\s*점)?$/.exec(value.trim());
+        if(match)delta=Number(match[1].replace('−','-'));
+      }
+      if(!Number.isInteger(delta)||Math.abs(delta)>5){skipped++;continue;}
+      valid[id]=delta;
+    }
+    return {valid,skipped};
   }
   // Only the displayed scene can confirm an outcome; player intent is not proof.
   function recordOutcome(st,result,scene,{date,turn,actors=[],onIssue}={}) {
@@ -861,12 +878,7 @@
     const choice=result.choice==null?null:String(result.choice);
     const opt=choice && choice!=='freeform' && ev && selectedOption(ev,choice,st);
     if(choice && choice!=='freeform' && !opt)return fail('choice');
-    const ties={};
-    if(result.ties!=null && (typeof result.ties!=='object'||Array.isArray(result.ties)))return fail('ties');
-    for(const [id,delta] of Object.entries(result.ties||{})){
-      if(!actors.includes(id) || !Number.isInteger(delta) || Math.abs(delta)>5)return fail('ties');
-      ties[id]=delta;
-    }
+    const {valid:ties}=readTies(result.ties,actors);
     const prior=active?.outcome;
     const canon=new Map((prior?.canon||[]).map(x=>[x.id,x]));
     for(const change of result.canon||[])canon.set(change.id,change);

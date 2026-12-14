@@ -489,8 +489,53 @@ T('a short Hogwarts line uses its exact speaker, saved button and valid actor ch
   assert.equal(c.sb.gameState.hogwarts.world.ties.hermione,1);
 });
 
+for(const [label,bad] of [['too high',6],['too low',-6],['fraction',0.5],['object',{delta:1}],
+  ['boolean',true],['invalid string','3 or 4'],['null',null]]){
+  T('Hogwarts ignores only the uncertain tie ('+label+') and commits the other actor and gold once',async()=>{
+    const c=outcomeCase({ties:{harry:'+1',ron:bad,hermione:'−2점'}});
+    Object.assign(c.sb.CHARACTERS,{harry:{name:'해리'},ron:{name:'론'}});
+    c.sb.gameState.hogwarts.world.ties.ron=3;
+    c.sb.gameState._turnStats={turn:3};
+    assert.equal(await fire(c,['harry','ron']),true);
+    assert.equal(c.calls.requests.length,1);
+    assert.equal(c.entry._stateExtract.attempts,1);
+    assert.equal(c.entry._stateExtract.status,'applied');
+    assert.equal(c.sb.stateRepairRequired(),false);
+    assert.equal(c.sb.gameState._turnStats.tiesSkipped,true);
+    assert.equal(c.sb.gameState._turnStats.extractError,undefined);
+    assert.equal(c.sb.gameState.hogwarts.world.active.needsResult,false);
+    assert.deepEqual(clone(c.sb.gameState.hogwarts.world.ties),{ron:3,harry:1,hermione:-2});
+    assert.deepEqual(JSON.parse(c.entry.content).state_update.hogwarts.ties,{harry:1,hermione:-2});
+    assert.equal(await c.sb.ensureStateExtractReady(),true);
+    assert.equal(c.calls.requests.length,1);
+    assert.equal(c.sb.gameState.gold,14);
+  });
+}
+T('Hogwarts malformed optional tie containers never cause a second request',async()=>{
+  for(const ties of [[],[{id:'hermione',delta:2}],false,'none',0]){
+    const c=outcomeCase({ties});
+    assert.equal(await fire(c,[]),true);
+    assert.equal(c.sb.gameState.gold,14);
+    assert.equal(c.calls.requests.length,1);
+    assert.deepEqual(JSON.parse(c.entry.content).state_update.hogwarts.ties,{});
+    assert.deepEqual(clone(c.sb.gameState.hogwarts.world.ties),{});
+  }
+});
+T('Hogwarts valid trust boundaries survive, but an invalid quote still rejects the outcome',async()=>{
+  for(const delta of [-5,0,5,'+1점','-5.0']){
+    const c=outcomeCase({ties:{hermione:delta}});
+    assert.equal(await fire(c,[]),true);
+    assert.equal(c.sb.gameState.hogwarts.world.ties.hermione,parseFloat(delta));
+  }
+  const c=outcomeCase({ties:{hermione:9},evidence:'장면에 전혀 없는 문장입니다.'});
+  assert.equal(await fire(c,[]),false);
+  assert.equal(c.entry._stateExtract.outcomeIssue,'evidence');
+  assert.equal(c.sb.gameState.gold,10);
+  assert.equal(c.sb.gameState.hogwarts.world.active.needsResult,true);
+});
+
 for(const [key,bad] of Object.entries({event_id:'unrelated',evidence:'나중에 문을 열기로 했다.',
-  choice:'capture',ties:{hermione:6},complete:'maybe',summary:''})){
+  choice:'capture',complete:'maybe',summary:''})){
   T('mismatched Hogwarts '+key+' rolls back and a local deferral preserves the draft and unconfirmed action',async()=>{
     const c=outcomeCase({[key]:bad});
     assert.equal(await fire(c,[]),false);

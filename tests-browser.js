@@ -1095,7 +1095,7 @@ function hogwartsArtReply(kind, user = '', body = {}) {
     return {state_update:{event:null,hogwarts:{event_id:event?JSON.parse(event[1]):null,
       summary:narration,evidence,complete:capture||switched||sleeping,
       choice:capture?(button?'capture':'freeform'):switched?'malfoy':null,
-      ties:capture?{lupin:2,harry:2}:switched?{hermione:-1,malfoy:2}:{},
+      ties:input.includes('같이 책을 빌리러 가자.')?[]:capture?{lupin:2,harry:2}:switched?{hermione:-1,malfoy:2}:{},
       canon:capture&&!button?[{id:'b03c20s01',outcome:'prevented',
         summary:'페티그루가 구금되어 원작 탈출이 발생하지 않았다.',evidence,effects:{pettigrew_captured:true}}]:[],
       ...(sleeping?{time:{value:'1991-09-04 아침',days:1,evidence:narration}}:{})}},
@@ -1328,6 +1328,39 @@ async function hogwartsRPCheck(ctx){
     await page.waitForFunction(t=>gameHistory.at(-2)?.content.includes(t)&&gameHistory.at(-1)?._stateExtract?.status==='applied',draft);
     assert.deepEqual(net.calls.slice(oldCalls).map(r=>r.kind),['main','state']);
     assert.ok(await page.evaluate(()=>gameHistory.at(-3)._stateExtract.outcomeDeferred));
+    await drainDialogue(page);
+  });
+  await check(ctx,'Hogwarts old ties failure permits direct send and a malformed tie cannot cause another request',async()=>{
+    const prior=net.calls.length;
+    const draft='같이 책을 빌리러 가자.';
+    await page.evaluate(()=>{
+      const entry=gameHistory.at(-1);
+      const scene=JSON.parse(entry.content);
+      delete scene.state_update;
+      entry.content=JSON.stringify(scene);
+      entry._stateExtract={status:'failed',correction:'outcome',outcomeIssue:'ties',attempts:2,
+        turn:turnCount,userText:gameHistory.at(-2).content,activeCharIds:[],
+        failureReason:'인물 관계 변화가 허용 범위인 -5~5 정수가 아닙니다.'};
+      autoSave();
+    });
+    await flushLocalSave(page);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#libraryHeader').waitFor({state:'visible'});
+    await page.locator('[onclick="openStoryDetail(\'hogwarts\')"]:visible').first().click();
+    await page.locator('#detailContinueBtn').click();
+    await drainDialogue(page);
+    await page.locator('#stateRepair').waitFor({state:'visible'});
+    assert.equal(net.calls.length,prior);
+    assert.equal(await page.evaluate(()=>gameHistory.at(-1)._stateExtract.status),'failed');
+    await enterText(page,draft);
+    await page.waitForFunction(t=>gameHistory.at(-2)?.content.includes(t)&&gameHistory.at(-1)?._stateExtract?.status==='applied',draft);
+    await drainDialogue(page);
+    assert.ok(await page.evaluate(()=>gameHistory.at(-3)._stateExtract.outcomeDeferred));
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(gameHistory.at(-1).content).state_update.hogwarts.ties),{});
+    assert.equal(await page.locator('#stateRepair').isVisible(),false);
+    await enterText(page,'도서관으로 걸어간다.');
+    await page.waitForFunction(()=>gameHistory.at(-2)?.content.includes('도서관으로 걸어간다.')&&gameHistory.at(-1)?._stateExtract?.status==='applied');
+    assert.deepEqual(net.calls.slice(prior).map(r=>r.kind),['main','state','main','state']);
     await drainDialogue(page);
   });
   await check(ctx,'Hogwarts displays the first streamed sentence while the HTTP response is still open',async()=>{
