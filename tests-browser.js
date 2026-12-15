@@ -274,6 +274,11 @@ async function createFixturePage(origin, mobile, options = {}) {
         if (kind === 'probe') assert.ok(body.max_tokens <= 128, 'connection probe requested more than 128 output tokens');
         }
       } catch (e) { net.errors.push(e.message); }
+      if (net.capacityOnce?.delete(kind)) {
+        await route.fulfill({status:429,contentType:'application/json',
+          body:JSON.stringify({error:{code:429,message:'Resource exhausted. Please try again later.'}})});
+        return;
+      }
       if (kind === 'main' && net.nextMainStatus) {
         const status = net.nextMainStatus; net.nextMainStatus = null;
         await route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ error: { code: status, message: 'Fixture free quota exhausted' } }) });
@@ -2780,6 +2785,36 @@ async function readerProtectionChecks(origin,mobile) {
   } finally {await ctx.context.close();}
 }
 
+async function geminiCapacityCheck(origin,mobile) {
+  const ctx = await createFixturePage(origin,mobile,{model:'google/gemini-3.8-flash',capturePrompts:true});
+  const {page,net}=ctx;
+  try {
+    await check(ctx,'transient Vertex capacity failure retries only the affected request, commits once and continues',async()=>{
+      await page.locator('#tabMy').click();
+      await page.locator('#myStories .play-item').filter({hasText:FIXTURE.title}).click();
+      await page.locator('#detailNewBtn').click();
+      await drainDialogue(page);
+      await page.locator('#choiceBox .choice-btn').filter({hasText:'스토리 모드'}).click();
+      await drainDialogue(page);
+      net.capacityOnce=new Set(['main','state']);
+      await enterText(page,FIRST_INPUT);
+      await waitGold(page,14);
+      assert.deepEqual(net.calls.map(c=>c.kind),['main','main','state','state']);
+      assert.deepEqual(net.prompts[0],net.prompts[1]);
+      assert.deepEqual(net.prompts[2],net.prompts[3]);
+      assert.deepEqual(await page.evaluate(input=>[window._lastTurnLatency.capacityRetries,gameState._turnStats.extractLatency.capacityRetries,
+        turnCount,gameHistory.filter(r=>r.role==='user' && r.content.startsWith(input)).length,
+        gameHistory.filter(r=>r.role==='user' && r.content.includes('스토리 모드') && !r.content.startsWith(input)).length],
+        FIRST_INPUT),[1,1,1,1,1]);
+      await drainDialogue(page);
+      await enterText(page,SECOND_INPUT);
+      await waitGold(page,21);
+      assert.deepEqual(net.calls.slice(4).map(c=>c.kind),['main','state']);
+      assert.equal(await page.evaluate(()=>turnCount),2);
+    });
+  } finally { await ctx.context.close(); }
+}
+
 async function recorderJsonRecoveryCheck(origin,mobile) {
   let repairAllowed = false;
   const ctx = await createFixturePage(origin,mobile,{model:'google/gemini-3.8-flash',capturePrompts:true,
@@ -2857,6 +2892,7 @@ async function recorderJsonRecoveryCheck(origin,mobile) {
     browser = await playwright[engineName].launch(launch);
     for (const mobile of engineName === 'webkit' ? [true] : [false, true]) {
       await readerProtectionChecks(origin,mobile);
+      await geminiCapacityCheck(origin,mobile);
       await recorderJsonRecoveryCheck(origin,mobile);
       const hogwartsCtx = await createFixturePage(origin, mobile, {
         freeMode: true, integrated: true, reply: hogwartsArtReply, capturePrompts: true

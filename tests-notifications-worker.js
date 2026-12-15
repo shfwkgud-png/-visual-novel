@@ -20,6 +20,23 @@ before(async () => {
 });
 after(() => { global.fetch=savedFetch; Date.now=realNow; });
 
+test('relay forwards only the 429 retry delay and never reissues a generation',async()=>{
+  const h=harness();
+  for(const status of [429,403]){
+    let calls=0;
+    global.fetch=async()=>{calls++; return new Response('{"error":{"message":"Resource exhausted. Please try again later."}}',
+      {status,headers:{'Retry-After':'7','X-Unrelated':'private'}});};
+    const r=await h.call('/gen?id='+gid,{method:'POST',headers:{'X-OR-Key':'fixture'},body:'{}'});
+    assert.equal(r.status,status);
+    assert.equal(calls,1);
+    assert.equal(r.headers.get('X-Unrelated'),null);
+    assert.equal(r.headers.get('Retry-After'),status===429?'7':null);
+    if(status===429)assert.match(r.headers.get('Access-Control-Expose-Headers'),/\bRetry-After\b/i);
+    assert.match(await r.text(),/Resource exhausted/);
+    assert.equal(h.parked.length,0);
+  }
+});
+
 function harness(transcript=complete, pushStatuses=[], compressibleOrigin=false) {
   const map = new Map(), pushes=[], parked=[], metadata=new Map(), names=[], waits=[];
   let chain=Promise.resolve(), alarm, failStore=false, upstreamStream, upstreamHeaders;

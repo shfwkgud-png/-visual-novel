@@ -12,7 +12,7 @@ function productionFunction(name) {
   return source.slice(match.index, source.indexOf('\n}', match.index) + 2);
 }
 const helpers = ['fetchNim', 'resetTurnAsyncWork', 'llmRequestCurrent', 'isFreeApiMode', 'isFreeOpenRouterModel',
-  'providerRequestError', 'safeProviderErrorText', 'providerErrorDetails', 'permanentProviderError', 'llmRequestProfile',
+  'providerRequestError', 'safeProviderErrorText', 'providerErrorDetails', 'vertexCapacityDelay', 'permanentProviderError', 'llmRequestProfile',
   'providerDeadline', 'readProviderStream', 'readMainRelayStream', 'parseSseTranscript', 'createSseParser', 'providerText'].map(productionFunction).join('\n');
 const start = source.indexOf('\nfunction pushSubB64('), end = source.indexOf('\nfunction saveSettings()', start);
 assert.ok(start >= 0 && end > start);

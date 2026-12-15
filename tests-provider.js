@@ -11,7 +11,7 @@ function grab(name) {
   assert(start >= 0, name + ' missing');
   return source.slice(start, source.indexOf('\n}', start) + 2);
 }
-const helpers = ['isFreeApiMode', 'isFreeOpenRouterModel', 'safeProviderErrorText', 'providerErrorDetails', 'providerRequestError', 'llmRequestCurrent',
+const helpers = ['isFreeApiMode', 'isFreeOpenRouterModel', 'safeProviderErrorText', 'providerErrorDetails', 'vertexCapacityDelay', 'providerRequestError', 'llmRequestCurrent',
   'providerDeadline', 'permanentProviderError', 'providerFailureText', 'llmRequestProfile', 'callLlmTask', 'createSseParser', 'beginProviderAttempt', 'readProviderStream', 'providerText',
   'readMainRelayStream', 'fetchGemini', 'fetchNim', 'parseSseTranscript', 'llmSmall'];
 const cases = [];
@@ -648,6 +648,74 @@ test('small state extraction refuses a token-truncated response', async () => {
   assert.equal(await h.sb.llmSmall('', 'test', 2500, 0.3), null);
   await assert.rejects(h.sb.llmSmall('', 'test', 2500, 0.3, {task:'state'}), /출력 한도/);
   assert.equal(h.calls[0].body.max_tokens, 3524);
+});
+const limitedVertex = (hint='', detail='Resource exhausted. Please try again later.') => ({
+  ok:false, status:429, headers:new Headers(hint?{'Retry-After':hint}:{}),
+  json:async()=>({error:{code:429,message:'Provider returned error',
+    metadata:{provider_name:'Google Vertex',raw:JSON.stringify({error:{message:detail}})}}})
+});
+function capacityHarness(replies, extra={}) {
+  let clock=Date.UTC(2026,11,15);
+  const delays=[];
+  const h=harness({curORModel:()=>'google/gemini-3.8-flash', SYNC_URL:'https://fixture.invalid/relay',
+    crypto:{randomUUID:()=> 'capacity-id'},Date:class extends Date {static now(){return clock;}},
+    fetch:async()=>{assert.ok(replies.length);return replies.shift();}, ...extra});
+  const schedule=h.sb.setTimeout;
+  h.sb.setTimeout=(fn,ms)=>{
+    if(ms>=20000)return schedule(fn,ms);
+    delays.push(ms);
+    queueMicrotask(()=>{clock+=ms;fn();});
+    return -1;
+  };
+  return {...h,delays,trace:{clickedAt:clock,attempts:0}};
+}
+test('Vertex temporary HTTP 429 waits for Retry-After and keeps the same scene and route',async()=>{
+  const h=capacityHarness([limitedVertex('7'),answer('ok')]), parts=[];
+  const r=await h.sb.callLlmTask('S',[{role:'user',content:'U'}],{task:'main',onChunk:s=>parts.push(s),latency:h.trace});
+  assert.equal(r.text,'ok'); assert.equal(h.calls.length,2);
+  assert.equal(h.trace.attempts,2); assert.equal(h.trace.capacityRetries,1);
+  assert.deepEqual(h.delays,[7000]); assert.equal(h.trace.capacityWaitMs,7000);
+  assert.deepEqual(parts,['ok']); assert.equal(h.tokens.length,1);
+  assert.deepEqual(h.calls[0].body,h.calls[1].body);
+  assert.ok(h.calls.every(q=>q.url.includes('/gen?id=')&&q.method==='POST'));
+  assert.equal(h.timers.size,0);
+});
+test('Vertex recorder retries only the rejected recorder and stops at two waits',async()=>{
+  const h=capacityHarness([limitedVertex(),limitedVertex(),limitedVertex()]);
+  await assert.rejects(h.sb.llmSmall('S','R',2500,.3,{task:'state',repairJson:true,json:true,latency:h.trace}),/429/);
+  assert.equal(h.calls.length,3); assert.equal(h.delays.length,2);
+  assert.ok(h.delays[0]>=2000 && h.delays[0]<2500 && h.delays[1]>=4000 && h.delays[1]<4500);
+  assert.equal(h.trace.capacityRetries,2);
+  assert.ok(h.calls.every(c=>c.url===h.sb.OPENROUTER_URL && !c.body.stream));
+  assert.equal(h.tokens.length,0); assert.equal(h.timers.size,0);
+});
+test('changing game, model or key during a capacity delay cancels the retry',async()=>{
+  for(const kind of ['game','model','key']){
+    const h=capacityHarness([limitedVertex(),answer()]);
+    let active=true;
+    const original=h.sb.setTimeout;
+    h.sb.setTimeout=(fn,ms)=>original(()=>{
+      if(kind==='game')active=false;
+      if(kind==='model')h.sb.curORModel=()=>'other';
+      if(kind==='key')h.sb.OPENROUTER_KEY='changed';
+      fn();
+    },ms);
+    const r=await h.sb.callLlmTask('S',[],{task:'main',isCurrent:()=>active});
+    assert.equal(r.error.code,'CANCELLED'); assert.equal(h.calls.length,1); assert.equal(h.timers.size,0);
+  }
+});
+test('no replay for daily limits, long server cooldowns, other models, probes, or a started stream',async()=>{
+  for(const [reply,options,extra] of [
+    [limitedVertex('','Daily quota exceeded. Please try again later.'),{},{}],
+    [limitedVertex('120'),{},{}], [limitedVertex(),{task:'probe'},{}],
+    [limitedVertex(),{task:'summary'},{}], [limitedVertex(),{},{curORModel:()=>'google/gemini-3.5-flash'}],
+    [stream(sse([{choices:[{delta:{content:'started'}}]},{error:{code:429,message:'Resource exhausted. Please try again later.'}}])),{},{}]
+  ]){
+    const h=capacityHarness([reply],extra);
+    const r=await h.sb.callLlmTask('S',[],{task:'main',...options});
+    assert.equal(r.error.code,429); assert.equal(h.calls.length,1); assert.deepEqual(h.delays,[]);
+    assert.equal(h.timers.size,0);
+  }
 });
 test('recorder rate-limit notice keeps the HTTP reason without exposing provider details', async () => {
   const h = harness({fetch:async () => ({ok:false,status:429,

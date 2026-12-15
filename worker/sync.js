@@ -156,7 +156,13 @@ export default {
         });
         if (!up.ok || !up.body) {
           const t = await up.text();
-          return new Response(t, { status: up.status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+          const headers = { ...CORS, 'Content-Type': 'application/json' };
+          const after = up.status === 429 && up.headers.get('Retry-After');
+          if (after) {
+            headers['Retry-After'] = after;
+            headers['Access-Control-Expose-Headers'] += ',Retry-After';
+          }
+          return new Response(t, { status: up.status, headers });
         }
         const upstreamHeadersMs = Math.max(0, Date.now() - relayStarted);
         // Reading one native HTTP tee branch with Response.text() coalesces the other branch on Workers.
