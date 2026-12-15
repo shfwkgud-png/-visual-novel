@@ -22,6 +22,7 @@ window.PANDORA_HOGWARTS_ART = {
     'burrow_wedding', 'spinners_end', 'borgin_burkes', 'white_tomb', 'lovegood_house', 'kings_cross_limbo',
     'muggle_prime_minister_office', 'slughorn_hideout', 'gaunt_shack', 'tom_riddle_orphanage',
     'forest_of_dean_frozen_pool', 'godrics_hollow_churchyard', 'forest_final_clearing',
+    'school_laundry',
   ],
   backgrounds: {
     "hogwarts_courtyard": "호그와트 교정",
@@ -116,6 +117,7 @@ window.PANDORA_HOGWARTS_ART = {
     "erised_abandoned_classroom": "소망의 거울이 처음 놓인 빈 교실",
     "hogwarts_grounds": "호그와트 외곽 잔디밭과 산책로",
     "forest_final_clearing": "금지된 숲의 마지막 대면 장소",
+    "school_laundry": "지하 세탁실",
   },
   sprites: {
     // Early story encounters and recurring Hogwarts residents.

@@ -59,7 +59,11 @@
     quidditch:'퀴디치 경기장',dueling:'결투 연습장',infirmary:'병동',
     hagrid_hut:'해그리드의 오두막',forbidden_forest:'금지된 숲',night_garden:'학교 교정',
     hogwarts_courtyard:'호그와트 교정',astronomy:'천문탑',hogsmeade:'호그스미드',
-    hogwarts_express_compartment:'호그와트 특급열차',occupied_hogwarts:'점령된 호그와트'
+    hogwarts_express_compartment:'호그와트 특급열차',occupied_hogwarts:'점령된 호그와트',
+    school_laundry:'지하 세탁실',whomping_willow:'커다란 버드나무 앞',divination_classroom:'점술 교실',
+    tri_dragon_arena:'첫 번째 과제 경기장',tri_hedge_maze:'미로 경기장',hogwarts_kitchens:'호그와트 주방',
+    hogwarts_grounds:'호그와트 교정',white_tomb:'하얀 무덤',ballroom:'무도회장',
+    hogwarts_battle_courtyard:'전투가 벌어진 안뜰',great_hall_aftermath:'전투가 끝난 대연회장'
   };
   function resolveBackground(background,house) {
     const h=HOUSES[house];
@@ -166,7 +170,11 @@
     const bg=resolveBackground(event.background,house);
     const year=event.year||1;
     let intro,dialogue=[];
-    if(bg==='great_hall'){
+    if(event.opening){
+      intro=event.opening;
+    }else if(event.kind==='chapter'&&event.intro){
+      intro=event.intro;
+    }else if(bg==='great_hall'){
       intro='대연회장 안으로 들어서자 학생들이 저마다 자리를 찾고 있다. 교수진의 움직임이 보이지만, 오늘 무슨 일이 일어날지는 아직 누구도 다 알지 못한다.';
       if(year>=5)intro='대연회장의 공기는 예전과 다르다. 학교 안의 권력과 소문에 따라 학생들의 표정이 엇갈리지만 식사와 대화는 계속된다.';
     }else if(bg==='potions'){
@@ -203,7 +211,7 @@
     const steps=[];
     const jump=periodTransition(event,clock,world);
     if(jump)steps.push(jump);
-    if(s.lastLocation!==resolveBackground(event.background,house)||jump)steps.push(onEnter(event,house,world));
+    if(event.kind==='chapter'||event.opening||s.lastLocation!==resolveBackground(event.background,house)||jump)steps.push(onEnter(event,house,world));
     if(!steps.length)steps.push(b('continuity_'+event.id,event.background,
       '같은 장소에서 사람들이 차례로 자신의 일을 이어 간다. 다음 사건은 앞선 대화와 움직임의 연장선에서 시작된다.',[]));
     s.phase='transition';s.queue=steps;s.cursor=0;s.followUp={type:'event',id:event.id};
@@ -254,7 +262,7 @@
     if(s.cursor<s.queue.length){
       const beat=s.queue[s.cursor++];
       s.visited[beat.id]=1;
-      if(beat.background)s.lastLocation=beat.background;
+      if(beat.background&&!beat.recollection)s.lastLocation=beat.background;
       if(beat.id==='arrival_common_room')s.arrivalCompleted=true;
       if(s.cursor>=s.queue.length && !s.followUp){
         s.phase='idle';s.queue=[];s.cursor=0;
@@ -287,8 +295,12 @@
     state.phase='transition';
     state.queue=entries.filter(e=>e&&typeof e.id==='string'&&
       typeof e.narration==='string'&&!visited.has(e.id)&&visited.add(e.id))
-      .map((e,i)=>b(e.id,state.lastLocation||e.background||'corridor',
-        e.narration,[],{location:PLACE[state.lastLocation]||'호그와트'}));
+      .map(e=>{
+        const frame=b(e.id,e.recollection?e.background:(state.lastLocation||e.background||'corridor'),
+          e.narration,[],{location:PLACE[state.lastLocation]||'호그와트'});
+        if(e.recollection)frame.recollection=true;
+        return frame;
+      });
     state.cursor=0;state.followUp=null;state.sceneNonce++;
     if(!state.queue.length){state.phase='idle';return false;}
     return true;

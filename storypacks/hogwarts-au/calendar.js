@@ -16,6 +16,44 @@ window.PandoraHogwartsCalendar = (() => {
     function label(text,tag='span'){
       const el=document.createElement(tag);el.textContent=text;return el;
     }
+    // A read-only view. Do not send an input, move the clock, or mark an event witnessed.
+    const director=window.PandoraHogwartsChapters;
+    const press=find('hwPress'),page=find('hwPressPage'),leaves=dialog.querySelector('.almanac-leaves');
+    const reports=director?.news?.(director.getLoaded(),hp)||[];
+    if(press&&page&&leaves){
+      press.hidden=!reports.length;
+      const heading=find('hwCalendarTitle');
+      function showPage(index,focus){
+        const entry=reports[index],art=window.PANDORA_HOGWARTS_ART?.backgrounds;
+        page.replaceChildren();
+        if(art&&Object.hasOwn(art,entry.background)){
+          const img=new Image();
+          img.alt=art[entry.background];
+          img.src='sd_samples/backgrounds/hogwarts/'+entry.background+'.webp';
+          page.append(img);
+        }
+        page.append(label(entry.date.replaceAll('-','. '),'small'),label(entry.title,'h3'));
+        for(const paragraph of entry.paragraphs)page.append(label(paragraph,'p'));
+        const nav=document.createElement('nav');
+        const newer=button('‹ 다음 소식',()=>showPage(index-1,true));
+        const older=button('지난 소식 ›',()=>showPage(index+1,true));
+        newer.disabled=index===0;older.disabled=index===reports.length-1;
+        nav.append(newer,label((index+1)+' / '+reports.length,'small'),older);
+        page.append(nav);
+        dialog.scrollTop=0;
+        if(focus){const h=page.querySelector('h3');h.tabIndex=-1;h.focus({preventScroll:true});}
+      }
+      function toggle(open){
+        leaves.hidden=open;page.hidden=!open;
+        press.setAttribute('aria-expanded',String(open));
+        heading.textContent=open?'마법사 사회 소식':'호그와트 달력';
+        press.textContent=open?'달력으로':'소식 '+reports.length;
+        if(open)showPage(0,false);else page.replaceChildren();
+        dialog.scrollTop=0;
+      }
+      toggle(false);
+      press.onclick=()=>toggle(page.hidden);
+    }
     function monthOffset(key,n){
       const [y,m]=key.split('-').map(Number);
       return iso(new Date(Date.UTC(y,m-1+n,1))).slice(0,7);

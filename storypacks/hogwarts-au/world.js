@@ -180,6 +180,29 @@
       {id:'resist',label:'신뢰하는 동료와 비밀리에 저항한다',intent:'실패하면 실제 처벌과 관계의 위험이 뒤따른다.',delta:{neville:2},flags:{hallows:'resist'},offscreen:'학교 밖 해리 일행은 자신들의 임무를 계속한다.'},
       {id:'hide',label:'주변 사람들의 안전을 먼저 지킨다',intent:'위험을 줄이되 다른 학생의 선택을 대신하지 않는다.',delta:{},flags:{hallows:'hide'},offscreen:'저항은 다른 학생들을 통해 이어질 수 있다.'},
       {id:'comply',label:'공식 통제 안에서 살아남을 방법을 찾는다',intent:'협력이 가져올 도덕적·관계적 대가를 직면한다.',delta:{},flags:{hallows:'comply'},offscreen:'서로 다른 선택을 한 친구들이 멀어질 수 있다.'}]},
+    // Optional perspectives inside the school during the gaps in year seven.
+    // Route markers record a choice with scene evidence, never a guaranteed rescue.
+    {id:'linen_bell',year:7,date:'1997-10-23',slot:2,kind:'life',title:'빨랫줄 끝의 작은 종',
+      background:'school_laundry',actors:['padma','seamus'],
+      opening:'갓 삶은 천 냄새가 난다. 등잔 옆에는 둘둘 만 붕대 여섯 개. 문빗장에서 이어진 붉은 실이 팽팽해지자 물 끓는 소리 사이로 종이 한 번 울린다.',
+      intro:'세탁실 당번이 종을 손으로 감싸 소리를 죽인다. “복도에 누가 있어. 붕대를 기다리는 애도 저쪽에 있고.” 파드마는 시트 한쪽을 들고, 시무스는 안쪽 계단을 살핀다.',
+      options:[
+        {id:'linen',label:'시트를 접는 척하며 붕대 바구니를 맡는다',intent:'당번과 짐을 나누려 한다. 복도에서 기다리는 사람이 누구인지 먼저 확인한다.',flags:{linen_role:'basket'},offscreen:'안쪽 계단을 살피던 학생이 복도에 귀를 기울인다.'},
+        {id:'bell',label:'문 곁에 남아 종소리를 구분할 방법을 찾는다',intent:'시무스와 함께 문이 조금 열릴 때와 활짝 열릴 때 소리의 차이를 알아본다.',flags:{linen_role:'signal'},offscreen:'당번은 건넬 짐을 챙긴다.'}]},
+    {id:'linen_roll',year:7,date:'1998-01-15',slot:1,kind:'life',title:'한 사람 몫의 빈자리',
+      background:'library',actors:['parvati','padma'],
+      opening:'도서관 반납대 밑으로 찬바람이 샌다. 책 한 권이 툭 떨어지고, 갈피에서 식권 일곱 장이 흩어진다. 구석에 모인 학생은 여섯이다.',
+      intro:'파르바티가 마지막 식권을 엎어 놓는다. “이 사람한테 줄 빵은 어쩌지? 이름을 말하면 여길 모르는 사람도 알게 돼.” 건너편 책장 사이에서 의자 끄는 소리가 난다.',
+      options:[
+        {id:'find',label:'빈자리의 주인을 아는 사람과 직접 만나기로 한다',intent:'이름을 큰 소리로 부르지 않고 빈자리의 사정을 물어본다.',flags:{linen_contact:'person'},offscreen:'파드마는 식권을 걷어 접는다.'},
+        {id:'bundle',label:'일곱 번째 몫을 따로 싸서 맡길 곳을 알아본다',intent:'먹을 것을 전하되 누구의 몫인지 적지 않을 장소를 의논한다.',flags:{linen_contact:'parcel'},offscreen:'도서관에서 나온 학생들의 저녁 점호가 다가온다.'}]},
+    {id:'linen_stairs',year:7,date:'1998-04-24',slot:2,kind:'life',title:'세탁실 문 너머',
+      background:'school_laundry',actors:['seamus','parvati'],
+      opening:'세탁실 돌바닥에 발자국이 두 줄 나 있다. 하나는 바깥 계단에서 들어오다 끊겼고, 다른 하나는 그 자리에 오래 서 있던 모양이다. 이번엔 종이 울리지 않는다.',
+      intro:'문 너머에서 목소리가 들린다. “내일 여길 비우래. 아직 내려와야 할 애들이 있는데.” 파르바티가 불빛을 가리고 대답을 기다린다.',
+      options:[
+        {id:'stairs',label:'직접 계단 위를 살피고 돌아올 길을 확인한다',intent:'어떤 구간까지 실제로 다녀올 수 있는지 확인해 동료에게 알린다.',flags:{linen_exit:'stairs'},offscreen:'아래에 남은 학생들은 인원을 다시 센다.'},
+        {id:'wait',label:'등잔 옆을 만날 자리로 정하고 뒤처진 사람을 기다린다',intent:'누구를 얼마나 기다릴지 의논한다. 남은 시간이 줄어드는 동안 복도의 소리를 듣는다.',flags:{linen_exit:'lamp'},offscreen:'먼저 떠난 학생들은 다른 길을 알아본다.'}]},
     {id:'battle_of_hogwarts',year:7,date:'1998-05-02',slot:3,kind:'plot',title:'호그와트 최후의 밤',background:'hogwarts_battle_courtyard',actors:['neville','mcgonagall','malfoy','harry'],intro:'학교로 전쟁이 몰려온다. 모든 사람의 운명과 지난 7년의 선택이 한밤에 모인다.',options:[
       {id:'defend',label:'학교를 지키는 사람들과 함께 싸운다',intent:'능력과 관계에 맞는 역할을 맡으며 누구의 생존도 보장하지 않는다.',delta:{neville:2},flags:{finale:'defend'},offscreen:'해리의 최종 대결은 이 세계의 기존 인과를 따른다.'},
       {id:'save',label:'전쟁 속에서 소중한 사람을 구한다',intent:'지난 7년간 실제로 맺은 관계와 위험을 기준으로 특정 인물을 돕는다.',delta:{},flags:{finale:'save'},offscreen:'다른 전투 구역도 독립적으로 진행된다.'},
@@ -559,6 +582,19 @@
     }
     if(ev.id==='hallows_school' && st.agency.phoenix==='resist')
       intro+='\n\n엄브리지 시절 위험을 감수했던 학생들이 당신의 태도를 기억한다. 같은 사람들이 다시 도움을 청할 수도 있다.';
+    if(ev.id==='linen_roll'){
+      if(st.agency.linen_role==='basket')intro+=' 파드마가 반납대 아래의 빈 바구니를 가리킨다. “그날처럼 천을 덮을까?”';
+      if(st.agency.linen_role==='signal')intro+=' 파드마가 책상 밑에서 실을 당기는 시늉을 한다. “가을에 그 종 말이야. 여기서도 쓸 수 있을까?”';
+    }
+    if(ev.id==='linen_stairs'){
+      if(st.agency.linen_contact==='person')intro+=' “겨울에 네가 알아보려던 그 애 말이야.” 파르바티가 고개로 문을 가리킨다. “목소리가 닮지 않았어?”';
+      if(st.agency.linen_contact==='parcel')intro+=' 파르바티가 일곱 번째 식권을 꺼낸다. “그때 물건 맡길 곳을 물었지? 저 계단 밑은 어떨까?”';
+    }
+    if(ev.id==='battle_of_hogwarts'){
+      if(st.agency.linen_exit==='stairs')intro+=' 비어 있는 들것을 든 학생이 세탁실 쪽을 돌아본다. “그 계단, 지금도 지나갈 수 있을까?”';
+      if(st.agency.linen_exit==='lamp')intro+=' 모퉁이에서 등잔 하나가 켜진다. “지난번처럼 여기서 뒤처진 사람을 기다릴까?”';
+    }
+    if(ev.opening)intro=ev.opening+'\n'+intro;
     return intro;
   }
   function optionsFor(ev,st) {

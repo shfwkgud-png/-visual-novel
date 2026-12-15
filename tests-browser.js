@@ -2187,6 +2187,35 @@ async function hogwartsPickupCheck(ctx) {
     assert.match(await detail.innerText(),/복도 벽감 물건 수령 · 프레드 위즐리/);
     assert(await detail.getByRole('button',{name:/프레드 위즐리 일정으로 이동/}).isVisible());
   });
+  await check(ctx,'Hogwarts calendar news opens only after public events and leaves game and calendar untouched',async()=>{
+    assert.equal(await page.locator('#hwPress').isVisible(),false);
+    await page.getByRole('button',{name:'달력 닫기'}).click();
+    const before=await page.evaluate(()=>{
+      const original=JSON.stringify(gameState.hogwarts);
+      const hp=structuredClone(gameState.hogwarts);
+      hp.date='1998-05-02';hp.world=PandoraHogwartsWorld.createState();
+      hp.world.finished.battle_of_hogwarts={choice:'observe'};
+      hp.canon=PandoraHogwartsBridge.sync(HOGWARTS_CANON_BUNDLE,null,hp.date,[]).state;
+      PandoraHogwartsCalendar.open(hp,()=>'',()=>{throw new Error('reading moved time');});
+      return original;
+    });
+    const press=page.locator('#hwPress'),story=page.locator('#hwPressPage');
+    await press.click();
+    await page.waitForFunction(()=>document.querySelector('#hwPressPage img')?.naturalWidth>0,null,{timeout:5000});
+    assert.match(await story.innerText(),/드레이코.*살아.*고개를 끄덕/);
+    assert.equal(await page.locator('#hwDays').isVisible(),false);
+    assert.equal(await page.evaluate(()=>{const q=document.getElementById('hwCalendar');return q.scrollWidth<=q.clientWidth+1;}),true);
+    await page.screenshot({path:path.join(ARTIFACTS,'news-'+(ctx.mobile?'mobile':'desktop')+'.png')});
+    await story.getByRole('button',{name:/지난 소식/}).click();
+    assert.match(await story.innerText(),/결혼식/);
+    await press.click();
+    assert.equal(await page.locator('#hwMonth').inputValue(),'1998-05');
+    await page.getByRole('button',{name:'달력 닫기'}).click();
+    assert.equal(await page.evaluate(()=>JSON.stringify(gameState.hogwarts)),before);
+    await page.locator('#sceneBanner .hwOpen').click();
+    assert.equal(await press.isVisible(),false);
+    assert.equal(await story.innerText(),'');
+  });
   await check(ctx,'Hogwarts calendar separates two accepted plans and labels a time still to be agreed',async()=>{
     await page.getByRole('button',{name:'달력 닫기'}).click();
     await enterText(page,'해리, 론, 주말에 시간 있어?');

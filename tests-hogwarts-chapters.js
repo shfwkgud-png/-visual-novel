@@ -155,6 +155,96 @@ assert.equal(restored.finished.b03c07.choice,'freeform');
 assert.equal(restored.finished.b03c07.actions.length,1);
 assert.equal(world.finish(restored),null);
 
+{
+  const director=require(path.join(dir,'scene-director.js'));
+  const route=world.createState();
+  const liveEntries=catalog.chapters.filter(ch=>ch.interactive);
+  assert.equal(liveEntries.filter(c=>c.background==='corridor').length,6);
+  for(const ch of liveEntries){
+    const ev=chapters.eventFor(ch,route), stage=director.createState();
+    stage.lastLocation=ev.background;
+    assert(director.stageEvent(stage,{date:ch.date},ev,'그리핀도르',route));
+    const beat=director.take(stage).beat;
+    assert.equal(beat.background,ch.background);
+    assert.equal(beat.narration,ch.sceneCue);
+    assert.equal(director.take(stage).eventId,ch.id);
+  }
+  for(const [id,room] of Object.entries({b02c05:'whomping_willow',b02c11:'dueling',b03c06:'divination_classroom',
+    b04c20:'tri_dragon_arena',b04c31:'tri_hedge_maze',b06c30:'white_tomb'}))
+    assert.equal(world.getEvent(id,route).background,room);
+  const ids=['linen_bell','linen_roll','linen_stairs'];
+  assert(ids.every(id=>observed.includes(id)));
+  assert(observed.indexOf('hallows_school')<observed.indexOf(ids[0]));
+  assert(observed.indexOf(ids[2])<observed.indexOf('b07c30'));
+  function walk(side){
+    let w=world.createState();
+    const sections=[];
+    for(const [i,id] of ids.entries()){
+      const ev=world.getEvent(id,w);
+      const rows=world.calendarEvents({world:w,date:ev.date,slot:0,house:'후플푸프'});
+      assert(rows.some(row=>row.id===id&&row.available));
+      const offer=world.offer(w,ev);
+      const enter=world.startAmbient(w);
+      assert(enter.instruction.includes(ev.opening));
+      assert.equal(offer.background,ev.background);
+      sections.push(enter.instruction);
+      const options=world.activeChoices(w);
+      assert.equal(options.length,2);
+      const end=world.interrupt(w,options[side]);
+      assert(end);
+      assert.equal(world.finish(w),null);
+      const result={event_id:id,summary:ev.options[side].label,evidence:ev.options[side].label,
+        choice:end.choice,complete:true,canon:[],ties:{}};
+      assert(!world.recordOutcome(w,result,'',{date:ev.date,turn:i+1}));
+      assert(world.recordOutcome(w,result,result.evidence,{date:ev.date,turn:i+1}));
+      assert(world.finish(w));
+      w=JSON.parse(JSON.stringify(w));
+      assert(world.valid(w));
+    }
+    sections.push(world.offer(w,world.getEvent('battle_of_hogwarts',w)).intro);
+    return sections;
+  }
+  const a=walk(0),b=walk(1);
+  assert.match(a[1],/빈 바구니/);assert.match(b[1],/그 종/);
+  assert.match(a[2],/목소리가 닮/);assert.match(b[2],/식권을 꺼낸다/);
+  assert.match(a[3],/그 계단/);assert.match(b[3],/등잔 하나/);
+  assert.doesNotMatch(world.offer(route,world.getEvent('battle_of_hogwarts',route)).intro,/그 계단|등잔 하나/);
+  const post={date:'1998-05-02',world:world.createState(),canon:bridge.sync(bundle,null,'1998-05-02',[]).state};
+  const id='battle_of_hogwarts';
+  assert.equal(chapters.news(catalog,post).length,10);
+  post.world.finished[id]={choice:'observe'};
+  const reports=chapters.news(catalog,post);
+  assert.equal(reports.length,11);
+  assert.equal(reports[0].id,'b07c36s01');
+  assert.doesNotMatch(JSON.stringify(reports),/일기장|가택연금|크라우치 2세/);
+  assert.equal(chapters.news(catalog,{...post,date:'1991-10-01'}).length,0);
+  assert.equal(chapters.news(catalog,{...post,canonSyncError:'stale'}).length,0);
+  const pages=()=>chapters.outcomeSequence(catalog,id,post.world,post.canon);
+  const stage=director.createState();stage.lastLocation='hogwarts_battle_courtyard';
+  assert(director.stageCanonResults(stage,pages()));
+  const beats=[];
+  while(director.hasPending(stage)){
+    const frame=director.take(stage).beat;
+    assert.equal(stage.lastLocation,'hogwarts_battle_courtyard');
+    beats.push(frame);
+  }
+  const account=beats.findIndex(b=>b.id==='canon_b07c36s01');
+  assert(account>0);
+  assert.equal(beats[account].background,'forest_final_clearing');
+  assert.match(beats[account].narration,/드레이코.*고개를 끄덕[\s\S]*죽었다고/);
+  assert.equal(beats[account+1].background,'hogwarts_battle_courtyard');
+  for(const key of ['b07c31s03','b07c34s03','b07c35s02','b07c36s01']){
+    for(const status of ['pending','altered','prevented']){
+      post.canon.statuses[key]=status;
+      assert.equal(chapters.news(catalog,post).length,10);
+      assert(!pages().some(e=>e.recollection));
+    }
+    post.canon.statuses[key]='canonical';
+  }
+  post.world.finished[id].outcome={summary:'전투에서 직접 만든 결과',canon:[{id:'b07c36s01',outcome:'altered'}]};
+  assert.deepEqual(pages(),[]);
+  assert.equal(chapters.news(catalog,post).length,10);
+}
 // Source facts remain hidden unless visible under access, direct presence and
 // completed canon status; no local/private/GM discovery by clicking "next".
 const sc=canon.createState();

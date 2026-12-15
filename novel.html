@@ -2,7 +2,7 @@
 <html lang="ko" data-home-design="a" data-play-design="b">
 <head>
 <meta charset="UTF-8">
-<meta name="pandora-build" content="9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab">
+<meta name="pandora-build" content="c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -1555,6 +1555,14 @@
   .almanac-cover h2 {font:730 22px/1.35 var(--ui);letter-spacing:-.035em;}
   #hwCalendar button,#hwCalendar select {cursor:pointer;font:inherit;color:inherit;border:0;background:none;}
   #hwCalendar .almanac-cover button {width:36px;height:36px;border-radius:50%;background:#f2f3f5;color:#4c4e55;font:24px/1 var(--ui);}
+  #hwCalendar .almanac-cover #hwPress {width:auto;min-height:38px;padding:0 13px;margin:0 10px 0 auto;border-radius:12px;font:650 14px/1 var(--ui);}
+  #hwCalendar .almanac-leaves[hidden] {display:none}
+  #hwPressPage {max-width:620px;margin:auto;padding:16px 20px 28px}
+  #hwPressPage img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:0 0 18px}
+  #hwPressPage h3 {font:700 23px/1.35 var(--ui);letter-spacing:-.03em;margin:6px 0 15px}
+  #hwCalendar #hwPressPage p {color:inherit;font:400 17px/1.8 var(--ui);margin:0 0 .8em;word-break:keep-all;overflow-wrap:anywhere}
+  #hwPressPage nav {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #8884;margin-top:18px;padding-top:6px}
+  #hwCalendar #hwPressPage nav button {min-height:44px;font-weight:650}
   .almanac-month,.almanac-agenda {padding:12px 20px;}
   .almanac-month nav {display:flex;align-items:center;gap:4px;min-height:42px;margin-bottom:4px;}
   #hwCalendar #hwMonth {max-width:55%;margin-right:auto;font:700 20px var(--ui);letter-spacing:-.035em;}
@@ -2047,7 +2055,7 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
   #gameScreen #choiceBox {max-height:clamp(46px,calc(100% - var(--reply-height,0px) - var(--choice-top,65px) - 110px),104px);}
 }
 </style>
-<script defer src="ui/reader.js?build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
+<script defer src="ui/reader.js?build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
 </head>
 <body>
 <div id="appFrame">
@@ -2419,7 +2427,8 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
   <button onclick="closeTopMenu(); exitToMain()">홈으로</button>
 </div>
 <dialog id="hwCalendar" aria-labelledby="hwCalendarTitle">
-  <header class="almanac-cover"><h2 id="hwCalendarTitle">호그와트 달력</h2><button type="button" aria-label="달력 닫기" onclick="this.closest('dialog').close()">×</button></header>
+  <header class="almanac-cover"><h2 id="hwCalendarTitle">호그와트 달력</h2><button id="hwPress" type="button" hidden aria-controls="hwPressPage">소식</button><button type="button" aria-label="달력 닫기" onclick="this.closest('dialog').close()">×</button></header>
+  <section id="hwPressPage" hidden aria-live="polite"></section>
   <div class="almanac-leaves"><div class="almanac-month">
     <nav aria-label="달 선택"><select id="hwMonth" aria-label="연도와 월"></select><button id="hwToday" type="button">오늘</button><button id="hwPrev" aria-label="이전 달">‹</button><button id="hwNext" aria-label="다음 달">›</button></nav>
     <div class="hwWeek" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
@@ -2492,22 +2501,22 @@ body.art-only :is(#gameScreen,#dialogueBox,#genPill,#statToasts){visibility:hidd
 
 </div><!-- /#appFrame -->
 
-<script src="pandora-consistency.js?v=369&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/memory.js?build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/memory-store.js?build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/art.js?v=7&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/looks.js?v=1&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/story.js?v=11&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/time.js?v=4&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/profile.js?v=1&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/magic.js?v=6&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/school-year.js?build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/world.js?v=15&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/calendar.js?build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
-<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=9af4a04220e04c0dcc04d3001269d9ab7abae23691efa8d64aa4d6a8a9b0c3ab"></script>
+<script src="pandora-consistency.js?v=369&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/memory.js?build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/memory-store.js?build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/art.js?v=7&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/looks.js?v=1&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/story.js?v=11&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/scene-director.js?v=9&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/time.js?v=4&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/profile.js?v=1&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/magic.js?v=6&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/school-year.js?build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/chapter-director.js?v=9&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/world.js?v=15&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/calendar.js?build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/canon-engine.js?v=2&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
+<script src="storypacks/hogwarts-au/canon-bridge.js?v=7&build=c1fa7a9c73bd646ff9ecd9d3d14b66c181358391876885133bdfe27f5181d636"></script>
 <script>
 // ===== ERROR CATCHER (temp) — show any JS/promise error on screen =====
 function showErr(label, detail) {

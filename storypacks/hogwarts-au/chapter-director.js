@@ -9,7 +9,7 @@
   if(root)root.PandoraHogwartsChapters=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const BASE='storypacks/hogwarts-au/chapter-playbook.json?v=8';
+  const BASE='storypacks/hogwarts-au/chapter-playbook.json?v=9';
   const SCHOOL=['hogwarts','great_hall','quidditch_pitch','hagrids_hut','forbidden_forest',
     'hogwarts_grounds','hogsmeade','chamber_of_secrets','shrieking_shack',
     'astronomy_tower','room_requirement','hogwarts_express'];
@@ -185,6 +185,47 @@
   // Chronological, one-beat-at-a-time presentation AFTER the scene resolves.
   // This is a visible result, not a new player choice. Original facts only
   // display if canonical, public (or witnessed locally); private/GM never leak.
+  // These are public accounts, not things the player personally saw. A missing,
+  // changed or provisional record must not unlock the corresponding article.
+  const bulletins={
+    b02c04:['서점 바닥에 떨어진 책들','flourish_blotts','다이애건 앨리의 한 서점에서 사인회 줄이 무너졌다. 루시우스 말포이와 아서 위즐리가 맞붙은 자리에는 표지가 구겨진 교과서가 수북했다. 록하트를 보러 왔던 손님들이 이번에는 바닥에 떨어진 안경을 찾아 주느라 허리를 굽혔다.'],
+    b04c06:['언덕 위의 출발 시각','quidditch_world_cup_camp','아무렇게나 버려진 것 같은 물건 앞에 사람들이 둥글게 모였다. 시곗바늘이 약속한 눈금을 지나는 순간, 언덕이 텅 비었다. 월드컵 야영장으로 가는 포트키가 출발한 것이다.'],
+    b04c07:['천막 사이의 통역실','quidditch_world_cup_camp','월드컵 야영장 한복판에 임시 안내소가 섰다. 관중들은 입장권을 흔들며 저마다 자기 나라 말로 길을 물었다. 경기 운영을 맡은 배그먼과 국제 협력을 맡은 크라우치의 이름이 번갈아 불렸다.'],
+    b04c08:['스니치와 우승컵의 주인이 달랐던 밤','quidditch_world_cup','마지막 순간 크룸의 주먹 사이로 금빛 날개가 보였다. 불가리아 응원석이 일어섰다가 점수판을 올려다봤다. 스니치를 잡은 건 크룸이었지만, 우승컵은 아일랜드의 차지였다.'],
+    b04c09:['축제가 멎은 자리','quidditch_world_cup_camp','천막 사이로 복면을 쓴 무리가 들어와 머글들을 공격했다. 피신하던 사람들이 한꺼번에 뒤를 돌아봤다. 머리 위에 떠오른 어둠의 표식은 오래전 전쟁을 기억하는 사람들에게 먼저 공포를 불러왔다.'],
+    b04c10:['관중이 떠난 뒤','ministry_atrium','관중들은 집으로 돌아갔지만 마법부의 조사는 끝나지 않았다. 표식이 나타난 밤을 두고 책임 공방이 이어졌다. 그 와중에 크라우치 집안에서 일하던 집요정 윙키가 해고됐다는 소식도 전해졌다.'],
+    b05c08:['청문회가 끝나고','ministry_courtroom','마법부 청문회에서 덤블도어가 해리의 마법 사용은 자신을 지키기 위한 행동이었다고 변론했다. 징계는 내려지지 않았다. 방청석 밖에서 기다리던 이들이 안도하는 사이에도 마법부의 대응을 놓고 말다툼은 계속됐다.'],
+    b05c36:['분수대 앞의 목격자들','ministry_atrium','마법부에 도착한 관리들이 로비에서 덤블도어와 맞선 볼드모트를 직접 보았다. 장관 퍼지도 그 자리에 있었다. 아침 신문이 나올 때까지 기다릴 것도 없이 소식은 부엉이 편으로 번졌다.'],
+    b06c01:['창문 너머의 전쟁','muggle_prime_minister_office','머글 신문에서는 잇따른 참사를 사고로 보도했다. 마법사 사회에서 전쟁과의 연관성이 알려지는 동안 마법부의 수장도 바뀌었다. 퍼지가 물러난 자리에 스크림저가 취임했다.'],
+    b07c08:['음악이 끊긴 결혼식','burrow_wedding','빌과 플뢰르의 결혼식에 마법부가 함락됐다는 급보가 날아들었다. 장관 스크림저의 사망 소식에 하객들이 술잔을 내려놓기도 전에 죽음을 먹는 자들이 들이닥쳤다.']
+  };
+  function forestAccount(state){
+    const required=['b07c31s03','b07c34s03','b07c35s02','b07c36s01'];
+    if(!required.every(id=>state?.statuses?.[id]==='canonical')||state.world?.harry_alive!==true)return null;
+    return [
+      '전투가 끝나고서야 그날 숲에서 두 사람이 무슨 이야기를 나눴는지 전해졌다. 다들 해리의 숨이 멎었는지 지켜보던 순간, 나시사 말포이가 몸을 숙여 물은 건 딸의 안부였다.',
+      '드레이코는 살아 있느냐고. 해리는 다른 사람이 알아채지 못할 만큼 작게 고개를 끄덕였다.',
+      '그 작은 대답을 받은 나시사는 일어서서 볼드모트에게 해리가 죽었다고 보고했다. 딸을 찾아 성으로 돌아가려던 어머니는 해리가 살아 있다는 사실을 숨겼다.'
+    ];
+  }
+  function news(catalog,hp){
+    const status=hp?.canon?.statuses;
+    if(!catalog||!status||!hp.date||hp.canonSyncError)return [];
+    const stories=[];
+    for(const [id,[title,background,body]] of Object.entries(bulletins)){
+      const ch=catalog.byId[id];
+      const publicBeats=ch?.beats.filter(b=>b.access==='public');
+      if(!publicBeats?.length||ch.date>hp.date||!publicBeats.every(b=>status[b.id]==='canonical'))continue;
+      stories.push({id,date:ch.date,title,background,paragraphs:[body]});
+    }
+    const battle=hp.world?.finished?.battle_of_hogwarts;
+    const end=catalog.byId.b07c36;
+    const account=forestAccount(hp.canon);
+    if(battle&&account&&end&&end.date<=hp.date&&end.beats[0].access==='public'&&
+      !battle.outcome?.canon?.length&&hp.world.active?.id!=='battle_of_hogwarts')
+      stories.push({id:'b07c36s01',date:end.date,title:'금지된 숲에서 오간 한마디',background:'forest_final_clearing',paragraphs:account});
+    return stories.sort((a,b)=>b.date.localeCompare(a.date));
+  }
   function outcomeSequence(catalog,eventId,world,canonState){
     if(!catalog||!canonState||!world?.finished?.[eventId])return [];
     if(world.finished[eventId].outcome)return [];
@@ -199,6 +240,14 @@
       if(!visible)continue;
       const changed=visible.status!=='canonical';
       const headline=changed?'예상과 달라진 소식':chapter.title;
+      const account=beat.id==='b07c36s01'&&eventId==='battle_of_hogwarts'&&direct&&
+        beat.access==='public'&&!changed&&forestAccount(canonState);
+      if(account){
+        sequence.push({id:'canon_'+beat.id,chapterId:chapter.id,beatId:beat.id,
+          background:'forest_final_clearing',recollection:true,narration:account.join('\n\n'),
+          access:beat.access,status:visible.status});
+        continue;
+      }
       sequence.push({
         id:'canon_'+beat.id,chapterId:chapter.id,beatId:beat.id,
         background:chapter.background,
@@ -224,5 +273,5 @@
       +'- 인과관계가 끊긴 사건은 원작 결말을 강제로 복구하지 마라. 원인을 공개적으로 알 수 없는 경우 새 전개를 사실처럼 선포하지 말고 조사와 후속 행동으로 해결하라.\n';
   }
   return Object.freeze({compile,load,getLoaded,eventFor,nextPlayable,blockedByHistory,linkedMajor,decorateMajor,
-    createState,valid,sync,unsafeBeat,ending,outcomeSequence,currentContext});
+    createState,valid,sync,unsafeBeat,ending,outcomeSequence,currentContext,news});
 });
