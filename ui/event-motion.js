@@ -25,14 +25,14 @@ const vertex=`#version 300 es
       vec2 rotated=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*arm;
       d+=rotated-arm;
       d.x+=relief*sin(yaw)*weights.x;
-      d+=unit*motion.x*expansion;
-      d.y-=unit*(.0043*follow.z*weights.y+.0021*weights.x*follow.z);
-      d.x+=unit*(.0026*motion.y*weights.x+.0018*follow.x*weights.z);
+      d+=unit*motion.x*expansion*1.95;
+      d.y-=unit*(.009*follow.z*weights.y+.0056*weights.x*follow.z);
+      d.x+=unit*(.0072*motion.y*weights.x+.0046*follow.x*weights.z);
       if(effect==2) { // cloth and hair downstream of the rider
-        d.y+=unit*weights.z*(.0045*sin(3.5*clock+uv.x*11.)+.002*sin(5.7*clock+uv.y*9.));
+        d.y+=unit*weights.z*(.0065*sin(3.5*clock+uv.x*11.)+.0025*sin(5.7*clock+uv.y*9.));
       }
       if(effect==3) { // a dress settles after the turn
-        d.x+=unit*weights.z*.006*sin(1.29*clock-uv.y*4.5);
+        d.x+=unit*weights.z*.010*sin(1.29*clock-uv.y*4.5);
       }
     } else {
       // The outline is transparent on these 19 story illustrations.
