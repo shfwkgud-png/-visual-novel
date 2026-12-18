@@ -23,6 +23,11 @@ function buildId(root){
     const file=match[2].split(/[?#]/)[0];
     if(!/^(?:https?:)?\/\//.test(file))files.add(file);
   }
+  // The first local Hogwarts CG imports these two modules on demand.
+  if(files.has('ui/portrait-motion.js')){
+    files.add('ui/event-motion.js');
+    files.add('ui/event-rigs.js');
+  }
   function collect(dir){
     for(const entry of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
       const file=dir+'/'+entry.name;
