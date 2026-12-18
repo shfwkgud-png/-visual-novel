@@ -1078,8 +1078,10 @@ function hogwartsArtReply(kind, user = '', body = {}) {
   if(input.endsWith('플리트윅 교수의 오후 수업을 마친다.')){
     const narration='오후 마법 수업이 끝났다. 학생들이 양피지를 챙긴다.';
     const text='다음 수업에 뵙죠!';
-    if(kind==='main')return {time:'1991-09-05 아침',narration,background:'classroom',
-      dialogue:[{char_id:'flitwick',speaker:'필리우스 플리트윅',text}]};
+    if(kind==='main')return {time:'1991-09-05 아침',background:'classroom',
+      narration:'우드가 교실 문을 열고 들어왔다. '+narration,
+      dialogue:[{char_id:'wood',speaker:'올리버 우드',text:'나도 이 수업을 듣지.'},
+        {char_id:'flitwick',speaker:'필리우스 플리트윅',text,onstage:['flitwick','wood','ginny']}]};
     return {state_update:{hogwarts:{event_id:null,choice:null,summary:narration,evidence:narration,
       complete:false,ties:{},canon:[],time:{value:'1991-09-05 아침',days:1,evidence:text}}},
       choices:['교실을 나선다.'],chronicle:[]};
@@ -1889,6 +1891,12 @@ async function hogwartsArtCheck(ctx) {
     const answer=JSON.parse(saved.gameHistory.at(-1).content);
     assert.match(answer.time,/9월 4일 오후/);
     assert.equal(answer.state_update.hogwarts.time,undefined);
+    assert.deepEqual(answer.dialogue.map(line=>line.char_id),['flitwick']);
+    assert.deepEqual(answer.dialogue[0].onstage,['flitwick']);
+    assert.equal(answer.narration.trim(),'오후 마법 수업이 끝났다. 학생들이 양피지를 챙긴다.');
+    const log=await page.evaluate(()=>dialogueLog.slice(-8).map(line=>line.text).join(' '));
+    assert.doesNotMatch(log,/우드가 교실|나도 이 수업/);
+    assert.match(log,/다음 수업에 뵙죠/);
   });
 }
 

@@ -58,6 +58,80 @@ const T=require(path.join(dir,'time.js'));
   assert.equal(JSON.stringify(clock),save);
 }
 const HOUSE=['그리핀도르','슬리데린','레번클로','후플푸프'];
+// 1991-09-06, first period: the previous random classroom pick was Wood.
+const schoolPeers=new Set('parvati lavender dean seamus neville hermione ron harry padma terry anthony michael daphne millicent pansy blaise theodore goyle crabbe malfoy hannah susan justin ernie'.split(' '));
+for(const house of HOUSE){
+  const first={date:'1991-09-06',slot:0,house};
+  const classmates=W.classmates(first,'classroom');
+  assert.deepEqual(new Set(classmates),schoolPeers);
+  assert(W.nearby(first,'classroom',()=>true).length);
+  assert(!W.nearby(first,'classroom',()=>true).includes('wood'));
+  assert(W.classmates(first,'quidditch').includes('wood'));
+  assert(W.classmates(first,'library').includes('wood'));
+  for(let y=1991;y<=1997;y++){
+    const hp={...first,date:y+'-09-10'};
+    while(![1,2,3,4,5].includes(new Date(hp.date).getUTCDay()))
+      hp.date=new Date(Date.parse(hp.date)+86400000).toISOString().slice(0,10);
+    for(const room of ['classroom','potions','divination_classroom']){
+      const group=W.classmates(hp,room);
+      if(room==='divination_classroom'&&y<1993){assert.deepEqual(group,[]);continue}
+      assert(group.length>0);
+      assert(group.every(id=>schoolPeers.has(id)));
+      if(y===1997)assert(!group.some(id=>['harry','ron','hermione','dean','justin'].includes(id)));
+    }
+  }
+}
+const oldClass=W.getEvent('school_1991-09-06_classroom_wood_halloween_troll',W.createState());
+assert.deepEqual(oldClass.actors,[]);
+assert(!oldClass.intro.includes('wood'));
+assert.deepEqual(W.getEvent('school_1991-09-06_library_wood_halloween_troll',W.createState()).actors,['wood']);
+assert(W.classmates({date:'1991-09-06',slot:0,house:HOUSE[0]},'potions').includes('malfoy'));
+{
+  const vm=require('node:vm'),sandbox={window:{}};
+  for(const file of ['art.js','story.js'])vm.runInNewContext(fs.readFileSync(path.join(dir,file),'utf8'),sandbox);
+  const story=sandbox.window.PANDORA_HOGWARTS_STORY,cards=story.characters;
+  const magic=require(path.join(dir,'magic.js'));
+  const hp={date:'1991-09-06',slot:0,house:HOUSE[0],world:W.createState(),magic:magic.createState()};
+  const lesson=W.lessonRoster(hp,'classroom',cards,'퀴디치 훈련에 관해 묻는다.');
+  assert.match(lesson.prompt,/1학년/);
+  for(const [id,card] of Object.entries(cards)){
+    if(card.role.includes('학생'))assert.equal(lesson.allows(id),schoolPeers.has(id),id);
+  }
+  assert(lesson.allows('mcgonagall'));
+  assert(!W.lessonRoster(hp,'quidditch',cards).allows('wood'),'scheduled flying class');
+  assert(!W.lessonRoster(hp,'hogwarts_grounds',cards,'비행 수업에 간다.').allows('wood'));
+  assert(!W.lessonRoster(hp,'hogwarts_courtyard',cards,'비행 실습에 참여한다.').allows('wood'));
+  assert(!W.lessonRoster(hp,'dueling',cards,'방어술 수업에 참여한다.').allows('fred'));
+  assert.equal(W.lessonRoster(hp,'dueling',cards,'결투 동아리 모임에 간다.'),null);
+  assert.equal(W.lessonRoster(hp,'hogwarts_courtyard',cards,'산책한다.'),null);
+  assert(W.nearby(hp,'quidditch',()=>true).every(id=>schoolPeers.has(id)));
+  assert.equal(W.lessonRoster(hp,'quidditch',cards,'퀴디치 팀 훈련에 간다.'),null);
+  assert.equal(W.lessonRoster(hp,'library',cards),null);
+  assert.equal(W.lessonRoster({...hp,slot:3},'classroom',cards),null);
+  assert.equal(W.lessonRoster({...hp,date:'1991-09-07'},'classroom',cards),null);
+  assert(!W.lessonRoster({...hp,date:'1997-09-03'},'potions',cards).allows('harry'));
+  const lines=[{speaker:'올리버 우드',char_id:'wood'},{speaker:'우드'},{speaker:'지니 위즐리'},
+    {speaker:'프레드',char_id:'fred'},{speaker:'플뢰르 들라쿠르',char_id:'fleur'},
+    {speaker:'맥고나걸',char_id:'mcgonagall',onstage:['wood','neville','percy'],text:'우드 이야기는 나중에 하세요.'},
+    {speaker:'네빌',char_id:'neville',text:'네, 교수님.'}];
+  const narration='올리버 우드가 교실 문을 열고 들어왔다. 교수가 우드의 경기 이야기를 했다. 우드는 교실 밖에 있었다.';
+  const streamed={dialogues:lines,narrationPartial:narration},final={dialogue:lines,narration,cg:'wood/flying'};
+  lesson.guard(streamed,story.eventCGs);
+  lesson.guard(final,story.eventCGs);
+  assert.deepEqual(streamed.dialogues,final.dialogue);
+  assert.deepEqual(final.dialogue.map(d=>d.char_id),['mcgonagall','neville']);
+  assert.deepEqual(final.dialogue[0].onstage,['neville']);
+  assert.equal(final.dialogue[0].text,lines[5].text);
+  assert.equal(final.narration.trim(),'교수가 우드의 경기 이야기를 했다. 우드는 교실 밖에 있었다.');
+  assert.equal(streamed.narrationPartial,final.narration);
+  assert.equal(final.cg,null);
+  const mentioned={narration:'우드가 말했다고 들었다. 어제 우드가 교실에 들어왔다. 우드가 들어오지 않았다.'};
+  const keep=mentioned.narration;
+  lesson.guard(mentioned);
+  assert.equal(mentioned.narration,keep);
+  const hpTask={...hp,date:'1995-02-28',world:{...hp.world,active:{id:'goblet_lake'}}};
+  assert.equal(W.lessonRoster(hpTask,'hogwarts_grounds',cards),null);
+}
 const byHouse={
   그리핀도르:{speaker:'뚱보 여인',key:'gryffindor_common_room'},
   슬리데린:{speaker:'슬리데린 반장',key:'slytherin_common_room'},

@@ -248,6 +248,114 @@
     '슬리데린':['daphne','millicent','pansy','blaise','theodore','goyle','crabbe','malfoy'],
     '후플푸프':['hannah','susan','justin','ernie']
   };
+  // The player progresses with the 1991 intake. Sharing a classroom across
+  // houses is independent of sharing a library or a team across years.
+  const cohort=Object.values(housePeers).flat();
+  const absentInSeventh=new Set(['harry','ron','hermione','dean','justin']);
+  const lessonRooms=new Set(['classroom','potions','divination_classroom']);
+  const sharedRooms=new Set(['quidditch','hogwarts_grounds','astronomy','hogwarts_courtyard','hagrid_hut','dueling']);
+  const school=globalThis.PandoraHogwartsMagic||
+    (typeof require==='function'?require('./magic.js'):null);
+  function inCohort(date,id){
+    if(id==='deen')id='dean';
+    return cohort.includes(id)&&(date<'1997-09-01'||!absentInSeventh.has(id));
+  }
+  function classPeriod(hp){
+    return hp.slot<=1 && (school?.schoolDay?!!school.schoolDay(hp.date):
+      ![0,6].includes(new Date(hp.date+'T12:00:00Z').getUTCDay()));
+  }
+  // A pitch is also a classroom during flying lessons. Ordinary team
+  // practice, appointments and the champions' wand inspection are not lessons.
+  function regularLesson(hp,room,input=''){
+    if(!hp?.date||(!lessonRooms.has(room)&&!sharedRooms.has(room)))return false;
+    const active=hp.world?.active?.id;
+    if(active){
+      const event=getEvent(active,hp.world);
+      if(event?.background===room){
+        if(event.kind==='person'||['b04c18','b05c29','b03c22'].includes(active))return false;
+        // Scripted lessons can be scheduled on weekends. Matches and the
+        // Triwizard tasks at shared venues take priority over the timetable.
+        if(event.kind==='chapter'||event.kind==='plot')return lessonRooms.has(room);
+      }
+    }
+    if(!classPeriod(hp))return false;
+    const text=String(input).split('\n\n[')[0];
+    if(/^(?:방과\s*후|수업\s*(?:후|끝나고|끝난\s*뒤))/.test(text)||/동아리\s*(?:모임|활동)/.test(text))return false;
+    if(lessonRooms.has(room))return true;
+    if(/(?:비행|약초학|마법\s*생물\s*돌보기|천문학|결투|방어술)\s*(?:첫\s*)?(?:수업|실습|시간)/.test(text))return true;
+    if(!['quidditch','hogwarts_grounds','astronomy'].includes(room))return false;
+    if(/퀴디치\s*(?:팀\s*)?(?:경기|연습|훈련|시합|선발)/.test(text))return false;
+    if(!school?.valid(hp.magic))return false;
+    const subject=school.agenda(hp.magic,hp.date).find(row=>row.slot===hp.slot)?.unit?.subject;
+    return room==='astronomy'?subject==='astronomy':room==='quidditch'?subject==='flying':
+      ['flying','herbology','care_beasts'].includes(subject);
+  }
+  function lessonRoster(hp,room,cards,input){
+    if(!regularLesson(hp,room,input))return null;
+    const excluded=new Set(),labels=new Set();
+    for(const [id,card] of Object.entries(cards)){
+      if(!/호그와트 학생|방문 학교 학생/.test(card.role)||inCohort(hp.date,id))continue;
+      excluded.add(id);
+      labels.add(card.name);
+      const first=card.name.split(' ')[0];
+      if(first.length>1)labels.add(first);
+    }
+    if(excluded.has('wood'))labels.add('우드');
+    if(excluded.has('selwyn'))labels.add('셀윈');
+    const allows=id=>!excluded.has(id)&&!labels.has(id);
+    const peers=cohort.filter(id=>inCohort(hp.date,id)&&cards[id]);
+    const year=school?.schoolYear(hp.date);
+    const prompt='\n[정규 수업 출석 범위] '+(year?year+'학년, ':'')+'1991년 입학 동기만 수강한다. 기숙사 합반도 같은 학년이다. '
+      +'수강 가능한 학생 ID는 '+peers.join(', ')+'. 이 명단이 모두 출석했다는 뜻은 아니다. '
+      +'교수는 수업을 진행할 수 있다. 다른 학년·방문 학생과 팀 주장은 대화의 화제로만 언급하고 교실·실습장에 등장시키거나 발언·시범·참관시키지 않는다. '
+      +'직전 장소의 동행이나 과거의 만남은 출석 근거가 아니다. 비행 수업과 퀴디치 팀 훈련을 구분한다.\n';
+    // Remove a direct entrance/action, never a mere mention of another student.
+    // Use the same sentence boundaries on partial and complete narration.
+    const names=[...labels].filter(s=>/^[가-힣 ]+$/.test(s)).join('|');
+    const subject=names&&new RegExp('(?:^|\\s)(?:'+names+')(?:\\s*선배)?[이가은는]\\s*');
+    function inClass(sentence){
+      const match=subject&&subject.exec(sentence);
+      if(!match||/어제|지난|떠올|기억|소문|교실\s*밖|수업\s*후|않았|없었|[?？]/.test(sentence))return false;
+      const action=sentence.slice(match.index+match[0].length);
+      return /^(?:.{0,22}?(?:교실|실습실|문을|수업에|교탁|실습대|옆자리).{0,15}?)?(?:들어왔|들어온|나타났|나타난|참석했|앉았|앉는|다가왔|다가온|손을\s*들었|일어섰|시범을\s*보였|말했|대답했)다[.!。！…]/.test(action);
+    }
+    const clean=text=>text.replace(/[^.!?。…！？\n]+[.!?。…！？]*/g,sentence=>inClass(sentence)?'':sentence);
+    function guard(scene,cgs){
+      let changed=false;
+      for(const key of ['dialogue','dialogues']){
+        if(!Array.isArray(scene[key]))continue;
+        const original=scene[key];
+        scene[key]=original.flatMap(line=>{
+          if(!line)return [];
+          const speaker=String(line.speaker||'').trim();
+          if(!line.isPlayer&&!line.isPlayerLine){
+            if(!allows(line.char_id)||!allows(speaker))return [];
+            if(!line.char_id&&/^(?:나레이터|내레이션|서술자)?$/.test(speaker)&&typeof line.text==='string'){
+              const text=clean(line.text);
+              if(text!==line.text){line={...line,text};changed=true;}
+              if(!line.text.trim())return [];
+            }
+          }
+          if(Array.isArray(line.onstage)&&!line.onstage.every(allows)){
+            changed=true;
+            return [{...line,onstage:line.onstage.filter(allows)}];
+          }
+          return [line];
+        });
+        if(scene[key].length!==original.length)changed=true;
+      }
+      for(const key of ['narration','narrationPartial']){
+        if(typeof scene[key]!=='string')continue;
+        const text=clean(scene[key]);
+        if(text!==scene[key]){scene[key]=text;changed=true;}
+      }
+      if(typeof scene.cg==='string'&&!allows(cgs?.[scene.cg]?.actor||scene.cg.split('/')[0])){
+        scene.cg=null;changed=true;
+      }
+      return changed;
+    }
+    return {allows,guard,prompt,activity:lessonRooms.has(room)?activities[room]:activities.classroom};
+  }
   const places = {library:'도서관',classroom:'교실',potions:'마법약 교실',hogwarts_courtyard:'안뜰',great_hall:'대연회장',quidditch:'퀴디치 경기장',corridor:'복도'};
   const meetingPlaces={...places,astronomy:'천문탑',hagrid_hut:'해그리드의 오두막',
     gryffindor_common_room:'그리핀도르 공용실',slytherin_common_room:'슬리데린 공용실',
@@ -277,6 +385,7 @@
   const activities = {
     library:'자료를 찾거나 빌린 책을 돌려주러 온 학생',
     classroom:'같은 수업에서 과제를 나눠 맡을 수 있는 짝',
+    divination_classroom:'같은 학년의 점술 수강생',
     potions:'같은 실습대에서 재료와 도구를 쓰는 학생',
     hogwarts_courtyard:'다음 수업 사이에 쉬거나 친구를 만나러 나온 학생',
     great_hall:'식사와 기숙사 소식을 나누러 온 학생',
@@ -290,15 +399,20 @@
     const room=socialRoom(bg),home=housePeers[hp.house==='래번클로'?'레번클로':hp.house];
     const year=Number(hp.date.slice(0,4))-(hp.date.slice(5,7)>='09'?1990:1991);
     if(!home||!activities[room]||year<1||year>7||['07','08'].includes(hp.date.slice(5,7)))return [];
-    if((room==='potions'||room==='classroom')&&(hp.slot>1||[0,6].includes(new Date(hp.date+'T12:00:00Z').getUTCDay())))return [];
-    if(room==='quidditch')return year<=3?['angelina','katie','alicia','wood','cho']:['ginny','katie'];
+    if(lessonRooms.has(room)){
+      if(!classPeriod(hp)||(room==='divination_classroom'&&year<3))return [];
+      const students=room==='potions'
+        ? home.concat(hp.house==='그리핀도르'?housePeers['슬리데린']:hp.house==='슬리데린'?housePeers['그리핀도르']:[])
+        : cohort;
+      return students.filter(id=>inCohort(hp.date,id));
+    }
+    if(room==='quidditch')return year<=3?['angelina','katie','alicia','wood','cho']:year<=6?['ginny','katie']:['ginny'];
     if(room==='common_room' && bg!=='common_room'){
       const homes={'그리핀도르':'gryffindor','슬리데린':'slytherin','후플푸프':'hufflepuff','래번클로':'ravenclaw','레번클로':'ravenclaw'};
       if(!bg.startsWith(homes[hp.house]+'_'))return [];
     }
     if(room==='common_room')return home;
-    if(room==='potions')return home.concat(hp.house==='그리핀도르'?housePeers['슬리데린']:hp.house==='슬리데린'?housePeers['그리핀도르']:[]);
-    const common=Object.values(housePeers).flat();
+    const common=cohort.slice();
     if(year<=3)common.push('wood','penelope','percy');
     if(year<=5)common.push('angelina','alicia','fred','george');
     if(year<=6)common.push('cho','katie');
@@ -308,12 +422,13 @@
   function socialKey(hp,bg) {
     return [hp.date,hp.slot,bg,hp.world?.active?.id||'',hp.world?.active?.choice||''].join('/');
   }
-  function nearby(hp,bg,eligible) {
-    const day=Math.floor(Date.parse(hp.date+'T00:00:00Z')/86400000),room=socialRoom(bg);
+  function nearby(hp,bg,eligible,input) {
+    const outdoorClass=!lessonRooms.has(bg)&&regularLesson(hp,bg,input);
+    const day=Math.floor(Date.parse(hp.date+'T00:00:00Z')/86400000),room=outdoorClass?'classroom':socialRoom(bg);
     const inTerm=hp.date>='1991-09-01'&&!['07','08'].includes(hp.date.slice(5,7));
     const friday=new Date(hp.date+'T12:00:00Z').getUTCDay()===5;
     let scheduled;
-    if(inTerm && hp.date<'1994-07-01' &&
+    if(!outdoorClass && inTerm && hp.date<'1994-07-01' &&
        ((hp.slot<=1 && bg==='hogwarts_grounds') || (hp.slot===3 && bg==='night_garden'))) scheduled='hopkins';
     if(inTerm && hp.date<'1993-07-01' &&
        ((hp.slot<=1 && bg==='corridor') || (hp.slot===3 && friday && bg==='classroom'))) scheduled='selwyn';
@@ -324,13 +439,13 @@
     if(hp.slot===3&&room!=='common_room')return [];
     const periods=['library','hogwarts_courtyard','common_room','great_hall','quidditch'];
     const weekday=[1,2,3,4,5].includes(new Date(hp.date+'T12:00:00Z').getUTCDay());
-    const peers=classmates(hp,bg).filter(id=>{
-      if(hp.date>='1997-09-01'&&['harry','ron','hermione','dean','justin'].includes(id))return false;
+    const peers=classmates(hp,outdoorClass?'classroom':bg).filter(id=>{
+      if(hp.date>='1997-09-01'&&absentInSeventh.has(id))return false;
       const seed=Array.from(id).reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,0);
       const block=day+seed+hp.slot*3;
       const studying=weekday&&hp.slot<=1&&block%3!==0;
       const where=studying?(block%2?'classroom':'potions'):hp.slot===3?'common_room':periods[block%periods.length];
-      return where===room;
+      return where===(room==='divination_classroom'?'classroom':room);
     });
     if(!peers.length)return [];
     const index=(day+hp.slot+bg.length)%peers.length;
@@ -473,8 +588,11 @@
     const match=/^school_(\d{4}-\d{2}-\d{2})_(library|classroom|hogwarts_courtyard)_([a-z]+)_([a-z0-9_]+)$/.exec(id);
     if(!match)return null;
     const [,date,room,actor]=match, [title,task]=errands[room];
+    // An older save can already point at a generated cross-year partner.
+    // Preserve the event id and its history without staging that partner again.
+    const known=room!=='classroom'||inCohort(date,actor);
     return {id,date,year:Number(date.slice(0,4))-(date.slice(5,7)>='09'?1990:1991),slot:1,kind:'life',title,
-      actors:[actor],background:room,intro:'현장 인물 '+actor+'의 용무: '+task+' 플레이어가 관여하지 않아도 자기 일을 이어간다.',
+      actors:known?[actor]:[],background:room,intro:(known?'현장 인물 '+actor:'같은 학년 학생')+'의 용무: '+task+' 플레이어가 관여하지 않아도 자기 일을 이어간다.',
       options:[]};
   }
   function incidentCast(ev,choice){
@@ -1136,6 +1254,6 @@
     if(!st.decisions.some(item=>item.id===battle.id))st.decisions.push({id:battle.id,...record});
   }
   function titleFor(id){ const e=getEvent(id,{decisions:[]});return e&&e.title; }
-  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,directAddress,travelDestination,commitSocialTurn,restoreLatestAppointments,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,normalizeOutcome,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
+  return Object.freeze({createState,valid,calendarEvents,calendarDestination,nextEvent,getEvent,incidentCast,socialKey,socialRoom,activities,nearby,classmates,lessonRoster,directAddress,travelDestination,commitSocialTurn,restoreLatestAppointments,installChapterCatalog,offer,parseChoice,openingCastForInput,start,startAmbient,shouldStartAmbient,activeChoices,interrupt,noteAction,normalizeOutcome,recordOutcome,outcomeContract,finish,resume,context,encounterRecall,ending,recoverMissedFinale,
     isNext,isFinish,fastChoice,titleFor,EVENTS:EVENTS.map(x=>({...x,options:x.options.map(y=>({...y}))}))});
 });

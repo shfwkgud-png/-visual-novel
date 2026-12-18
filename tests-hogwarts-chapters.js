@@ -18,6 +18,15 @@ const playbook=read('chapter-playbook.json');
 const catalog=chapters.compile(playbook,bundle);
 world.installChapterCatalog(catalog,chapters);
 {
+  const cards={colin:{name:'콜린 크리비',role:'호그와트 학생'},cedric:{name:'세드릭 디고리',role:'호그와트 학생'}};
+  const at=id=>{
+    const {date,slot,background}=catalog.byId[id];
+    return world.lessonRoster({date,slot,world:{...world.createState(),active:{id}}},background,cards);
+  };
+  assert.equal(at('b02c06').allows('colin'),false,'a weekend chapter lesson is still a regular class');
+  assert.equal(at('b04c18'),null,'the wand inspection is a cross-school event');
+}
+{
   const hp={house:'그리핀도르',date:'1992-04-07',slot:0,world:world.createState()};
   const agenda=world.calendarEvents(hp);
   assert.equal(bundle.dates.b01c12s01,'1991-12-25');
